@@ -514,7 +514,7 @@
 | content/collection/Algorithm/2024/2024-10-25-BOJ-16189/index.md | 95.35 | 2026-11-26 | 1 | 통과 | 1.3 | de5398f | 없음(경미: 항목1=85 투 포인터·조기 종료·비교 횟수 서술이 C++에만 맞고 Python 역순 복사 동작 설명 필요, 항목3=85 학습 목표 절 요약 문단 부재·도입부 난이도 미언급) |
 | content/collection/Algorithm/2024/2024-10-25-BOJ-25501/index.md | 95.35 | 2026-11-27 | 2 | 통과 | 1.3 | 83e0085 | 없음(경미: 항목1=85 L98 "전체 비용은 호출 횟수에 비례"가 C의 strlen O(n)을 빠뜨림, 항목4=85 L247 목표 요약 문단이 목록과 중복) |
 | content/collection/Algorithm/2024/2024-10-25-BOJ-2975/index.md | 93.4 | 2026-11-28 | 1 | 통과 | 1.3 | f3d0a7d | 없음(경미: 도입부의 출처 없는 빈도 표현·난이도 언급 없음, -200 경계 예시가 본문과 코너 케이스 표에 중복) |
-| content/collection/Algorithm/2024/2024-10-25-BOJ-5544/index.md | - | - | 0 | 미채점 | - | - | - |
+| content/collection/Algorithm/2024/2024-10-25-BOJ-5544/index.md | 97.6 | 2026-11-29 | 1 | 통과 | 1.3 | ed16d62 | 없음(경미: 항목6=85 Mermaid에 경기 반복의 되돌아가는 간선 없음, 항목7=85 lastmod 미갱신(자동 실행에서 변경 금지)·Code-Quality/Best-Practices/Clean-Code 범용 태그) |
 | content/collection/Algorithm/2024/2024-10-25-BOJ-7523/index.md | - | - | 0 | 미채점 | - | - | - |
 | content/collection/Algorithm/2024/2024-11-26-BOJ-31654/index.md | - | - | 0 | 미채점 | - | - | - |
 | content/collection/Algorithm/2024/2024-12-12-BOJ-10167/index.md | - | - | 0 | 미채점 | - | - | - |
