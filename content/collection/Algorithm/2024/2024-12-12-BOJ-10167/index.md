@@ -19,22 +19,18 @@ tags:
 - Time-Complexity(시간복잡도)
 - Coding-Test(코딩테스트)
 - Code-Quality(코드품질)
-- Go
-- .NET
 - Tree(트리)
 - Space-Complexity(공간복잡도)
 - Edge-Cases(엣지케이스)
-- Testing(테스트)
-- Documentation(문서화)
-- Best-Practices
 - Complexity-Analysis(복잡도분석)
-- Debugging(디버깅)
-- Refactoring(리팩토링)
-- Clean-Code(클린코드)
 - Performance(성능)
 - Pitfalls(함정)
-- Error-Handling(에러처리)
-- Logging(로깅)
+- Coordinate-Compression(좌표압축)
+- Sweep-Line
+- Divide-and-Conquer(분할정복)
+- Prefix-Sum
+- Range-Query
+- Array(배열)
 image: "wordcloud.png"
 date: 2024-12-12
 lastmod: 2024-12-12
@@ -43,6 +39,9 @@ lastmod: 2024-12-12
 금광 개발 문제를 다루는 백준 10167번 문제이다. 이 문제는 평면상에 주어진 금광들을 특정 직사각형 영역 안에 모두 포함시켰을 때의 이익(또는 손해)을 합산하고, 이 합이 최대가 되는 직사각형 영역을 찾는 문제이다. 직사각형의 변은 x축 또는 y축에 평행하도록 조건이 주어지고, 금광점 각각의 이익/손해 값이 주어진다. 이 문제는 모든 점을 포함할 수 있는 직사각형 중 최대 개발 이익을 내는 영역을 찾아야 하므로, 단순한 완전 탐색으로는 처리하기 어렵다. 본 글에서는 이 문제를 Segment Tree, 좌표 압축, 그리고 최대 부분합(Maximum Subarray) 알고리즘 등을 활용하여 효율적으로 해결하는 방법을 살펴본다.
 
 문제 : [https://www.acmicpc.net/problem/10167](https://www.acmicpc.net/problem/10167)
+
+**학습 목표**: 이 글을 읽고 나면 (1) 좌표 압축으로 점 집합 문제의 탐색 공간을 줄이는 이유를 설명할 수 있고, (2) 4필드 노드를 가진 세그먼트 트리가 최대 부분합을 병합하는 불변식을 직접 유도할 수 있으며, (3) Kadane 직접 적용과 세그먼트 트리 방식의 선택 기준을 복잡도로 판단할 수 있다.
+
 
 ## 문제 설명
 
@@ -58,37 +57,13 @@ lastmod: 2024-12-12
 
 출력은 최대 개발 이익을 나타내는 하나의 정수이다.
 
-이 문제는 단순히 모든 사각형을 탐색하는 방식으로는 해결하기 어렵다. x좌표와 y좌표에 대한 범위가 매우 크고, 금광의 개수도 최대 3,000개이므로, 모든 가능한 사각형을 직접 그려보는 것은 비효율적이다. 따라서 이 문제의 핵심 포인트는 다음과 같다.
+모든 직사각형을 직접 세어 보는 방식은 비현실적이다. 좌표가 10⁹까지 가능하지만 점은 최대 3,000개이므로, 직사각형의 경계는 점이 실제로 존재하는 좌표에서만 정해도 답이 달라지지 않는다. 이 관찰이 좌표 압축의 근거이고, 압축 후에는 x 방향 열 수 X와 y 방향 행 수 Y가 모두 N 이하가 된다.
 
-1. **좌표 압축(Coordinate Compression)**: x, y 좌표 범위가 최대 10^9이지만, 실제 금광의 개수는 3,000개이므로 실제 사용할 유효 좌표만 압축하면 된다.
-2. **스위핑(Sweeping)**: x좌표를 기준으로 left 경계를 하나씩 이동시키면서, 이에 대해 right 경계를 움직여 [left, right] 구간에 해당하는 열(column)들을 고려한다.
-3. **세그먼트 트리(Segment Tree)** 또는 **카데인(Kadane's) 알고리즘**: [left, right] 범위 내에서 y축에 대해 최대 부분합을 효율적으로 구하는 데이터 구조와 알고리즘을 사용한다.
+압축된 열 [left, right]를 고정하면 문제는 1차원으로 줄어든다. 그 열 범위 안의 점들을 y 슬롯별로 w의 합으로 모으면 길이 Y의 배열이 되고, 직사각형의 y 범위를 고르는 일은 이 배열의 연속 구간 합을 최대화하는 일, 곧 최대 부분합 문제와 같다. 따라서 left를 0부터 X−1까지 움직이고, 각 left마다 right를 left부터 X−1까지 늘리며 열을 하나씩 추가하면(스위핑) 모든 (left, right) 쌍에 대한 y 배열이 점진적으로 갱신된다.
 
-개발 이익의 최대값을 찾기 위해서는:
-- x좌표를 압축하고, x = left 부터 시작하여,
-- right를 left 이상으로 증가시키며, 해당 [left, right] 범위에 있는 점들만을 고려한다.
-- 이때, y축 방향으로 점들의 w값을 더한 뒤, 최대 부분합을 구한다.
-- 이를 모든 (left, right) 쌍에 대해 반복하면, 그 중 최대값이 곧 문제의 답이 된다.
+남은 문제는 right를 한 칸 늘릴 때마다 최대 부분합을 빠르게 다시 구하는 것이다. 매번 Kadane 알고리즘을 쓰면 쌍마다 O(Y)가 들어 전체가 O(N³)이 되어, N=3,000에서는 약 10¹⁰회 연산이라 3초 제한에 맞지 않는다. 대신 y 슬롯 하나가 바뀔 때 O(log Y)에 갱신되는 세그먼트 트리를 쓴다. 각 노드는 구간의 합(sum), 최대 접두 합(prefix), 최대 접미 합(suffix), 최대 부분합(maxSub)을 들고 있다. 두 자식 l, r을 합칠 때 sum은 단순 합이고, prefix는 max(l.prefix, l.sum + r.prefix), suffix는 max(r.suffix, r.sum + l.suffix)이며, maxSub는 왼쪽 안, 오른쪽 안, 두 구간에 걸치는 l.suffix + r.prefix 세 후보 중 최댓값이다. 최대 부분합은 어느 구간에서든 이 세 경우 중 하나이므로 병합 규칙이 빠짐없이 성립한다. 루트의 maxSub가 곧 현재 (left, right)에서의 최적 y 구간 합이다.
 
-좌표 압축과 Segment Tree를 활용하면 O(N² log N) 정도로 해결할 수 있으며, 이는 N = 3,000 정도면 충분히 가능한 시간 내에 계산 가능한 수준이다.
-
-## 접근 방식
-
-1. **좌표 압축**: 점들의 x좌표와 y좌표를 각각 압축한다. 이렇게 하면 최대 3,000 정도의 유효좌표로 관리할 수 있다.
-   
-2. **열별로 점 정리**: 압축된 x좌표를 기준으로, 각 x열에 해당하는 점들을 묶어둔다. 각 점은 y좌표 인덱스와 w값을 갖는다.
-   
-3. **두 겹의 루프 (x 스위핑)**: 
-   - 첫 번째 루프에서 left를 0부터 X-1까지 순회한다.
-   - 두 번째 루프에서 right를 left부터 X-1까지 확장한다.
-   
-   각 단계에서 [left, right] 구간에 속한 모든 점들의 w값을 y좌표별로 합산한 뒤, 이 1차원 배열에 대해 최대 부분합을 구한다. 이는 세그먼트 트리를 이용하거나, 단순 Kadane 알고리즘으로도 가능하다. 다만 N이 3,000이므로 단순 Kadane를 사용하면 O(N³)가 되어 비효율적일 수 있으므로 세그먼트 트리와 같은 자료구조를 사용해 O(N² log N)으로 줄일 수 있다.
-   
-4. **세그먼트 트리를 이용한 최대 부분합 계산**:
-   - 세그먼트 트리는 O(log N)에 구간 최대 부분합 갱신 및 질의를 수행할 수 있다.
-   - 각 [left, right] 구간에 대해 y축 방향으로 sumArray를 업데이트하고, 세그먼트 트리에 반영해 최대 부분합을 구한다.
-
-이러한 접근 방식으로 문제를 효율적으로 해결할 수 있다.
+이 방식의 전체 시간은 O(N² log N)이다. 갱신 횟수가 left마다 최대 N회이고 각 갱신이 log Y번의 병합을 하므로, 계산 구조상 약 10⁸회 병합 규모가 된다. 다만 이 병합 규모와 시간 제한의 관계는 추정이고 직접 제출 결과로 측정한 값은 아니다. 이 문제에는 분할정복과 누적 합산을 쓰는 O(N²) 계열의 알고리즘도 있어 이론적으로는 더 빠르지만, 구현이 훨씬 까다로워 N=3,000에서는 위의 O(N² log N)으로도 충분하다는 것이 이 글의 판단이다.
 
 ## C++ 코드와 설명
 
@@ -134,13 +109,8 @@ struct SegmentTree {
     SegmentTree(int n) {
         size = 1;
         while (size < n) size <<= 1;
-        tree.assign(size*2, {0,-1000000000000000000LL,-1000000000000000000LL,-1000000000000000000LL});
-        for (int i = size; i < size*2; i++) {
-            tree[i] = makeNode(0);
-        }
-        for (int i = size-1; i >= 1; i--) {
-            tree[i] = mergeNode(tree[i*2], tree[i*2+1]);
-        }
+        tree.resize(size*2);
+        init_zero();
     }
 
     void update(int pos, long long val) {
@@ -156,13 +126,7 @@ struct SegmentTree {
     }
 
     void init_zero() {
-        // 모든 노드를 0으로 초기화
-        for (int i = 0; i < 2*size; i++) {
-            tree[i].sum = 0;
-            tree[i].prefix = -1000000000000000000LL;
-            tree[i].suffix = -1000000000000000000LL;
-            tree[i].maxSub = -1000000000000000000LL;
-        }
+        // 모든 리프를 0으로 두고 내부 노드를 다시 병합
         for (int i = size; i < size*2; i++) {
             tree[i] = makeNode(0);
         }
@@ -234,15 +198,13 @@ int main() {
 
 ### 코드 설명 (C++):
 
-- **좌표 압축**: xs, ys 벡터를 정렬 후 중복 제거하여 각각 x, y 좌표를 압축한다.
-- **cols 벡터 구성**: 각 압축된 x좌표에 해당하는 점들의 (y, w) 쌍을 cols[x]에 저장한다.
-- **두 겹의 for문**: left, right 인덱스(압축한 x좌표 인덱스)를 활용해 [left, right] 범위의 열을 순회한다.
-- **sumArray와 Segment Tree**: y축 방향으로 각 점의 w를 sumArray에 더하고, 그 값을 세그먼트 트리로 관리하여 최대 부분합을 구한다.
-- 최종적으로 ans에는 최대 개발 이익값이 저장된다.
+입력을 받은 뒤 x좌표와 y좌표를 각각 정렬하고 중복을 제거해 압축하고, 각 점을 `lower_bound`로 압축 인덱스에 대응시킨다. 이어서 `cols[x]`에 그 열에 속한 (y 인덱스, w) 쌍을 모은다. 본 루프는 `left`를 고정하고 `right`를 늘려 가며 `cols[right]`의 점을 `sumArray`에 누적하고, 바뀐 y 슬롯만 `update`로 트리에 반영한 뒤 루트 노드의 `maxSub`를 정답 후보로 취한다. `left`가 바뀔 때마다 `sumArray`와 트리를 0으로 되돌려야 이전 left의 점이 섞이지 않는다.
+
+한 가지 짚어 둘 점은 `init_zero`가 생성자 초기화와 left 전환 시 재초기화를 함께 맡는다는 것이다. 트리를 매번 새로 만들지 않고 재사용하므로 left당 O(Y)의 초기화 비용만 들고, 이는 전체 O(N²) 항이어서 지배항 O(N² log N)에 가려진다.
 
 ## C++ without library 코드와 설명
 
-아래 코드는 stdio.h와 malloc.h만 사용 가능한 환경(예: BOJ 정규판)에서 동작하도록, 최소한의 STL 의존성을 없앤 버전의 예시이다. 동적 메모리 할당과 기본 C 표준 입출력을 사용한다. (실제 환경에서는 BOJ에서 C++14까지 stdio.h, iostream 모두 사용 가능하지만, 여기서는 의도대로 stdio.h, malloc.h만 사용한다고 가정한다.)
+아래 코드는 `stdio.h`와 `stdlib.h`만 사용하는 C 스타일 버전이다. `iostream`과 STL 컨테이너 없이 동적 메모리 할당(`malloc`)과 C 표준 입출력(`scanf`/`printf`)으로 같은 알고리즘을 구현해, 라이브러리 의존을 줄이고 싶을 때의 참고용으로 둔다.
 
 ```cpp
 #include <stdio.h>
@@ -295,24 +257,6 @@ typedef struct {
     Node* tree;
 } SegmentTree;
 
-static void seg_init(SegmentTree* seg, int n) {
-    seg->size = 1;
-    while (seg->size < n) seg->size <<= 1;
-    seg->tree = (Node*)malloc(sizeof(Node)*seg->size*2);
-    for (int i = 0; i < seg->size*2; i++) {
-        seg->tree[i].sum = 0;
-        seg->tree[i].prefix = INF;
-        seg->tree[i].suffix = INF;
-        seg->tree[i].maxSub = INF;
-    }
-    for (int i = seg->size; i < seg->size*2; i++) {
-        seg->tree[i] = makeNode(0);
-    }
-    for (int i = seg->size-1; i >= 1; i--) {
-        seg->tree[i] = mergeNode(seg->tree[i*2], seg->tree[i*2+1]);
-    }
-}
-
 static void seg_update(SegmentTree* seg, int pos, long long val) {
     pos += seg->size;
     seg->tree[pos] = makeNode(val);
@@ -322,18 +266,19 @@ static void seg_update(SegmentTree* seg, int pos, long long val) {
 }
 
 static void seg_init_zero(SegmentTree* seg) {
-    for (int i = 0; i < seg->size*2; i++) {
-        seg->tree[i].sum = 0;
-        seg->tree[i].prefix = INF;
-        seg->tree[i].suffix = INF;
-        seg->tree[i].maxSub = INF;
-    }
     for (int i = seg->size; i < seg->size*2; i++) {
         seg->tree[i] = makeNode(0);
     }
     for (int i = seg->size-1; i >= 1; i--) {
         seg->tree[i] = mergeNode(seg->tree[i*2], seg->tree[i*2+1]);
     }
+}
+
+static void seg_init(SegmentTree* seg, int n) {
+    seg->size = 1;
+    while (seg->size < n) seg->size <<= 1;
+    seg->tree = (Node*)malloc(sizeof(Node)*seg->size*2);
+    seg_init_zero(seg);
 }
 
 int main() {
@@ -375,9 +320,7 @@ int main() {
         points[i].y = yi;
     }
 
-    // cols 만들기
-    // cols를 동적 할당: 최대 xlen개, 각에 대해 N개 점 가능
-    // 인덱스와 개수를 관리해줘야 함
+    // cols 만들기: 열마다 점 개수를 먼저 센 뒤 할당
     int* colCount = (int*)calloc(xlen, sizeof(int));
     for (int i = 0; i < N; i++) colCount[points[i].x]++;
     int** colY = (int**)malloc(sizeof(int*)*xlen);
@@ -441,20 +384,56 @@ int main() {
 
 ### 코드 설명 (C++ without library):
 
-- 표준 라이브러리를 최소화하고, bsearch, qsort 등을 사용하여 좌표 압축을 수행한다.
-- Segment Tree 또한 직접 구현하여 최대 부분합을 관리한다.
-- sumArray를 업데이트하고 seg_update를 호출하며, [left, right] 구간에 대한 최대 부분합을 지속적으로 추적한다.
+표준 라이브러리 없이 같은 알고리즘을 옮긴 것이므로 구조는 앞 코드와 같고, STL이 하던 일을 C 함수가 대신한다. 정렬과 중복 제거는 `qsort`와 선형 스캔이, `lower_bound`는 `bsearch`가, `vector<vector<…>>`로 만든 열 목록은 `colCount`로 개수를 먼저 센 뒤 할당하는 이중 포인터 배열이 맡는다. 세그먼트 트리는 같은 병합 규칙을 구조체와 `malloc`으로 직접 구현했고, 종료 직전에 모든 할당을 해제한다.
 
-## 결론
 
-백준 10167번 "금광" 문제는 평면상 점들을 대상으로 하는 최대 부분합 문제의 변형으로, 좌표 압축, 스위핑, 세그먼트 트리(또는 고급 자료구조) 등을 종합적으로 활용해야 하는 문제이다. 단순한 완전탐색으로 접근하기는 어렵고, O(N² log N) 정도의 알고리즘을 구현해야 시간 내에 해결 가능하다.
+## 병합 규칙 따라가 보기
 
-본 글에서는 C++, 그리고 라이브러리 최소화를 가정한 C++ 코드 예시까지 제시하였다. 최적화 기법으로는 세그먼트 트리를 통한 최대 부분합 계산과 좌표 압축을 활용하였으며, 이를 통해 문제를 효율적으로 해결하였다. 이 문제를 통해, 고난도의 2차원 최대 부분합 문제를 푸는 방법에 대한 경험과, 세그먼트 트리를 최대 부분합 계산용으로 확장하는 방법, 그리고 좌표 압축과 스위핑 기법을 실전 문제에 적용하는 방법을 익힐 수 있다.  
+노드 병합을 작은 예로 확인해 보자. y 슬롯 배열이 [3, −1, 4, −1]이면 왼쪽 자식 [3, −1]은 sum=2, prefix=3, suffix=2(−1과 3+(−1) 중 큰 값), maxSub=3이고, 오른쪽 자식 [4, −1]은 sum=3, prefix=4, suffix=3, maxSub=4이다. 루트의 maxSub는 max(3, 4, l.suffix + r.prefix = 2 + 4 = 6)이므로 6이 되고, 이는 실제 최대 부분합인 [3, −1, 4]의 합과 일치한다. 두 자식 안에서는 보이지 않던 답이 걸치는 후보에서 비로소 나타난다는 점이 prefix와 suffix를 따로 들고 다니는 이유다.
+
+```mermaid
+flowchart TD
+    A["루트 [3, -1, 4, -1]<br/>maxSub = max(3, 4, 6) = 6"] --> B["왼쪽 [3, -1]"]
+    A --> C["오른쪽 [4, -1]"]
+    B --> D["maxSub = 3"]
+    C --> E["maxSub = 4"]
+    B --> F["suffix = 2"]
+    C --> G["prefix = 4"]
+    F --> H["걸치는 후보 = 2 + 4 = 6"]
+    G --> H
 ```
+
+위 도식은 루트가 세 후보(왼쪽 안, 오른쪽 안, 걸치는 구간)를 비교하는 구조를 보여 준다.
+
+## 언제 쓰고 언제 피할까
+
+세그먼트 트리 방식은 한 슬롯의 값만 바뀌는 갱신이 많고 그때마다 전체의 최대 부분합이 필요할 때 적합하다. 반대로 열 수가 작아 (left, right) 쌍이 몇만 개 이하이거나 Y가 수백 수준이면 쌍마다 Kadane를 O(Y)로 돌리는 편이 코드가 짧고 상수도 작다. 점이 아주 많아 N이 수만을 넘는다면 N² 항 자체가 부담이므로 더 빠른 접근을 따로 검토해야 한다. 이 문제는 N=3,000이라 중간 영역에 해당해 세그먼트 트리가 알맞다.
+
+## 흔한 오개념
+
+첫째는 "최대 부분합이니 Kadane면 충분하다"는 생각이다. Kadane는 고정된 1차원 배열에서 O(Y)에 답을 주지만, 이 문제는 right가 한 칸 늘 때마다 배열 일부가 바뀌므로 매번 처음부터 다시 돌리면 쌍마다 O(Y)가 들고 전체가 O(N³)이 된다. 세그먼트 트리는 바뀐 슬롯만 O(log Y)에 반영해 이 재계산을 없애는 것이 핵심이다.
+
+둘째는 압축한 좌표 사이의 간격이 답에 영향을 줄 것이라는 걱정이다. 직사각형의 합은 그 안에 든 점의 w 합일 뿐 면적과 무관하므로, 점이 없는 좌표 구간은 아무 점도 추가하거나 제거하지 못한다. 따라서 점이 있는 좌표만 남겨도 최적해가 보존된다.
+
+셋째는 maxSub를 빈 구간까지 허용하는 값으로 초기화하는 실수다. 이 문제는 w>0인 점이 하나 이상 있으므로 답은 항상 양수이지만, 트리의 빈 슬롯은 0으로 채워 두었기 때문에 최대 부분합이 0 이상으로 유지되고, 음수만 모인 열 범위에서도 답이 음수로 새지 않는다. 그 대신 ans의 초기값은 충분히 작은 −10¹⁸로 두어야 첫 후보가 항상 갱신된다.
+
+## 복잡도 분석
+
+| 항목 | 값 | 근거 |
+|---|---|---|
+| 시간 | O(N² log N) | (left, right) 쌍은 최대 약 4.5×10⁶개이고, 점 갱신은 left마다 최대 N번이며 각 갱신이 log Y(약 12)번의 노드 병합을 일으켜 전체 병합은 약 10⁸회 안팎이다 |
+| 공간 | O(N) | 점·열 목록·세그먼트 트리(2·2^⌈log Y⌉ 노드)가 모두 N에 비례한다 |
 
 ## 코너 케이스 및 실수 포인트
 
 | 케이스 | 설명 | 처리 방법 |
 |---|---|---|
-| **최소 입력** | N=1 또는 빈 입력 | 반복문 범위·예외 처리 확인 |
-| **오버플로우** | 답이 $2^{31}$ 초과 가능 | `long long` (C++) 등 사용 |
+| **N=1** | 점이 하나뿐이고 w>0이 보장되므로 답은 그 점의 w | left=right=0에서 maxSub가 바로 w가 되는지 확인 |
+| **같은 x에 점 여러 개** | 압축 후 한 열에 여러 y가 모인다 | right 열을 반영할 때 그 열의 점을 모두 순회 |
+| **같은 y에 점 여러 개** | 서로 다른 열의 점이 같은 y 슬롯에 겹친다 | sumArray에 누적 합산한 뒤 갱신 |
+| **음수가 대부분인 입력** | 최대 부분합이 단일 양수 점으로 제한된다 | 빈 구간을 허용하지 않는 maxSub 초기값(−10¹⁸)과 w>0 보장 확인 |
+| **오버플로우** | 합이 최대 3,000×10⁹=3×10¹²로 32비트 초과 | `long long` 사용 |
+
+## 정리
+
+이 문제의 구조는 "2차원을 1차원으로 접고, 1차원의 갱신을 자료구조에 맡긴다"로 요약된다. 좌표 압축이 탐색 공간을 N×N 이하로 줄이고, x 방향 스위핑이 2차원 직사각형을 열 범위 [left, right]로 변환하며, 세그먼트 트리가 y 방향의 최대 부분합을 O(log Y)에 유지한다. 같은 틀은 "고정한 한 축 위에서 다른 축의 구간 최적화를 점진적으로 갱신"해야 하는 다른 2차원 구간 문제에도 그대로 옮겨 쓸 수 있다. 구현에서 가장 실수하기 쉬운 곳은 left가 바뀔 때의 초기화와 `long long` 사용이므로, 제출 전에 이 두 가지를 먼저 점검하면 된다. 마지막으로 이 글의 시간 추정은 연산 횟수를 세어 본 값이며 제출 결과로 측정한 것이 아니므로, 실제 채점 환경의 상수에 따라 달라질 수 있다.
