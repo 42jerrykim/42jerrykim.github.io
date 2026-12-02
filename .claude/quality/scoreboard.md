@@ -518,7 +518,7 @@
 | content/collection/Algorithm/2024/2024-10-25-BOJ-7523/index.md | 100 | 2026-11-30 | 1 | 통과 | 1.3 | fa65812 | 없음 |
 | content/collection/Algorithm/2024/2024-11-26-BOJ-31654/index.md | 98.5 | 2026-12-01 | 1 | 통과 | 1.3 | 6e7f10b | 없음(경미: 항목7=85 Static-Typing·Dynamic-Typing 태그의 본문 근거 약함, 제목 콜론 앞 공백) |
 | content/collection/Algorithm/2024/2024-12-12-BOJ-10167/index.md | 91.3 | 2026-12-02 | 1 | 통과 | 1.3 | 9537611 | 없음(경미: 문제 정보·입출력 예제·참고문헌 절 부재, 코드 출처 주석 없음, 코너 케이스 표의 maxSub 초기값 표현이 본문과 불일치) |
-| content/collection/Algorithm/2024/2024-12-12-BOJ-12928/index.md | - | - | 0 | 미채점 | - | - | - |
+| content/collection/Algorithm/2024/2024-12-12-BOJ-12928/index.md | 93.6 | 2026-12-03 | 2 | 통과 | 1.3 | 8859440 | 없음(개선여지: 학습 목표를 말미 절로 분리, 접근 방식 불릿과 코드 설명 문단의 중복 일부) |
 | content/collection/Algorithm/2024/2024-12-12-BOJ-4792/index.md | - | - | 0 | 미채점 | - | - | - |
 | content/collection/Algorithm/2024/2024-12-26-BOJ-11280/index.md | - | - | 0 | 미채점 | - | - | - |
 | content/collection/Algorithm/2024/2024-12-26-BOJ-11400/index.md | - | - | 0 | 미채점 | - | - | - |
@@ -2028,3 +2028,4 @@
 | content/post/2026/2026-11-30-asan-aslr-high-entropy-startup-crash/index.md | - | - | - | 미채점 | - | - | - |
 | content/post/2026/2026-12-01-rules-file-vs-gate-coding-agents/index.md | - | - | - | 미채점 | - | - | - |
 | content/post/2026/2026-12-02-knuth-error-report-moratorium-llm-review-bottleneck/index.md | - | - | - | 미채점 | - | - | - |
+| content/post/2026/2026-12-03-gguf-chat-template-appended-payload-malware/index.md | - | - | - | 미채점 | - | - | - |
