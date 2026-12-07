@@ -522,7 +522,7 @@
 | content/collection/Algorithm/2024/2024-12-12-BOJ-4792/index.md | 93.6 | 2026-12-04 | 2 | 통과 | 1.3 | 3fb6852 | 없음(경미: 항목4 min/max·비연결 주의점 3곳 반복, 항목2 1차 출처가 위키 2건뿐) |
 | content/collection/Algorithm/2024/2024-12-26-BOJ-11280/index.md | 100 | 2026-12-06 | 2 | 통과 | 1.3 | b0c8ac3 | 없음 |
 | content/collection/Algorithm/2024/2024-12-26-BOJ-11400/index.md | 95.8 | 2026-12-07 | 1 | 통과 | 1.3 | 51a75bb | 없음(경미: 항목7=85 보일러플레이트 태그 6개 Documentation·Testing·Refactoring·Clean-Code·Best-Practices·Code-Quality가 본문과 무관 — 승인 태그로 교체 필요) |
-| content/collection/Algorithm/2024/2024-12-26-BOJ-14939/index.md | - | - | 0 | 미채점 | - | - | - |
+| content/collection/Algorithm/2024/2024-12-26-BOJ-14939/index.md | 91.65 | 2026-12-08 | 3 | 통과 | 1.3 | a0db802 | 없음(경미: "문제 정보" 절 부재, 접근 방식 번호 목록, 문제 설명·접근 방식·결론 간 재진술)
 | content/collection/Algorithm/2024/2024-12-26-BOJ-1671/index.md | - | - | 0 | 미채점 | - | - | - |
 | content/collection/Algorithm/2024/2024-12-26-BOJ-5542/index.md | - | - | 0 | 미채점 | - | - | - |
 | content/collection/Algorithm/2024/2024-12-30-BOJ-16163/index.md | - | - | 0 | 미채점 | - | - | - |
@@ -2033,3 +2033,4 @@
 | content/post/2026/2026-12-06-logi-options-plus-offline-installer/index.md | - | - | - | 미채점 | - | - | - |
 | content/post/2026/2026-12-06-zig-std-fmt-float-unrounded-scaling-rewrite/index.md | - | - | - | 미채점 | - | - | - |
 | content/post/2026/2026-12-07-eslint-why-not-rewrite-in-rust/index.md | - | - | - | 미채점 | - | - | - |
+| content/post/2026/2026-12-08-anthropic-honeytokens-refusal-string-agent-containment/index.md | - | - | - | 미채점 | - | - | - |
