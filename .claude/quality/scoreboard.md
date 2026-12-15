@@ -527,7 +527,7 @@
 | content/collection/Algorithm/2024/2024-12-26-BOJ-5542/index.md | 93.6 | 2026-12-10 | 2 | 통과 | 1.3 | 82ec0d1 | 없음(경미: 코너 케이스 표와 하단 문단의 S≠T 센티널 설명 중복) |
 | content/collection/Algorithm/2024/2024-12-30-BOJ-16163/index.md | 91 | 2026-12-11 | 3 | 통과 | 1.3 | 7ff6d31 | 없음(경미: 도입부·문제설명·접근방식의 아이디어 재진술, 코너 케이스 표 2행, 1차 출처 DOI 없음) |
 | content/collection/Algorithm/2024/2024-12-30-BOJ-20149/index.md | 92.8 | 2026-12-15 | 2 | 통과 | 1.3 | c845fc3 | 없음(경미: 1차 출처 교재 미병기, 마치며 위치) |
-| content/collection/Algorithm/2024/2024-12-31-BOJ-10266/index.md | - | - | 0 | 미채점 | - | - | - |
+| content/collection/Algorithm/2024/2024-12-31-BOJ-10266/index.md | 92 | 2026-12-16 | 1 | 통과 | 1.3 | eeb8aae | 학습 목표 절 없음, 문제 설명·결론에 해법 재진술 일부, 무관 태그 일부·image가 index.png |
 | content/collection/Algorithm/2024/2024-12-31-BOJ-10999/index.md | - | - | 0 | 미채점 | - | - | - |
 | content/collection/Algorithm/2024/2024-12-31-BOJ-2673/index.md | - | - | 0 | 미채점 | - | - | - |
 | content/collection/Algorithm/2025/2025-01-10-BOJ-2166/index.md | - | - | 0 | 미채점 | - | - | - |
@@ -2037,3 +2037,5 @@
 | content/post/2026/2026-12-09-integer-multiplication-below-n-log-n-openai-109/index.md | - | - | - | 미채점 | - | - | - |
 | content/post/2026/2026-12-10-byte-matching-decompilation-borland-cpp-2/index.md | - | - | - | 미채점 | - | - | - |
 | content/post/2026/2026-12-11-x86-64-levels-vs-hardware-lemire-v3-plus/index.md | - | - | - | 미채점 | - | - | - |
+| content/post/2026/2026-12-15-api-relay-model-integrity-cache-collapse-folkbench/index.md | - | - | - | 미채점 | - | - | - |
+| content/post/2026/2026-12-16-ibm-programmatic-inference-proginf-self-verifying-programs/index.md | - | - | - | 미채점 | - | - | - |
