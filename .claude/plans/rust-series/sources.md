@@ -148,4 +148,39 @@
 | V2 | [9to5Google, Tizen·webOS TV 브랜드](https://9to5google.com/2022/10/10/samsung-tizen-lg-webos-tv-brands/) | 스마트 TV OS 지형 | ○ |
 | V3 | [Samsung Tech Blog, isrepr (2023-08-31)](https://techblog.samsung.com/blog/article/2) | Rust와 C 라이브러리 상호작용 시 잘못된 메모리 값 검증용 크레이트. 내부 Rust OS 프로젝트에서 시작했다고만 나오며 TV·모바일 제품과의 관계는 글에 없음 | ✔ |
 
-> **조사 결과 중 중요한 한계**: Tizen·webOS·Android TV·Google TV의 Rust 채택을 직접 다룬 공개 1차 자료는 이번 조사에서 찾지 못했다. Android TV/Google TV는 AOSP 기반이므로 A 절 증거가 적용되고, Tizen·webOS는 리눅스 기반이므로 K·G 절과 임베디드 리눅스 빌드 자료가 적용된다. TV 편에서는 "TV에서의 Rust 도입 사례"로 쓰지 않고 "TV 플랫폼의 구성요소(HAL, 미디어 파이프라인, 커널, 서비스)에 해당하는 공개 사례"로 매핑한다. 추가 조사 대상: 각사 개발자 컨퍼런스·오픈소스 사이트, 셋톱박스(RDK 등) 생태계.
+> **조사 결과 중 중요한 한계(2차 조사 후 갱신, 아래 V 절 추가 참조)**: 제조사가 TV 제품에 Rust를 출하했다고 밝힌 공개 1차 자료는 두 차례 조사에서도 찾지 못했다. 다만 webOS OSE에서 Rust GStreamer 플러그인을 시도한 컨퍼런스 발표(G4)와 Tizen TV의 공식 Wasm 경로(V4), 비공식 커뮤니티 프로젝트(V5)는 찾았다. Android TV/Google TV는 AOSP 기반이므로 A 절 증거가 적용되고, Tizen·webOS는 리눅스 기반이므로 K·G 절과 임베디드 리눅스 빌드 자료가 적용된다. TV 편에서는 "TV에서의 Rust 도입 사례"로 쓰지 않고 "TV 플랫폼의 구성요소(HAL, 미디어 파이프라인, 커널, 서비스)에 해당하는 공개 사례"로 매핑한다. 추가 조사 대상: 각사 개발자 컨퍼런스·오픈소스 사이트, 셋톱박스(RDK 등) 생태계.
+
+## 2차 조사 추가 (2026-12-17, "사례 더 찾기" 요청)
+
+### V′. TV 플랫폼 추가
+| ID | 출처 | 핵심 내용 | 확인 |
+|----|------|-----------|------|
+| G4 | [GStreamer Conference 2023, GStreamer plugin in Rust on webOS OSE](https://gstconf.ubicast.tv/videos/gstreamer-plugin-in-rust-on-webos-ose/) (발표자 Seungwook Cha, 2023-09) | webOS OSE에서 Rust로 GStreamer 플러그인을 구현해 SoC 벤더별 디코더·싱크 요소를 묶고, webOS를 LG TV 밖의 기기로 넓히면서 Rust가 webOS의 미래에 적합한지 시험했다는 초록. **발표자 소속은 페이지에 없고 과제·결과·어려움도 초록에는 없다.** 슬라이드 ZIP과 영상 링크는 페이지에 있으나 읽지 않음 | ✔ (초록만) |
+| V4 | [Samsung, Tizen WASM Player 개요](https://developer.samsung.com/smarttv/develop/extension-libraries/webassembly/tizen-wasm-player/overview.html) | Tizen TV에서 WebAssembly 앱이 TV 미디어 파이프라인에 엘리멘터리 스트림 패킷을 넣는 공식 확장 API. C++ API(EMSS)와 Emscripten SDK가 안내되고 **Rust는 언급되지 않음**. 따라서 Tizen TV 앱을 Rust로 쓰려면 Wasm으로 컴파일하는 비공식 경로가 된다(우리의 해석) | ✔ |
+| V5 | 커뮤니티 프로젝트(비공식, 개인 저장소): [slint-webos](https://github.com/sundermann/slint-webos), [gpui-webos](https://github.com/sundermann/gpui-webos), [lg-webos-client](https://crates.io/crates/lg-webos-client), [nsh-platform-tizen](https://github.com/teng-lin/nsh-platform-tizen), [settle-rust](https://github.com/d0null/settle-rust) | webOS/Tizen TV를 Rust로 다루려는 개인·커뮤니티 시도들. 제조사 공식 지원이 아님. 저장소 본문은 가져오기 제한으로 읽지 못함 | ○ |
+| V6 | RDK(셋톱박스) 검색 | RDK-V 도입 규모 기사만 나오고 Rust 관련 1차 자료는 검색되지 않음 | 찾지 못함 |
+| V7 | [Amazon Vega OS 검색](https://developer.amazon.com/apps-and-games/vega) | Fire TV의 Linux 기반 Vega OS 전환 기사만 검색되고 Rust 채택 자료는 확인하지 못함 | 찾지 못함 |
+
+### K′. 커널·Binder 경험담
+| ID | 출처 | 핵심 내용 | 확인 |
+|----|------|-----------|------|
+| K8 | [LWN, A Rust implementation of Android's Binder (2023-11-30)](https://lwn.net/Articles/953116/) | LPC 2023 발표 보도. Binder는 취약점 밀도가 높고(글에서 인용한 수치는 천 줄당 약 3.1건), 알려진 취약점의 절반 이상이 use-after-free였으며 Rust에서는 "일어나지 않는다"는 발언, 오류 경로 정리가 자동화되어 C의 `goto` 정리 체인이 닫는 중괄호로 대체, 성능은 C와 동등, 전체 크기도 비슷, `unsafe`는 binderfs 연동과 workqueue 추상화에 집중, 유지보수 책임(추상화 vs C 변경)이 미해결 쟁점, 논리 오류는 여전히 가능 | ✔ |
+| K9 | [LWN, Kangrejos 2026 C Binder 제거 보도](https://lwn.net/Articles/1102982/) | 작업에 5년 이상 걸림(Rust 실험 2021, 첫 공개 패치 2023). 처리량보다 **꼬리 지연(tail latency)**이 문제였고 C와 Rust의 알고리즘이 같았는데 락 처리 차이로 지연이 늘어 스핀락으로 전환·락 밖으로 작업 이동, tracepoint가 사실상 API가 되어 보존해야 했고(참조 카운트 하나가 달라 한 클라이언트가 깨짐), KASLR·CFI·PGO와 호환 필요, 벤더 훅 일부는 Rust에서 재현 불가로 일부 벤더는 C 유지, 새 기능은 Rust에만 추가하는 정책, 7.4가 Rust Binder를 요구하는 첫 버전. (페이지 표기상 보도 일자·내용은 이 글 기준이며 Phoronix의 7.4 보도와 일치) | ✔ |
+| K10 | [LPC 2023, Using Rust in the binder driver](https://lpc.events/event/17/contributions/1427/), [슬라이드](https://lpc.events/event/17/contributions/1427/attachments/1177/2423/rust_binder_plumbers2023.pdf) | K8의 원 발표 | ○ |
+
+### R. 재작성·전환 성공/실패 사례
+| ID | 출처 | 핵심 내용 | 확인 |
+|----|------|-----------|------|
+| R1 | [Daniel Stenberg, dropping hyper (2024-12-21)](https://daniel.haxx.se/blog/2024/12/21/dropping-hyper/) | curl이 2020년부터 시도한 Rust 라이브러리 hyper 기반 HTTP 백엔드를 약 95% 지점에서 포기. 사용자 수요 없음, C와 Rust를 모두 잘 아는 개발자 부족, 유지 비용을 이유로 듦. 같은 글에서 rustls(TLS)·quiche(QUIC)는 실험 백엔드로 유지. 점진 도입의 **실패 사례** | ✔ |
+| R2 | [JetBrains RustRover, Rewriting in Rust: Performance, Failures, 2026 Reality Check (2026-08-10)](https://blog.jetbrains.com/rust/2026/08/10/rewriting-in-rust/) | 2차 정리 글. 성공(uutils 일부 연산, PNG 크레이트 등)과 후퇴(Prisma, Loglog Games, curl/hyper)를 나열, 재작성은 소규모 수개월·중규모 1~2년·대규모 2~5년이 걸린다는 경험칙, uutils가 GNU 테스트 스위트 대비 92.2%(2026 초)를 추적. **원 출처 링크 없음 → 각 주장은 집필 시 1차 출처로 확인 필요** | ✔ (2차) |
+| R3 | [SWAC, Migration To Rust: What The Evidence Shows](https://swac.blog/migration-to-rust-evidence/) | 2차 정리 글. Binder(5년+), Ubuntu rust-coreutils(25.10 기본, Zellic 감사에서 두 라운드에 걸쳐 113건 발견, GNU `cp/mv/rm`은 TOCTOU 이슈로 유지), Bun(Zig에서 Rust로, C/C++ 아님) 사례 요약. 공식 연구는 없다고 명시. **1차 출처로 재확인 필요** | ✔ (2차) |
+| R4 | [Prisma, From Rust to TypeScript](https://www.prisma.io/blog/from-rust-to-typescript-a-new-chapter-for-prisma-orm) | Rust 쿼리 엔진을 TypeScript로 되돌린 사례(C/C++ 전환은 아니나 "Rust로 갔다가 되돌린 이유" 참고용) | ○ |
+| R5 | [Ubuntu, rust-coreutils 업데이트](https://discourse.ubuntu.com/t/an-update-on-rust-coreutils/80773) | 배포판 단위 교체의 현황과 남은 문제 | ○ (C4와 동일 글) |
+| R6 | [RisingWave 관련 글(일본어 note)](https://note.com/chuanwei_peng/n/n8869833cc2d1?hl=en) | C++ 약 276,406줄을 포기하고 Rust로 이전했다는 스타트업 글(검색 요약만) | ○ |
+
+### M′. 모바일 SDK·공유 코어 추가
+| ID | 출처 | 핵심 내용 | 확인 |
+|----|------|-----------|------|
+| M7 | [Fullstory, Rust at Fullstory Part 2: Mobile SDK (2020-04-28)](https://www.fullstory.com/blog/rust-at-fullstory-part-2-mobile-sdk/) | 모바일 SDK 코어를 Rust로 작성. `shared-core`(공통 로직·플랫폼 트레이트) + `shared-android`(JNI) + `shared-ios`(FFI, cbindgen) + `shared-mock`(데스크톱 실행) 구조, tokio 대신 futures `ThreadPool`, nightly→stable 전환, Xcode LLVM 버전 문제, SDK 1.0 출하, 바이너리 크기는 다루지 않음 | ✔ |
+| M8 | [Bitwarden SDK Architecture](https://contributing.bitwarden.com/architecture/sdk) | 비즈니스 로직·상태·API·암호를 Rust SDK에 두고 Kotlin/Swift/TS 바인딩 제공, UI·내비게이션·플랫폼 통합은 클라이언트에 둠. UniFFI 사용 여부는 이 페이지에 없음 | ✔ |
+| M9 | [Signal libsignal](https://github.com/signalapp/libsignal), [Element Meet Element R](https://element.io/blog/meet-element-r-our-new-unified-crypto-implementation/), [matrix-rust-sdk](https://github.com/matrix-org/matrix-rust-sdk) | 암호·프로토콜 코어를 Rust 하나로 통합하는 흐름 | ○ |

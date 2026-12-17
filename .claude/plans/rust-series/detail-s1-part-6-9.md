@@ -1,13 +1,13 @@
 # 시리즈 1 상세 목차 ② — Part 6–9 (32–52편)
 
-표기와 공통 구조는 [detail-s1-part-0-5.md](detail-s1-part-0-5.md)와 같다. 51편(공급망)·52편(캡스톤)은 존치 여부 결정 대기 중이라 **현재 안 그대로 두고 [결정 대기]로 표시**했다.
+표기와 공통 구조는 [detail-s1-part-0-5.md](detail-s1-part-0-5.md)와 같다. 51편(공급망)·52편(캡스톤)은 **유지로 확정**되었다(Jerry 결정).
 
 ## Part 6. TV·임베디드 Linux 플랫폼과 미디어
 
 ### 32. TV 플랫폼 지형 (`tv-platform-landscape`)
 - **다룰 내용:** TV 플랫폼의 계층(커널·HAL·미디어 프레임워크·서비스·앱 런타임)과 Android TV/Google TV·Tizen·webOS의 위치. 각 계층에 대응하는 Rust 공개 사례를 매핑한다. **TV 제품의 Rust 채택을 직접 다룬 공개 자료는 찾지 못했다는 점을 첫머리에 밝힌다.**
 - **설명 순서:** 계층 모델 → 플랫폼별 기반(Android TV/Google TV는 AOSP 기반, Tizen·webOS는 리눅스 기반이라는 배경) [V1][V2] → 계층별 매핑 표(커널=Binder·DRM, 서비스=AIDL Rust, 미디어=GStreamer·코덱 사례) → 공백과 추가 조사 방향.
-- **예제·사례:** 매핑 표(계층 × 사례 × 근거 수준). 매핑은 우리의 해석임을 표기. Samsung의 `isrepr` 크레이트는 내부 Rust OS 프로젝트에서 나왔다고만 밝혀져 제품과의 관계는 단정하지 않는다 [V3].
+- **예제·사례:** 매핑 표(계층 × 사례 × 근거 수준). 매핑은 우리의 해석임을 표기. TV 직접 사례로는 (1) GStreamer Conference 2023의 "webOS OSE에서 Rust GStreamer 플러그인" 발표(SoC 벤더별 디코더·싱크 요소를 묶는 플러그인, webOS의 미래에 Rust가 맞는지 시험; **초록만 확인**했고 발표자 소속·결과는 확인 못 함) [G4], (2) Tizen TV의 공식 Wasm 플레이어 경로(C++/Emscripten 안내, Rust 언급 없음 → Rust는 Wasm 컴파일이라는 비공식 경로) [V4], (3) 개인·커뮤니티의 webOS/Tizen용 Rust 프로젝트(Slint 백엔드, 클라이언트 크레이트 등; 비공식, 미확인) [V5]를 쓴다. Samsung의 `isrepr` 크레이트는 내부 Rust OS 프로젝트에서 나왔다고만 밝혀져 제품과의 관계는 단정하지 않는다 [V3]. 셋톱박스(RDK)·Fire TV Vega OS는 Rust 자료를 찾지 못했다고 명시한다 [V6][V7].
 - **검증:** 모든 링크 재확인, 근거 수준 표기.
 - **연결:** 24·26·34·35편으로 이어짐.
 
@@ -21,7 +21,7 @@
 ### 34. 미디어 파이프라인과 GStreamer (`media-pipeline-gstreamer`)
 - **다룰 내용:** GStreamer의 Rust 바인딩과 `gst-plugin-rs`로 요소(element) 작성, 파이프라인 구조, 버퍼 소유권, 스레딩 모델.
 - **설명 순서:** 파이프라인 개념 → Rust 바인딩 사용 → 요소 구현 → 버퍼·스레드 경계의 `unsafe`·소유권.
-- **예제·사례:** 호스트에서 최소 Rust 요소(예: 패스스루 필터)를 빌드해 파이프라인에서 실행. 출처 [G1](집필 전 직접 열람 필요).
+- **예제·사례:** 호스트에서 최소 Rust 요소(예: 패스스루 필터)를 빌드해 파이프라인에서 실행. 사례로 webOS OSE에서 Rust GStreamer 플러그인으로 SoC 벤더 요소를 묶으려 한 발표 [G4]를 소개하되 결과는 알 수 없다고 밝힌다. 출처 [G1](집필 전 직접 열람 필요).
 - **검증:** GStreamer 개발 패키지를 설치한 CI에서 파이프라인 실행.
 - **연결:** 13편, 35편, 시리즈 2 16편.
 
@@ -102,7 +102,7 @@
 ### 45. 공유 코어 아키텍처와 UniFFI (`shared-core-architecture-uniffi`)
 - **다룰 내용:** Rust 공유 코어 + Swift/Kotlin 얇은 래퍼 구조, UniFFI의 매크로 방식, 플랫폼 기능(UI·네트워크 등)은 네이티브에 두는 경계.
 - **설명 순서:** 공유 대상 선정 → 코어/래퍼 책임 분리 → UniFFI 사용 → 한계.
-- **예제·사례:** Rust 코어 + UniFFI Kotlin 바인딩(JVM) 및 Swift 바인딩 생성(가능 환경). Mozilla가 Firefox Sync 코어를 Android/iOS에 공유 [M1], Ferrostar의 구조 [M3], LY의 "플랫폼 비의존 로직만 Rust" 결론 [M4].
+- **예제·사례:** Rust 코어 + UniFFI Kotlin 바인딩(JVM) 및 Swift 바인딩 생성(가능 환경). Mozilla가 Firefox Sync 코어를 Android/iOS에 공유 [M1], Ferrostar의 구조 [M3], LY의 "플랫폼 비의존 로직만 Rust" 결론 [M4], Fullstory의 크레이트 분리(`shared-core`/`shared-android`/`shared-ios`/`shared-mock`)와 tokio 대신 `futures` ThreadPool을 쓴 선택 [M7](2020년 글), Bitwarden의 "프레젠테이션 외 모든 로직은 SDK" 원칙 [M8].
 - **검증:** JVM 테스트 실행.
 - **연결:** 시리즈 2 28편.
 
@@ -143,12 +143,12 @@
 - **검증:** 직접 측정.
 - **연결:** 시리즈 2 03·18편.
 
-### 51. 공급망과 크레이트 거버넌스 (`supply-chain-and-crate-governance`) — [결정 대기]
+### 51. 공급망과 크레이트 거버넌스 (`supply-chain-and-crate-governance`) — [유지 확정]
 - **다룰 내용(현재 안):** 크레이트 선택 기준, `cargo-audit/deny/vet`, 의존성 수 관리, Android의 크레이트 반입 정책과 비교.
 - **예제·사례:** 정책 파일 적용 CI. 출처 [C9][P3][A2].
-- **메모:** 시리즈 2 35편과 겹침. 합치기·삭제 제안은 별도 질문에 올려 두었으며 결정 전까지 이 안을 유지한다.
+- **메모:** 시리즈 2 35편과 겹치므로 51편은 "도구·정책 설명"을 35편에 위임하고, 모바일·TV 플랫폼 개발자 관점(크레이트 크기·AOSP 반입 정책 비교·서비스 단말의 의존성 예산)에 집중하도록 범위를 좁힌다.
 
-### 52. 캡스톤: 플랫폼 서비스와 SDK (`capstone-platform-service-and-sdk`) — [결정 대기]
+### 52. 캡스톤: 플랫폼 서비스와 SDK (`capstone-platform-service-and-sdk`) — [유지 확정]
 - **다룰 내용(현재 안):** Rust 플랫폼 서비스(호스트·QEMU에서 실행 가능) + 공유 코어 SDK(UniFFI) + 미디어 요소를 D1–D10으로 설계·구현·검증.
 - **검증:** 호스트·QEMU·JVM에서 CI 통합(Android 실기기·AOSP는 제외, 표기).
-- **메모:** 유지·축소·삭제 결정 대기.
+- **메모:** AOSP·실기기는 CI 밖이므로 호스트·QEMU·JVM에서 도는 모사 구성으로 만들고, 본문에 "AOSP에서 실행한 것이 아님"을 표기한다(확정).

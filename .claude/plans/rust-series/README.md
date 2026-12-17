@@ -9,7 +9,7 @@
 |------|------|
 | [series-1-rust-programming.md](series-1-rust-programming.md) | 시리즈 1. Rust 단독 시리즈, 모바일·TV 플랫폼 중심 (53편: 00–52) |
 | [series-2-cpp-to-rust-migration.md](series-2-cpp-to-rust-migration.md) | 시리즈 2. C/C++→Rust 전환 지침서 (38편: 00–37) |
-| [detail-s1-part-0-5.md](detail-s1-part-0-5.md), [detail-s1-part-6-9.md](detail-s1-part-6-9.md) | **시리즈 1 편별 상세 목차**(다룰 내용·설명 순서·예제·검증·연결). 51·52편은 존치 결정 대기 표시 |
+| [detail-s1-part-0-5.md](detail-s1-part-0-5.md), [detail-s1-part-6-9.md](detail-s1-part-6-9.md) | **시리즈 1 편별 상세 목차**(다룰 내용·설명 순서·예제·검증·연결). 51·52편은 **유지로 확정** |
 | [detail-s2.md](detail-s2.md) | **시리즈 2 편별 상세 목차**(00–37편) |
 | [design-perspectives.md](design-perspectives.md) | 플랫폼 서비스 설계 관점(D1–D10)과 두 시리즈 편의 대응표 |
 | [cross-links.md](cross-links.md) | 시리즈 간 교차 링크 지점 |
@@ -57,7 +57,7 @@
 | 2 | 컬렉션 접두어 | `[Rust]`, `[Rust-Migration]` (폴더명 `rust-embedded`는 Jerry 요청으로 `rust-programming`으로 변경) |
 | 3 | 예제 코드 저장 위치 | 저장소 `examples/rust-series/` (글 번들에는 발췌만, 전체는 CI 대상) |
 | 4 | 베어메탈 실습 환경 | 축소된 Part 3은 QEMU(Cortex-M·aarch64)로만 진행, 실보드 없음 |
-| 5 | 플랫폼 실습 환경 | 호스트 + QEMU(arm64, 커널 Rust 샘플) + JVM(JNI/UniFFI)을 CI 기본으로 한다. **AOSP 빌드·Android 에뮬레이터는 CI 범위 밖**으로 두고 문서 발췌·호스트 모사로 다루며 본문에 한계를 표기. AOSP 체크아웃 실습을 포함할지는 결정 필요 |
+| 5 | 플랫폼 실습 환경 | 호스트 + QEMU(arm64, 커널 Rust 샘플) + JVM(JNI/UniFFI)을 CI 기본으로 한다. **AOSP 빌드·Android 에뮬레이터는 CI 범위 밖**으로 두고 호스트 모사로 다루며 본문에 "AOSP에서 실행한 것이 아님"을 표기한다(**확정**) |
 | 6 | 시리즈 1 편수가 53편으로 많다. 단계 출시(Part 단위)할지 | **확정** Part 단위로 순차 게시 |
 
 ## 폴더 이름 점검
@@ -80,7 +80,7 @@
 ## 한계와 주의 (정직하게)
 
 - 이번 단계에서 **웹 검색과 본문 열람으로 사례를 조사**했고, 코드는 아직 한 줄도 실행하지 않았다. 본문에 들어갈 코드는 위 CI 계획대로 실행·검증한 것만 싣는다.
-- **TV 플랫폼(Android TV/Google TV, Tizen, webOS)의 Rust 채택을 직접 다룬 공개 1차 자료는 찾지 못했다.** TV 편은 TV를 구성하는 계층(커널·HAL·미디어·서비스)에 해당하는 공개 사례를 매핑하는 방식으로 쓰며 "TV 사례"로 포장하지 않는다. 추가 조사 방향은 sources.md 하단에 적었다. 이 공백을 어떻게 다룰지 검토가 필요하다.
+- **TV 제조사가 제품에 Rust를 출하했다고 밝힌 공개 1차 자료는 두 차례 조사에서도 찾지 못했다.** 찾은 것은 webOS OSE의 Rust GStreamer 플러그인 발표(2023, 초록만 확인), Tizen의 공식 Wasm 경로(Rust 언급 없음), 비공식 커뮤니티 프로젝트뿐이다(sources.md V′ 절). TV 편은 TV를 구성하는 계층(커널·HAL·미디어·서비스)에 해당하는 공개 사례를 매핑하는 방식으로 쓰며 "TV 사례"로 포장하지 않는다. 추가 조사 방향은 sources.md 하단에 적었다. 이 공백을 어떻게 다룰지 검토가 필요하다.
 - AOSP 빌드·Android 에뮬레이터 실습은 CI로 검증하기 어렵다. 해당 편은 문서 발췌·호스트 모사로 쓰고 한계를 본문에 표기한다.
 - 일부 호스트(docs.rust-embedded.org 등)는 이 작업 환경의 네트워크 정책으로 직접 열람/HTTP 상태 확인을 하지 못했다. sources.md의 ○ 표시는 검색 결과로 존재를 확인한 것이며, **본문 집필 전에 전부 열어 읽고 HTTP 상태를 확인해야 한다**.
 - 일부 사례(Google 펌웨어·Volvo·카카오)는 비공개 코드라 재현할 수 없다. 이런 사례는 "출처 인용 + 같은 구조의 최소 예제를 직접 구성"으로만 다룬다(ci-verification-plan.md).
