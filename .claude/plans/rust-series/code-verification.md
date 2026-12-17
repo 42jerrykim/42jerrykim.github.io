@@ -236,7 +236,7 @@
 
 ## 10. 목차 영향 제안 (큰 변경은 반영 전 확인 필요)
 
-본문 목차 파일은 **수정하지 않았다.** 아래는 근거와 함께한 제안이다.
+아래 제안은 사용자 승인 후 전부 반영했다(반영 파일: `detail-s1-part-0-5.md`, `detail-s1-part-6-9.md`, `detail-s2.md`, `series-1-rust-programming.md`, `series-2-cpp-to-rust-migration.md`, `case-design-analysis.md`, `rust-architect-lessons.md`). 추가 근거와 함께 남긴다.
 
 | 제안 | 근거 | 영향 편 | 크기 |
 |---|---|---|---|
