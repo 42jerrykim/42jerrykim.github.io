@@ -1,6 +1,6 @@
 # 시리즈 간 교차 링크 지점
 
-표기: S1-NN = 시리즈 1(`rust-embedded`) NN편, S2-NN = 시리즈 2(`cpp-to-rust-migration`) NN편.
+표기: S1-NN = 시리즈 1(`rust-programming`) NN편, S2-NN = 시리즈 2(`cpp-to-rust-migration`) NN편.
 링크 규칙: 내부 링크는 `/post/<section-slug>/<page-slug>/` 형식이며, 각 `_index.md`의 slug를 확인한 뒤 확정한다(CLAUDE.md). 목차 단계에서는 slug 기준으로만 적는다.
 
 ## 시리즈 2 → 시리즈 1 (선행 지식 링크)

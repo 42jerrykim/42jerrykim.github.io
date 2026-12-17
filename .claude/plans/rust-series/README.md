@@ -36,25 +36,26 @@
 
 | 항목 | 시리즈 1 | 시리즈 2 |
 |------|----------|----------|
-| 컬렉션 폴더 | `content/collection/rust-embedded/` | `content/collection/cpp-to-rust-migration/` |
-| `_index.md` slug | `rust-embedded` | `cpp-to-rust-migration` |
-| 00 챕터 slug | `getting-started-rust-embedded` | `getting-started-cpp-to-rust-migration` |
-| 제목 접두어 | `[Rust-Embedded] NN. ...` | `[Rust-Migration] NN. ...` |
+| 컬렉션 폴더 | `content/collection/rust-programming/` | `content/collection/cpp-to-rust-migration/` |
+| `_index.md` slug | `rust-programming` | `cpp-to-rust-migration` |
+| 00 챕터 slug | `getting-started-rust-programming` | `getting-started-cpp-to-rust-migration` |
+| 컬렉션 이름 근거 | 기존 `python`·`jax`·`git`처럼 언어명을 앞세운 이름. 임베디드는 제목·00 챕터·태그로 드러내고 slug는 Rust 단독 시리즈임을 나타낸다. 시리즈 2의 `cpp-to-rust-migration`과 함께 `rust-*`/`*-to-rust-*`로 짝을 이룬다 | 동일 |
+| 제목 접두어 | `[Rust] NN. ...` | `[Rust-Migration] NN. ...` |
 | 장 폴더 | `NN-slug/index.md` (기존 `llm-from-scratch` 패턴) | 동일 |
 | 00 챕터 | `collection_order: 0`, 동기·챕터별 필요성·학습 결과 포함, 소개·커리큘럼은 00 챕터에 둠(목록 페이지가 `_index.md` 본문을 렌더하지 않음) | 동일 |
 
 근거: `educational-content-writing` §2.2.1–2.2.2, `collection-writing-standards`. 본문 작성 시 `collection_order`는 기존 컬렉션과 겹치지 않게 별도로 정한다(현재 사용 값 확인 필요).
 
-## 검토 때 정해주셔야 할 것 (기본값을 적어 두었다)
+## 검토 질문과 결정 (2026-12-17 Jerry 확정분 표시)
 
 | # | 질문 | 기본값 |
 |---|------|--------|
-| 1 | 시리즈 1의 언어 기초(01–17)를 이 시리즈 안에 둘지, 입문자 구간을 줄이고 외부 공식 자료(TRPL)로 대체할지 | 이 시리즈 안에 둔다(입문자 포함 요구 반영). 단, C/C++ 대응표를 매 편에 넣어 경력자는 빨리 읽게 한다 |
-| 2 | 컬렉션 접두어 | `[Rust-Embedded]`, `[Rust-Migration]` |
+| 1 | 시리즈 1의 언어 기초(01–17)를 이 시리즈 안에 둘지, 입문자 구간을 줄이고 외부 공식 자료(TRPL)로 대체할지 | **확정** 이 시리즈 안에 둔다(입문자 포함 요구 반영). 단, C/C++ 대응표를 매 편에 넣어 경력자는 빨리 읽게 한다 |
+| 2 | 컬렉션 접두어 | `[Rust]`, `[Rust-Migration]` (폴더명 `rust-embedded`는 Jerry 요청으로 `rust-programming`으로 변경) |
 | 3 | 예제 코드 저장 위치 | 저장소 `examples/rust-series/` (글 번들에는 발췌만, 전체는 CI 대상) |
 | 4 | 대상 MCU·보드 | 하드웨어 없이도 재현되도록 QEMU(Cortex-M)·Renode 기본, 실보드는 보조(RP2040/STM32/nRF 중 선택은 검토 후) |
 | 5 | 임베디드 리눅스 타깃 | aarch64/armv7 + musl/glibc, Yocto 빌드는 보조 편에서만 다룸 |
-| 6 | 시리즈 1 편수가 47편으로 많다. 단계 출시(Part 단위)할지 | Part 단위로 순차 게시 |
+| 6 | 시리즈 1 편수가 47편으로 많다. 단계 출시(Part 단위)할지 | **확정** Part 단위로 순차 게시 |
 
 ## 조사에서 얻은 주요 설계 결론 (목차에 반영된 근거)
 
