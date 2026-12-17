@@ -36,6 +36,7 @@
 - **검증:** **TypeScript로 쓴 테스트 스위트(약 6만 개, expect 130만 회)가 구현 언어와 독립된 오라클**이다. 매 커밋 ASan, Fuzzilli, 누수 테스트, 일부 Miri. 이식 후 보안 리뷰 11회와 24/7 퍼징(PR 약 15건). 원본과의 공식 차분 테스트는 글에 없다.
 - **결과(주장):** 6,502 커밋, +1,009,272줄, 약 $165,000(API 환산), 사람이면 3명 1년으로 추정. 처리량 +2~5%, 바이너리 약 20% 감소, 2,000회 `Bun.build()` 메모리 6,745 MB→609 MB(기존에 빌드당 약 3 MB 누수).
 - **어려움:** 에이전트가 컴파일만 통과시키려고 함수를 스텁으로 둠(리뷰어가 거부), git 충돌, I/O 포화. 의미 회귀 19건: `debug_assert!` 안의 부수효과가 릴리스에서 사라짐, `bytemuck`가 홀수 길이 슬라이스에서 패닉(Zig는 말미 바이트를 조용히 무시), 자리표시 블록 크기 64가 파일명 인터닝 상한을 840만→27만으로 낮춤(Zig ReleaseFast는 경계 검사가 없었는데 Rust 릴리스는 유지), `comptime` 서식 문자열을 매크로로 대체.
+- **소스 확인(2026-12-17, code-verification.md §7.3):** HEAD는 `.zig` 0개·`.rs` 5,539개이고 크레이트 153개(블로그 "약 100"은 이식 직후 수치로 보임). `PORTING.md`·`LIFETIMES.tsv`는 HEAD 트리에 없다(이력은 shallow clone이라 미확인). 본문에서 "저장소에서 볼 수 있다"고 쓰지 않는다.
 - **논란:** Zig 창시자 Andrew Kelley가 "100만 줄을 리뷰 없이 출하"를 비판([InfoQ 요약](https://www.infoq.com/news/2026/09/bun-ai-rewrite-zig-rust-4-months/)). 대규모 AI 생성 코드의 장기 유지보수성은 미지수다.
 - **쓰는 편:** S2-16~17(검증·오라클), S2-20(컷오버), S2-37(도구), S2-03(조직·책임). 교훈: **언어 중립 오라클**, 포팅 규칙 문서(`PORTING.md`)와 수명 표(`LIFETIMES.tsv`)를 먼저, 구현자와 리뷰어 분리, "릴리스 vs 디버그 의미 차이"가 회귀의 원천.
 
@@ -44,7 +45,7 @@
 - **쓰는 편:** S1-37~39(신뢰 경계, 서비스 vs UI), S1-46(모바일 셸).
 
 ### 3.3 Mullvad VPN — [architecture.md](https://github.com/mullvad/mullvadvpn-app/blob/main/docs/architecture.md) ✔
-**상주 프로세스 설계의 모범 문서.** 데몬이 보안 보장을 지키고 GUI·CLI는 관리 인터페이스(데스크톱은 Unix 도메인 소켓 위 gRPC, Android는 JNI)로 명령하며 상태 변화를 구독한다. 데몬은 **액터 시스템**으로 다수 클라이언트를 비동기로 처리하고 두 층(Mullvad: API·릴레이 선택, Talpid: 터널 상태 기계·방화벽·DNS·분할 터널)으로 나뉜다. 터널 상태는 Disconnected/Connecting/Connected/Disconnecting/**Error**이며 Error에서는 누수를 막으려 OS가 모든 연결을 차단한다. 플랫폼별 오프라인 감지(Windows 기본 경로·전원, Linux 라우팅, macOS SCDynamicStore, Android ConnectivityManager, iOS NWPathMonitor). 권한 분리·방화벽 세부는 글에 없다(○).
+**상주 프로세스 설계의 모범 문서.** (2026-12-17 소스 확인 정정: "액터 시스템"은 프레임워크가 아니라 채널·태스크 패턴이고, Error 상태의 전면 차단은 `allow_lan`·허용 호스트 예외가 있으며 Android에서는 이 경로가 없다. code-verification.md §7.1) 데몬이 보안 보장을 지키고 GUI·CLI는 관리 인터페이스(데스크톱은 Unix 도메인 소켓 위 gRPC, Android는 JNI)로 명령하며 상태 변화를 구독한다. 데몬은 **액터 시스템**으로 다수 클라이언트를 비동기로 처리하고 두 층(Mullvad: API·릴레이 선택, Talpid: 터널 상태 기계·방화벽·DNS·분할 터널)으로 나뉜다. 터널 상태는 Disconnected/Connecting/Connected/Disconnecting/**Error**이며 Error에서는 누수를 막으려 OS가 모든 연결을 차단한다. 플랫폼별 오프라인 감지(Windows 기본 경로·전원, Linux 라우팅, macOS SCDynamicStore, Android ConnectivityManager, iOS NWPathMonitor). 권한 분리·방화벽 세부는 글에 없다(○).
 - **쓰는 편:** S1-37~44(D2 오류·복구: "실패하면 닫는다(fail-closed)", D5 IPC 경계, D6 수명주기, D7 상태 구독), S1-46(Android JNI).
 
 ### 3.4 Typst — [architecture.md](https://github.com/typst/typst/blob/main/docs/dev/architecture.md) ✔
@@ -101,7 +102,7 @@ Actix, Rocket, Leptos, AppFlowy, ArtCraft, iced, slint, Ribir, freya(웹·GUI �
 
 1. **순수 코어 + 얇은 환경 포트.** ntpd-rs의 `ntp-proto`, Typst의 `World`, rscode의 "`app`만 GPUI 의존". 테스트가 쉽고 `unsafe`를 OS 접점으로 모은다.
 2. **신뢰 경계는 한 곳.** Tauri 코어, Mullvad 데몬, Bitwarden SDK. 클라이언트에는 UI만 둔다.
-3. **`unsafe`는 격리하고 안전한 인터페이스로 감싼다.** Bun 약 4%(78%가 한 줄), ntpd-rs(소켓·시계), Binder(binderfs·workqueue), Redox(분리·표시·최소화).
+3. **`unsafe`는 격리하고 안전한 인터페이스로 감싼다.** Bun(저자 주장 약 4%, 우리 집계 `unsafe` 줄 0.28%: 정의가 달라 병기, 크레이트 `deny` + 항목 `#[expect]`), ntpd-rs(소켓·시계, 별도 크레이트), kov/curl(워크스페이스 `deny` + 모듈 opt-in + core `forbid`), Binder(`page_range.rs`·모듈 진입부에 집중, binderfs는 C), Redox(분리·표시·최소화). **Mullvad는 `forbid`/`deny`가 없어 이 원칙의 예로 쓰지 않는다**(code-verification.md §7.1).
 4. **오라클이 설계의 일부다.** Bun의 TS 테스트, uutils의 GNU 스위트와 차분 퍼징, Cranelift의 기호적 검사기, kov/curl의 "양쪽 빌드가 통과해야 인정", Ladybird의 바이트 동일 출력.
 5. **재작성 순서: 먼저 기계적으로 동일하게, 개선은 나중에.** Ladybird, Bun, rav1d(c2rust 후 정리), Binder("동작은 바꾸지 않는다"). 단 tmux-rs는 c2rust가 3배로 커져 수작업이 나았다.
 6. **잘못된 상태에서는 닫거나 멈춘다.** Mullvad Error 상태 차단, ntpd-rs 패닉 선택.
@@ -138,7 +139,7 @@ Actix, Rocket, Leptos, AppFlowy, ArtCraft, iced, slint, Ribir, freya(웹·GUI �
 
 | 군 | 프로젝트 | 출처 목록 | 상태 |
 |---|---|---|---|
-| 에디터·UI | Zed, Helix, edit, GPUI Kit(GPUI 위 컴포넌트), egui, iced, slint, Ribir, freya | 나무위키 + glukhov | Zed·Helix ✔(§3, 8.2), 나머지 ○ |
+| 에디터·UI | Zed, Helix, edit, GPUI Kit(GPUI 위 컴포넌트. **GPUI는 Zed 저장소 밖 `zed-industries/gpui`로 분리됨**, Zed는 git rev로 의존), egui, iced, slint, Ribir, freya | 나무위키 + glukhov | Zed·Helix ✔(§3, 8.2), 나머지 ○ |
 | 웹·앱 프레임워크 | Tauri(Clash Verge Rev가 Tauri 기반), Leptos, Actix, Rocket, Laravel(Rust 베타) | 양쪽 | Tauri ✔, Laravel ✔(벤더), 나머지 ○ |
 | 런타임·도구체인 | Deno, Bun, Cranelift, Wasmer, SWC, Boa, Tree-sitter | 나무위키 | Bun·Deno·Cranelift·Wasmer·Tree-sitter ✔(§3), 나머지 ○ |
 | 데이터·DB | Polars, InfluxDB, HydraDB(그래프 DB), dbx(DB 클라이언트) | 양쪽 | Polars·InfluxDB ✔, 나머지 ○ |

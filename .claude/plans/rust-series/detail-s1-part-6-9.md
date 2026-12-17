@@ -86,7 +86,7 @@
 ### 43. 업데이트와 보안 (`update-and-security`)
 - **다룰 내용:** OTA·롤백, 서명 검증, 권한 분리·샌드박스, 상태 마이그레이션, 서비스 보안 경계.
 - **설명 순서:** 위협 모델 → 업데이트 구조(A/B 개념) → 권한 분리 → 상태 마이그레이션.
-- **예제·사례:** 설정 마이그레이션 테스트, A/B 개념 시뮬레이션(QEMU 가능 범위). 정책 문서 [P3].
+- **예제·사례:** 설정 마이그레이션 테스트, A/B 개념 시뮬레이션(QEMU 가능 범위). 정책 문서 [P3]. 권한 분리 사례 후보: Zed `crates/sandbox_linux`(seccomp·broker·supervisor 파일 구성, 2026-12-17 확인은 파일 목록까지, **설계는 미확인**이므로 읽은 뒤 채택 여부를 결정).
 - **검증:** 마이그레이션 테스트 CI.
 - **연결:** 39편.
 
@@ -109,7 +109,7 @@
 ### 46. 모바일 패키징과 크기 (`mobile-packaging-and-size`)
 - **다룰 내용:** AAR/XCFramework 패키징, 정적 라이브러리 크기 관리, 버전 고정과 UniFFI 변경 속도 대응.
 - **설명 순서:** 산출물 형태 → 크기 요인 → 버전 전략.
-- **예제·사례:** 프로파일별 크기 측정, 패키징 스크립트. Ferrostar의 패키징 난점·버전 고정 권고 [M3], LY의 크기 사례 [M4].
+- **예제·사례:** 프로파일별 크기 측정, 패키징 스크립트. Ferrostar의 패키징 난점·버전 고정 권고 [M3], LY의 크기 사례 [M4]. 다중 타깃 빌드·CI의 예로 Servo의 Android·OpenHarmony 워크플로(`android.yml`, `ohos.yml`)와 Bun의 Android 타깃 목록(`rust-toolchain.toml`)을 소개한다. 워크플로 파일명과 타깃 목록만 확인했고 내용은 미확인(○)이므로 본문 전에 열어 읽는다.
 - **검증:** 크기 측정 CI.
 - **연결:** 42편.
 
@@ -151,6 +151,7 @@
 ### 52. 공개 Rust 프로젝트의 구조 읽기 (`reading-public-rust-architectures`) — [신규, 승인됨]
 - **다룰 내용:** 아키텍처가 공개된 Rust 프로젝트를 읽는 방법과 거기서 뽑은 설계 원칙. 크레이트 경계, 프로세스·스레드·async 모델, 오류 처리, `unsafe` 경계, FFI·플러그인·바인딩 경계, 의존성·빌드·CI, 성능 설계 순서로 같은 질문을 모든 사례에 적용한다.
 - **설명 순서:** 읽는 질문 목록 → 사례 표(Mullvad·Tauri·Typst·ntpd-rs·Bun·Polars·uv·Wasmer·Cranelift·OpenShell·MXC·Monty·Uzu·Pumpkin 등) → 원칙 15개(순수 코어+환경 포트, 신뢰 경계는 한 곳, `unsafe` 격리, 오라클을 설계의 일부로, fail-closed, 격리 교체 가능성, 한 코어 다중 바인딩 등) → 안티패턴(Xi의 프로세스 분리 실패 등).
+- **소스 확인 반영2026-12-17 소스 확인, code-verification.md §7·8):** `unsafe` 격리의 예로 Mullvad를 "모범"으로 들지 않는다(`forbid`/`deny` 0개, 경계 크레이트에 몰려 있을 뿐 강제 장치 없음). 강제 장치가 있는 예는 kov/curl(워크스페이스 `deny` + 모듈 opt-in + `curl-core` `forbid`)과 Bun·Servo(`deny` + 항목별 `#[expect(unsafe_code)]`). 사례 표에 Redox는 GitHub 저장소가 빌드 시스템이므로 커널(gitlab `redox-os/kernel`)을 기준으로 쓴다. Pumpkin은 wasmtime 기반 Wasm 플러그인 호스트 구조를 포함한다. Uzu의 바인딩은 uniffi·napi만 확인(pyo3는 미확인).
 - **예제·사례:** 순수 코어 크레이트 + 환경 포트(trait) + 얇은 바이너리로 나눈 작은 서비스를 직접 구현해 `cargo test`로 코어를 하네스 없이 검증. 사례 분석은 [rust-architect-lessons.md](rust-architect-lessons.md)·[case-design-analysis.md](case-design-analysis.md)에서 가져오되 읽지 못한 부분은 "읽지 못함"으로 표기.
 - **검증:** 사례 수치는 출처의 주장으로 표기, 직접 빌드하지 않은 프로젝트는 명시. 예제는 CI.
 - **연결:** 16편, 36편, 37~44편(관점 심화와 중복하지 않고 "코드 구조 읽는 법"에 한정), 48편, 시리즈 2 11·22편.
@@ -176,7 +177,7 @@
 ## 승인된 보강 (2026-12-17, 3차 조사 반영)
 
 - **신규:** 52편(공개 Rust 프로젝트의 구조 읽기), 캡스톤은 53편으로 이동.
-- **S1-37~44:** Mullvad(액터 데몬, fail-closed 터널 상태 기계), Tauri(코어가 신뢰 경계), OpenShell(계층별 강제, 생성 시 고정 vs 런타임 변경, 자격 증명 자리표시자), ntpd-rs [N22][N23][N32].
+- **S1-37~44:** Mullvad(채널로 메시지를 주고받는 태스크 구조, `self: Box<Self>`를 소비하는 터널 상태 기계. "액터 프레임워크"는 쓰지 않음. fail-closed는 `allow_lan`·허용 호스트 예외가 있고 Android는 경로가 다름 (2026-12-17 소스 확인, code-verification.md §7.1), Tauri(코어가 신뢰 경계), OpenShell(계층별 강제, 생성 시 고정 vs 런타임 변경, 자격 증명 자리표시자), ntpd-rs [N22][N23][N32].
 - **S1-48:** Wasmer·MXC(교체 가능한 격리·컴파일 백엔드), Tree-sitter(C 코어 + Rust 도구), Monty(인터프리터 격리), rhwp(WASM), Pumpkin(`libloading` 플러그인) [N27][N28][N32][N33].
 - **S1-50:** uv(설계 vs 언어), Polars(락 없는 병렬), zlib-rs, Pumpkin의 Tokio+Rayon 경계 [N26][N33].
 - **S1-45~47:** Uzu(한 Rust 코어 + uniffi-rs·pyo3·napi-rs, `cargo tools`로 다중 언어 빌드 일원화) [N31].

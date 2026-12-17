@@ -54,7 +54,7 @@
 | 10 | `concurrency-model-design` | 동시성 재설계: 공유 상태 최소화, 스레드·async 선택, 락 구조, `Send/Sync`에 맞춘 데이터 분할 | 🅱🅲 | 08 | C 전역 상태+락 → 채널/소유권 이전, 부하 테스트·`loom` | [C10][C1][K1] | D1,D4 |
 | 11 | `crate-boundaries-and-dependency-policy` | 크레이트 경계, 공개 API 최소화, 의존성 정책(수·검토·고정, AOSP의 `build.rs` 지양·크레이트 반입 정책 비교) | 🅲 | 07 | 코어/어댑터 크레이트 분리, `cargo deny` 정책 | [C9][A2][C11] | D3,D8 |
 | 12 | `wire-compat-and-data-formats` | 와이어·파일 포맷·설정·IPC 스키마(AIDL 등) 호환, 버전 협상, 호환이 깨질 때의 마이그레이션 | 🅱🅲 | 06 | C 직렬화 포맷 → Rust가 기존 데이터 파일 읽는 호환 테스트 | [C1][C3][C2][A7] | D5,D10 |
-| 13 | `unsafe-budget` | `unsafe` 예산: 허용 위치·격리·문서화·검증, 하드웨어/FFI/커널 경계 | 🅲 | 08 | `unsafe` 블록 수·위치 CI 집계, Miri·`cargo-geiger` 류 | [C10][C9][K1] | D5,D9 |
+| 13 | `unsafe-budget` | `unsafe` 예산: 허용 위치·격리·문서화·검증, 하드웨어/FFI/커널 경계. **대표 사례 kov/curl의 workspace deny → 모듈 allow → core forbid 3단 구조** | 🅲 | 08 | `unsafe` 블록 수·위치 CI 집계, Miri·`cargo-geiger` 류 | [C10][C9][K1] | D5,D9 |
 | 14 | `platform-service-redesign` | **플랫폼 서비스 재설계**: Android 시스템 서비스·Linux 데몬·TV 미들웨어를 D1–D10으로 다시 설계하는 절차, 프로세스·수명주기·IPC 재배치 | 🅲 | 09,10,12 | C 서비스(센서/미디어 상태 수집 + 소켓 서버)를 요구 분석 → 설계 → Rust 구현, systemd/QEMU에서 동작 비교 | [C1][A1][A2][C17][T9] | D1–D10 |
 | 15 | `low-end-devices-and-no-std-split` | 저사양 단말·보급형 TV·펌웨어 계층: 메모리·플래시·부팅 시간 예산 반영, `no_std` 코어/`std` 어댑터 분할(소규모) | 🅱🅲 | 11 | 같은 코어 크레이트를 호스트(`std`)와 베어메탈(`no_std`)에서 빌드·테스트 | [C12][C13][A5][P12] | D3,D4 |
 | 16 | `media-component-rewrite` | 코덱·파서·디먹서 재작성 설계: 입력 검증, 어셈블리 유지 vs 재작성, 스레딩 모델 재설계, 성능 동등성 | 🅱🅲 | 08,10 | 작은 파서를 C→Rust로 재작성, 퍼징+차분 테스트, 성능 비교 | [C10][A6][G1][G3] | D3,D9 |

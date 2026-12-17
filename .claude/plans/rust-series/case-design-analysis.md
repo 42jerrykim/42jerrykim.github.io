@@ -15,7 +15,7 @@
 - **동기:** C Binder는 약 6 kLOC, 락 13개, 참조 카운트 7개이며 천 줄짜리 함수와 오류 경로 `goto` 정리 체인이 있다. 발전시키기 위험하고 보안상 중요하다.
 - **경계:** `binderfs`는 C로 남겼다(다시 쓰는 비용 대비 보안 이득이 작다는 이유). Binder 본체만 Rust로 바꿨다. Binder가 호출하는 서브시스템(condvar, lock, mutex, spinlock, file, task, seq_file, security, page_range)은 Rust 추상화(abstractions)로 새로 만들고 `rust/helpers.c`의 C 헬퍼와 `bindings_helper.h`로 연결했다. 추상화는 여러 드라이버가 재사용한다.
 - **소유권 모델:** 포인터 타입에 소유를 담았다. 참조 카운트를 가진 `Arc<Thread>`, 널 가능한 `Option<NodeRef>`, 스택 링크 `Option<Arc<Transaction>>`. `self: &Arc<Self>` 메서드는 호출자가 참조를 쥐고 있지 않으면 컴파일되지 않는다. 오류 정리는 스코프 종료가 대신해 "정리를 잊을 수 없다".
-- **동작은 바꾸지 않는 원칙:** 구조·문서·단언만 바꾸고 "어떻게 하는가"는 유지한다고 밝혔다. `unsafe`마다 SAFETY 주석을 붙였고, `unsafe`는 주로 binderfs 접점과 workqueue 추상화에 몰렸다.
+- **동작은 바꾸지 않는 원칙:** 구조·문서·단언만 바꾸고 "어떻게 하는가"는 유지한다고 밝혔다. `unsafe`마다 SAFETY 주석을 붙였고, `unsafe`는 주로 binderfs 접점과 workqueue 추상화에 몰렸다고 발표는 요약했다(발표 요약). **소스 확인(2026-12-17)에서는 binderfs가 C(`rust_binderfs.c` 820줄)로 남아 있고 `unsafe` 최다 파일은 `page_range.rs`(58블록)였다.** 동시성은 `SpinLock<ProcessInner>`와 `ListArc` 침습적 리스트다(code-verification.md §7.2).
 - **범위 할당기:** 레드블랙 트리를 유지했다(XArray가 맞지 않음). 키-값 매핑도 공정한 비교를 위해 레드블랙 트리로 두고 XArray 전환은 나중 과제로 남겼다.
 - **전환 순서:** 패치 시리즈가 binderfs 연동 → 스레딩 → 작업 목록 → 노드·컨텍스트 매니저 → oneway → epoll → 일반 트랜잭션 → 사망 통지 → 노드 전달 → PTR/FD/FDA → 프리징 → 로그/상태 → VMA shrinker 순이고 **마지막 패치가 C 구현 삭제**다. 중간에 C와 나란히 공존시키는 설계가 아니라 한 번에 교체하는 설계(C 삭제 패치는 깨끗하게 되돌릴 수 있게 분리)다. 합류는 6.18, C 제거는 7.4 창.
 - **검증:** AOSP의 Binder 정합 테스트 전부 통과, Cuttlefish 에뮬레이터와 Pixel 6 Pro에서 부팅·앱 실행. 벤치마크는 binderThroughputTest 평균 지연이 C 대비 −2%~+1.4%, binderRpcBenchmark는 약 64 KB 트랜잭션에서 3–5% 느림(마이크로벤치마크라 실제 성능은 미지라고 저자가 밝힘).
