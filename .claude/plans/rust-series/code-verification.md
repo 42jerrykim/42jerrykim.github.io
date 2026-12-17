@@ -296,7 +296,7 @@
 
 > §13의 정규식 집계를 `cargo-geiger` 0.14.0(`cargo install cargo-geiger --locked`, rustc/cargo 1.100.1)으로 다시 했다. 명령: `cargo geiger --target <타깃> --output-format Json`, 대상은 §12와 같은 커밋(bat `b6818f5`, tokei `c14f744`). 빌드·테스트는 하지 않았다.
 > **지표가 다르다:** geiger의 "used"는 컴파일러가 실제로 쓰는 파일의 `unsafe` 함수·식(expr)·impl·trait·메서드 수를 합친 값이고(`unsafety.used.*.unsafe_`), §13의 "소스 전체의 `unsafe` 블록·fn·impl·trait" 정규식 값과 **단위가 같지 않다**(식과 함수를 함께 센다). 두 값을 서로 빼거나 같은 표에 섞지 않는다. "all-incl-unused"는 used+unused 합이다.
-> **파싱 실패:** geiger가 `syn` 오류로 읽지 못한 파일이 있다. bat Windows·Linux 모두 3건(예: `signal-hook-registry-1.4.8/src/lib.rs`는 `expected ;`), tokei 2건(예: `syn-2.0.87/tests/test_item.rs`는 `inherent impls cannot be negative`). 이 파일들의 `unsafe`는 **집계에서 빠졌다**(수와 영향은 확인하지 못함).
+> **파싱 실패:** geiger가 `syn` 오류로 읽지 못한 파일이 있다. bat Windows·Linux 모두 3건(그중 2건은 bat 자신의 `tests/snapshots/sample.mo`, `tests/syntax-tests/…`로 **Rust 소스가 아닌 테스트 픽스처**라 무시해도 되고, 의존성 쪽은 `signal-hook-registry-1.4.8/src/lib.rs`의 `expected ;` 1건), tokei 2건(예: `syn-2.0.87/tests/test_item.rs`는 `inherent impls cannot be negative`). 이 파일들의 `unsafe`는 **집계에서 빠졌다**(수와 영향은 확인하지 못함).
 
 | 대상 | 타깃 | 의존 패키지(geiger) | used `unsafe`가 있는 패키지 | used 합계 | used+unused 합계 | 자체 코드 used | 자체 크레이트 `forbid` |
 |---|---|---|---|---|---|---|---|
