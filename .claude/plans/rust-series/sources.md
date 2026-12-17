@@ -184,3 +184,21 @@
 | M7 | [Fullstory, Rust at Fullstory Part 2: Mobile SDK (2020-04-28)](https://www.fullstory.com/blog/rust-at-fullstory-part-2-mobile-sdk/) | 모바일 SDK 코어를 Rust로 작성. `shared-core`(공통 로직·플랫폼 트레이트) + `shared-android`(JNI) + `shared-ios`(FFI, cbindgen) + `shared-mock`(데스크톱 실행) 구조, tokio 대신 futures `ThreadPool`, nightly→stable 전환, Xcode LLVM 버전 문제, SDK 1.0 출하, 바이너리 크기는 다루지 않음 | ✔ |
 | M8 | [Bitwarden SDK Architecture](https://contributing.bitwarden.com/architecture/sdk) | 비즈니스 로직·상태·API·암호를 Rust SDK에 두고 Kotlin/Swift/TS 바인딩 제공, UI·내비게이션·플랫폼 통합은 클라이언트에 둠. UniFFI 사용 여부는 이 페이지에 없음 | ✔ |
 | M9 | [Signal libsignal](https://github.com/signalapp/libsignal), [Element Meet Element R](https://element.io/blog/meet-element-r-our-new-unified-crypto-implementation/), [matrix-rust-sdk](https://github.com/matrix-org/matrix-rust-sdk) | 암호·프로토콜 코어를 Rust 하나로 통합하는 흐름 | ○ |
+
+### 3차 조사 추가 (설계 분석 근거, 직접 빌드한 것 없음)
+
+| ID | 출처 | 핵심 내용 | 확인 |
+|----|------|-----------|------|
+| N1 | [rokartur/rscode](https://github.com/rokartur/rscode) 및 ARCHITECTURE.md | VS Code를 GPUI 기반 Rust 앱으로 이식. app만 GPUI 의존, 확장 호스트와 소켓 IPC, 메인 스레드 비대기 규칙. 진행률·비용은 자기 보고 | ✔ |
+| N2 | [Helix architecture](https://git.bendn.org/helix/plain/docs/architecture.md?h=v0.0.5) | 6 크레이트, ropey, OT식 Transaction (v0.0.5) | ✔ |
+| N3 | [Zed Decoded: Rope & SumTree](https://zed.dev/blog/zed-decoded-rope-sumtree) | 영속 B+ 트리, Arc 스냅샷, 백그라운드 Tree-sitter | ✔ |
+| N4 | [Xi retrospective](https://raphlinus.github.io/xi/2020/06/27/xi-retrospective.html) | 프로세스 분리·비동기 실패 교훈 | ✔ |
+| N5 | [fresh-editor ARCHITECTURE](https://docs.rs/crate/fresh-editor/0.1.56/source/docs/ARCHITECTURE.md) | 메인 스레드 + Tokio + 플러그인 스레드 | ✔ |
+| N6 | [Trifecta, Three years of Rusty sudo](https://trifectatech.org/blog/three-years-of-rusty-sudo/) | 기능 축소, 감사 결과, CVE 사례 | ✔ |
+| N7 | [Prossimo, Memory safe NTP](https://www.memorysafety.org/blog/memory-safe-ntp/), [Tweede golf 감사 보고](https://tweedegolf.nl/en/blog/94/report-ntp-security-audit/) | ntpd-rs: 순수 프로토콜 크레이트, unsafe 격리, 감사 결과 | ✔ |
+| N8 | [zlib-rs is faster than C](https://trifectatech.org/blog/zlib-rs-is-faster-than-c/) | API 호환 cdylib, 다중 버전 디스패치, 벤치 | ✔ |
+| N9 | [gst-plugin-rs](https://github.com/sdroege/gst-plugin-rs) | 플러그인별 크레이트, cargo-c, meson | ✔ |
+| N10 | [Mux, Practical client-side Rust](https://www.mux.com/blog/practical-client-side-rust-for-android-ios-and-web) | UniFFI 없이 JNI·swift-bridge·wasm-bindgen | ✔ |
+| N11 | [arXiv 2608.07135, Rust Coreutils](https://arxiv.org/pdf/2608.07135) | uutils 구조·검증 3층·차분 퍼징 | ✔ |
+| N12 | [LKML, Rust Binder RFC v1](https://lore.kernel.org/lkml/20231101-rust-binder-v1-0-08ba9197f637@google.com/), [Android Rust interop 2021](https://security.googleblog.com/2021/06/rustc-interop-in-android-platform.html), [Bare-metal Rust 2023](https://security.googleblog.com/2023/10/bare-metal-rust-in-android.html), [pvmfw README](https://android.googlesource.com/platform/packages/modules/Virtualization/+/HEAD/guest/pvmfw/README.md), [matrix-rust-sdk FOSDEM](https://archive.fosdem.org/2024/events/attachments/fosdem-2024-3283-the-state-of-the-matrix-rust-sdk-in-2023/slides/22921/FOSDEM_State_of_Rust_SDK_in_2023_eFY77Fu.pdf), [libsignal](https://github.com/signalapp/libsignal), [Bitwarden crate-structure](https://contributing.bitwarden.com/architecture/sdk/crate-structure) | 사례 설계 분석(case-design-analysis.md)의 근거. 이번에 직접 읽음 | ✔ |
+| N13 | RidgeRun GstD Rust, glide, awesome-alternatives-in-rust, Firefox zlib-rs(Phoronix) | 검색 결과만 확인 | ○ |

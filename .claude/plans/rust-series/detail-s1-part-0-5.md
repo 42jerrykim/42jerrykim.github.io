@@ -239,3 +239,12 @@
 - **예제·사례:** 인용 중심, 수치는 "출처 주장"으로 구분 [P1][P2][A3][A4].
 - **검증:** 원문 재확인.
 - **연결:** 시리즈 2 01·02편.
+
+---
+
+## 설계 분석 반영 (Part 4~5)
+
+사례별 설계 근거는 [case-design-analysis.md](case-design-analysis.md)를 본다.
+- **S1-22~25 (커널 Rust):** Binder의 경계 설계를 예제 골격으로 쓴다. binderfs는 C로 남기고 본체만 Rust, 호출 대상 서브시스템은 추상화(abstractions)+C 헬퍼+bindings 3층, 소유권을 포인터 타입(`Arc`·`Option`)에 담는 방식, 마지막 패치에서 C를 삭제하는 교체 순서(§1).
+- **S1-24:** 꼬리 지연·tracepoint 사실상 API·KASLR/CFI/PGO·vendor hook 한계를 "무엇이 어려웠나" 절로(§1). RFC의 벤치(평균 −2~+1.4%, 64 KB에서 3–5% 느림)는 저자 측정이라고 표기.
+- **S1-26~29 (Android):** 상호운용은 "FFI 경계에 집중", bindgen·cxx·AIDL 네이티브의 역할 분담, 타입 커버리지 81~90% 분석 방법, 함정(오버로딩·`std::string` 값 전달·HIDL)을 쓴다(§3).
