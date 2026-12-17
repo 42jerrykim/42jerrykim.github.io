@@ -192,3 +192,60 @@
 - 8개 모두 빌드·테스트를 새로 실행하지 않았다.
 - Mullvad `talpid-core`의 플랫폼 구현, kov/curl `ENGINE.md` 본문과 백엔드 크레이트, Binder `thread.rs`·`transaction.rs`·`node.rs` 본문, Servo `script`·`net`·`paint` 본문, matrix `matrix-sdk`·`crypto` 본문, app-services `places`·`logins`·`sync15` 본문, gst `net/rtp` 본문, rav1d 디코더 본문.
 - 변경 이력(shallow clone)이 없어 설계 변화의 원인은 모두 추정이다.
+
+## 10. 추가 검증 (2026-12-18): 원칙 5·8·9
+
+새로 받은 저장소(`--depth 1`): astral-sh/uv `ca3944db80ebaad0ae504156b32e6dba244c72c4`(2026-12-17), pola-rs/polars `2421d95d9525c1f97dbc360c84bd6399a2899d12`(2026-12-17), influxdata/influxdb `185688a5a813016c0d26ec10abbad2ca770670ed`(2026-10-23). 이력은 `git fetch --unshallow --filter=blob:none`으로 받았다: rav1d(8,334 커밋, dav1d 이력 포함), kov/curl(43,783 커밋, C curl 이력 포함), influxdb(49,928 커밋). influxdb는 파일명 문자 때문에 Windows에서 작업 트리 체크아웃이 실패(`core/iox_query_influxql/.../*Error during planning: limit out of range.snap`)해 `git show`·`git grep`으로 트리를 직접 읽었다.
+
+### 10.1 원칙 5 "재작성 순서" — 이력으로 확인
+
+**rav1d(dav1d의 Rust 포트).** Rust 작업은 2023-02-21의 `c048d92e Initial c2rust output`으로 시작한다(`git log --grep transpil`로 51개 커밋 확인). 같은 달 `e219a79f Disable asm and re-transpile`, `ea83e8f6 Hack together Rust tests`(2023-02-27)가 이어진다. 시점별 `src/*.rs` 상태(`git grep`, `unsafe`는 단어가 들어간 줄 수, `extern "C" fn`은 해당 줄 수):
+
+| 시점 | 커밋 | `src/*.rs` 줄 | `unsafe` 줄 | `extern "C" fn` 줄 |
+|---|---|---|---|---|
+| 2023-03-01 | `4950b165` | 170,779 | 1,792 | 1,791 |
+| 2023-06-01 | `e6687830` | 170,545 | 2,273 | 2,165 |
+| 2023-10-01 | `9717d2a2` | 62,641 | 713 | 445 |
+| 2024-02-01 | `1c56f79a` | 50,609 | 551 | 162 |
+| 2024-06-01 | `32a89d3a` | 50,428 | 484 | 140 |
+| 2025-01-01 | `8e1a34ec` | 49,559 | 479 | 145 |
+| 2025-09-01 | `16d897f3` | 54,304 | 508 | 154 |
+| 2026-09-01 | `d3d1cd67` | 54,905 | 506 | 154 |
+
+읽기: (1) 기계 변환 직후에는 8비트·16비트 템플릿이 펼쳐져 줄이 17만이고 변환된 `extern "C" fn`이 그대로다. (2) 2023-06 → 2023-10 사이 줄이 6만으로 줄어든다(중복 제거로 추정, 해당 커밋 군은 읽지 않았다). (3) 2024년부터 `unsafe` 줄은 약 480~510에서 평탄하고 `extern "C" fn`도 140~154에서 멈춘다: 0으로 수렴하지 않는다. 커밋 저자 시간(author date)은 재기반(rebase)으로 순서가 섞여 월별 커밋 수 분포는 인용하지 않는다. 결론: 이 사례는 "기계적 동일 변환 → 구조 개선" 순서를 이력이 보여 준다(원칙 5의 원래 표현에 부합). 단 "동일성"을 보장한 방법은 이력의 첫 달 커밋(`Hack together Rust tests`)까지만 확인했고 상위(dav1d) 동기화 절차는 §8(E)와 같다.
+
+**kov/curl(C curl의 Rust 재작성).** 저장소에 C curl 전 이력(43,783 커밋)이 있고 재작성은 2026-10-20에 시작한다. `git log --reverse` 첫 커밋들: `21ba3560d Add project guidance and the rewrite's scope decisions`, `5fdd40e46 inventory: add the pytest suite and built exports to the baseline`, `3004fa03f Take NTLM out of scope…`, `d03733b9d inventory: add a performance baseline of the C reference`, `649727d37 rust: add the Cargo workspace and its design notes`, `fea1997ee inventory: score a Rust build against the C test suite`, 그다음에야 `error kinds`, `injected clock`, `arena of generational ids`, `URL parser`, `networkless connection pool`, `Easy and the transfer state machine`가 나온다(`crates/curl-core`의 첫 커밋 순서). 즉 범위·기준선·점수 도구가 코드보다 먼저다. 줄 번역이 아니라 "오라클 먼저, 코어 부품은 의존이 적은 것부터"다. `crates/`를 건드린 커밋은 2026-10-20~2026-12-16에 2,476개이고 저자는 Gustavo Noronha Silva 2,446개, 이름이 `Claude`인 커밋 30개다(`git log --format=%an -- crates`). 저장소에 `CLAUDE.md`가 있다.
+
+**판정:** 원칙 5는 **확인(두 가지 순서가 공존)**: rav1d는 "기계 변환 → 개선", kov/curl은 "오라클·범위 → 부품별 재설계". 한 문장으로 일반화하지 말고 상위 프로젝트가 계속 움직이는가(rav1d는 dav1d 동기화 필요)에 따라 갈린다는 해석을 "우리의 해석"으로 병기한다. 두 프로젝트의 최종 품질 비교는 하지 않았다.
+
+### 10.2 원칙 8 "속도의 상당 부분은 설계" — 구조는 확인, 기여도는 미측정
+
+**uv(`ca3944db…`).** 93개 크레이트, 611,043줄, `unsafe` 74블록(`uv-windows` 21 포함), `unsafe` 없는 크레이트 81개. 설계 장치를 코드로 확인했다: (a) 캐시 직렬화에 `rkyv`(`Cargo.toml:285`, 사용 파일 34개, `uv-client/src/cached_client.rs`·`httpcache/mod.rs`에 `rkyv::Archive`·`OwnedArchive` 설명: 파싱 없이 아카이브를 그대로 읽는 설계), (b) 설치 링크 방식 `LinkMode { Clone, Copy, Hardlink, Symlink }`(`uv-fs/src/link.rs:26-37`)와 실패 시 다음 방식으로 내려가는 자동 폴백 체인(`link.rs:1,225-275`), (c) `astral-pubgrub` 기반 해석기(`Cargo.toml:232`), (d) `rayon`·`tokio` 병렬. **문서와 코드가 어긋난 곳:** `BENCHMARKS.md`는 "macOS에서 reflink, Linux에서 hardlink"라고 쓰지만 `link.rs:39-51`의 기본값은 macOS·iOS·**Linux**에서 `Clone`이고 그 외 `Hardlink`다(`link.rs:15` 주석도 macOS와 Linux의 CoW라고 적음). 또 같은 문서는 "벤치마크는 macOS, Python 3.12.4, 파일시스템과 패키지 집합에 따라 크게 달라진다"고 밝히고 그림(이미지 링크)만 있어 수치를 우리가 대조할 수 없다.
+
+**Polars(`2421d95d…`).** 46개 크레이트, 688,051줄, `unsafe` 3,304블록(+fn 1,526, impl 198), `unsafe` 없는 크레이트 17개. 상위: `polars-core` 919블록, `polars-arrow` 402, `polars-ops` 316, `polars-compute` 311, `polars-expr` 308, `polars-stream` 232. 설계 장치: 쿼리 최적화 패스 파일 35개(`polars-plan/src/plans/optimizer`: `predicate_pushdown`, `projection_pushdown`, `cse`, `slice_pushdown_*`, `join_order`, `join_runtime_filter`, `parquet_metadata_prune` 등), 별도 스트리밍 엔진 크레이트 `polars-stream`(74,177줄). 즉 "속도는 설계(지연 평가·최적화)에서 나온다"는 구조는 코드에 있지만 **같은 프로젝트가 `unsafe` 3,304블록을 쓴다**: 속도를 설계만으로 얻는 것이 아니라 안전하지 않은 코드를 대가로 쓴다는 반례가 같은 저장소 안에 있다. `AI_POLICY.md`는 AI 에이전트의 저장소 상호작용을 금지한다. 저장소에 TPC-H/PDS-H 벤치마크 정의는 이번 검색(`md`·`toml`·`py`)에서 SQL 문서와 테스트 파일만 나왔고 벤치마크 스위트는 찾지 못했다(`tools/`는 파이썬 스크립트 2개).
+
+**판정:** 원칙 8은 **부분(구조 확인, 기여도 미측정)**. "설계"가 "언어"보다 얼마나 기여했는지는 같은 알고리즘을 다른 언어로 돌린 비교가 없어 어떤 수치로도 답할 수 없다. 시리즈 본문에서는 "설계 장치 목록 + unsafe 비용 + 측정은 독자 환경에서"로 쓰고 "N배 빠르다"는 주장은 출처 인용으로만 둔다.
+
+### 10.3 원칙 9 "생태계 재사용이 재작성의 이유일 수 있다" — 이력으로 확인
+
+InfluxDB 3 현재 워크스페이스는 외부 `datafusion 52.5.0`·`arrow 57.3.0`·`parquet 57.3.0`·`object_store 0.12.4`(aws·azure·gcp)·`tonic 0.14`(`Cargo.toml:140-236`)에 의존한다. `core/`(IOx 공용 크레이트, `core/README.md`가 "InfluxDB 3 Core·Enterprise·IOx가 공유"라고 설명)는 `.rs` 215,724줄이고 `influxdb3_*`·`object_store_*`·`cli_types`는 188,894줄이다(`git grep`). `datafusion`을 언급하는 `.rs`가 240개다. 이력: Rust 프로토타입 첫 커밋 `8ed3a1b44`(2020-09-08, "Initial prototype of WriteBuffer and WAL", 프로젝트명 `delorean`)의 `Cargo.toml`에 `arrow`·`datafusion`이 `apache/arrow` git rev(`62dfa114…`)로 이미 들어 있고(`git log -S datafusion -- Cargo.toml`의 첫 결과, `git show 8ed3a1b44 -- Cargo.toml`), 워크스페이스에 `delorean_tsm`·`delorean_parquet` 크레이트가 있다(`delorean_tsm`이 기존 TSM 형식을 읽는 크레이트라고 이름으로 추정, 내용은 읽지 않았다). 저장소 자체는 2013-04-11의 Go 시절 첫 커밋부터 49,928개 커밋의 이력을 가진다.
+
+**판정:** 원칙 9는 **확인(구조 + 이력)**: 이 프로젝트의 Rust 작업은 첫 프로토타입부터 Arrow·DataFusion에 얹혀 시작했다. 단 "그것이 재작성의 이유였다"는 동기는 코드·이력만으로는 확인되지 않고 저자 서술(§3.9의 블로그·The New Stack)에 의존한다. 반례·한계: 같은 생태계(Arrow·DataFusion)의 버전 상승을 따라가는 비용(`datafusion 52.5.0`, `arrow 57.3.0`)과 `core/`의 21만 줄을 직접 유지하는 비용은 측정하지 않았다.
+
+### 10.4 원칙 판정 최종 표
+
+| # | 원칙 | 판정 |
+|---|---|---|
+| 1 | 순수 코어 + 환경 포트 | 확인(조건부) |
+| 2 | 신뢰 경계는 한 곳 | 확인(Mullvad 1건, 일반화 불가) |
+| 3 | `unsafe` 격리 | 부분(강제 장치 유무로 갈림, Polars 3,304블록) |
+| 4 | 오라클이 설계의 일부 | 확인(구조) |
+| 5 | 재작성 순서 | 확인(두 순서 공존: rav1d 기계 변환 → 개선, kov/curl 오라클 → 부품별 재설계) |
+| 6 | 잘못된 상태에서는 닫는다 | 부분·정정 |
+| 7 | UI 스레드는 기다리지 않는다 | 확인(Helix 1건) |
+| 8 | 속도는 설계 | 부분(구조 확인, 기여도 미측정) |
+| 9 | 생태계 재사용이 이유일 수 있음 | 확인(구조 + 이력), 동기는 저자 서술에 의존 |
+| 10 | 릴리스/디버그 의미 차이를 테스트 | 부분 |
+| 11 | 범위를 줄이는 것도 설계 | 확인 |
+
+**남은 미검증:** 원칙 2·7은 단일 사례, 원칙 10은 kov/curl과 rav1d에서만, 원칙 8은 측정 없음. 이번 라운드도 빌드·테스트·벤치마크를 실행하지 않았다.

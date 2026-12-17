@@ -391,3 +391,7 @@ Actix, Rocket, Leptos, AppFlowy, ArtCraft, iced, slint, Ribir, freya(웹·GUI �
 ## 10. 대표 8개 저장소 심층 읽기 결과 (2026-12-17)
 
 [architecture-matrix.md](architecture-matrix.md) §9 참조. 요약: 원칙 1은 "확인(조건부)"로 올렸고(코어가 포트 trait을 정의하고 구현을 별도 크레이트에 두는 사례 4개), 원칙 5·8·9는 미검증으로 남는다. 새 후보 원칙 12–14는 저장소 2–4개 근거의 "관찰된 패턴"이며 §5에는 넣지 않았다.
+
+## 11. 원칙 5·8·9 추가 검증 (2026-12-18)
+
+[architecture-matrix.md](architecture-matrix.md) §10 참조. 원칙 5는 확인(두 순서 공존), 8은 부분(구조 확인·기여도 미측정), 9는 확인(구조·이력, 동기는 저자 서술). 최종 11개 판정 표는 §10.4.

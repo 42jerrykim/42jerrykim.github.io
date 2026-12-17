@@ -390,3 +390,9 @@
 - **matrix-rust-sdk:** `ARCHITECTURE.md`의 `matrix-sdk-crypto-ffi` 서술("wasm-bindgen")이 `Cargo.toml`(`cdylib`·`staticlib`, `uniffi`)과 맞지 않는다.
 - **application-services:** ADR 0010(Accepted, 2026-10-14)의 `TaskRunner`가 `components` 코드에 없다(검색 0건).
 - **새 clone 없음.** 모두 기존 `rust-verify-src*` 디렉터리를 읽었다. 빌드·테스트 미실행.
+
+## 19. 7차 확인 (2026-12-18): uv·Polars·InfluxDB와 이력
+
+- **새 clone(`--depth 1`):** uv `ca3944db…`, polars `2421d95d…`, influxdb `185688a5…`(`C:\Jerry05\GitHub\rust-verify-src4\`). influxdb는 Windows에서 일부 파일명 때문에 체크아웃 실패(`git config core.longpaths true`로도 해결되지 않음, 파일명에 `:` 포함)해 `git show`·`git grep`으로 읽었다.
+- **이력 확장(`--unshallow --filter=blob:none`):** rav1d 8,334 커밋, kov/curl 43,783 커밋, influxdb 49,928 커밋.
+- 상세와 수치는 architecture-matrix.md §10. 빌드·테스트·벤치마크는 실행하지 않았다.

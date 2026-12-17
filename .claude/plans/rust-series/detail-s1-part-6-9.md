@@ -158,6 +158,7 @@
 - **예제·사례:** 동일 알고리즘 C vs Rust 벤치(플랫폼·컴파일러·플래그 명시). 사례 인용 [C10][C1][M4].
 - **검증:** 직접 측정.
 - **연결:** 시리즈 2 03·18편.
+- **추가(2026-12-18, 근거 architecture-matrix.md §10.2):** uv와 Polars의 "설계 장치"를 목록으로 쓴다: uv `rkyv` 캐시, `LinkMode` 폴백 체인(`uv-fs/src/link.rs`), `astral-pubgrub`; Polars 최적화 패스 파일 35개와 `polars-stream`. 대가도 같이 쓴다: Polars `unsafe` 3,304블록. 속도 배수는 출처 인용으로만 두고 "설계 대 언어" 기여도는 측정하지 않았다고 밝힌다. uv `BENCHMARKS.md`의 "Linux는 hardlink"와 코드 기본값(Clone)이 다르다는 점을 "문서도 가설" 사례로 쓴다.
 
 ### 51. 공급망과 크레이트 거버넌스 (`supply-chain-and-crate-governance`) — [유지 확정]
 - **다룰 내용(현재 안):** 크레이트 선택 기준, `cargo-audit/deny/vet`, 의존성 수 관리, Android의 크레이트 반입 정책과 비교.
