@@ -100,12 +100,12 @@ Actix, Rocket, Leptos, AppFlowy, ArtCraft, iced, slint, Ribir, freya(웹·GUI �
 
 ## 5. "Rust를 효과적으로 쓰는 법": 공통 설계 원칙 (읽은 사례에서 도출)
 
-1. **순수 코어 + 얇은 환경 포트.** ntpd-rs의 `ntp-proto`, Typst의 `World`, rscode의 "`app`만 GPUI 의존". 테스트가 쉽고 `unsafe`를 OS 접점으로 모은다.
+1. **의존 방향과 `unsafe` 소유를 크레이트로 가른다(순수 코어 + 환경 경계).** ntpd-rs의 `ntp-proto`, Typst의 `World`, rscode의 "`app`만 GPUI 의존", Helix의 `helix-core`(tokio·crossterm 의존 없음). 경계는 trait로 뚫을 수도(Typst `World`, ntpd-rs `NtpClock`) `unsafe`를 가진 크레이트를 아래에 둘 수도 있다(kov/curl의 `curl-core`는 `curl-os`에 직접 의존하고 `forbid`로 막는다). 테스트가 쉽고 `unsafe`를 OS 접점으로 모은다. *(2026-12-17 §7.1 정정: "포트 = trait"로 한정하지 않음)*
 2. **신뢰 경계는 한 곳.** Tauri 코어, Mullvad 데몬, Bitwarden SDK. 클라이언트에는 UI만 둔다.
 3. **`unsafe`는 격리하고 안전한 인터페이스로 감싼다.** Bun(저자 주장 약 4%, 우리 집계 `unsafe` 줄 0.28%: 정의가 달라 병기, 크레이트 `deny` + 항목 `#[expect]`), ntpd-rs(소켓·시계, 별도 크레이트), kov/curl(워크스페이스 `deny` + 모듈 opt-in + core `forbid`), Binder(`page_range.rs`·모듈 진입부에 집중, binderfs는 C), Redox(분리·표시·최소화). **Mullvad는 `forbid`/`deny`가 없어 이 원칙의 예로 쓰지 않는다**(code-verification.md §7.1).
 4. **오라클이 설계의 일부다.** Bun의 TS 테스트, uutils의 GNU 스위트와 차분 퍼징, Cranelift의 기호적 검사기, kov/curl의 "양쪽 빌드가 통과해야 인정", Ladybird의 바이트 동일 출력.
-5. **재작성 순서: 먼저 기계적으로 동일하게, 개선은 나중에.** Ladybird, Bun, rav1d(c2rust 후 정리), Binder("동작은 바꾸지 않는다"). 단 tmux-rs는 c2rust가 3배로 커져 수작업이 나았다.
-6. **잘못된 상태에서는 닫거나 멈춘다.** Mullvad Error 상태 차단, ntpd-rs 패닉 선택.
+5. **재작성 순서: 먼저 기계적으로 동일하게, 개선은 나중에.** Ladybird, Bun, rav1d(c2rust 후 정리), Binder("동작은 바꾸지 않는다"). **별도 전략:** kov/curl은 줄 번역이 아니라 C 트리에서 명세(`inventory/`)를 뽑아 다시 설계했다(README "was not translated line by line"). 이력은 shallow clone이라 이 원칙의 순서는 코드로 확인하지 못했다(§7.1). 단 tmux-rs는 c2rust가 3배로 커져 수작업이 나았다.
+6. **잘못된 상태에서는 닫거나 멈춘다. 단 예외와 플랫폼 차이를 명시한다.** Mullvad Error 상태는 `Blocked`(`allow_lan`·허용 호스트 예외, Android는 경로 없음), 종료 시에는 비사용자 종료일 때만 lockdown(`shutdown.rs`: Linux는 systemd에 묻고 실패하면 "시스템 종료"로 가정, macOS는 감지 수단이 없어 항상 false, Windows·Android는 항상 true). ntpd-rs 패닉 선택. *(§7.1 정정: "항상 닫는다"가 아님)*
 7. **UI·이벤트 스레드는 기다리지 않는다.** rscode·fresh 규칙. 반면 Xi는 프로세스 분리와 비동기가 복잡도 승수였다고 회고.
 8. **Rust가 빠른 이유의 상당 부분은 설계다.** uv(표준·캐시·범위), Polars(락 없는 해싱·lazy). Rust 특화 이점(제로카피 rkyv, GIL 없음)은 별도로 구분해 쓴다.
 9. **재사용 가능한 생태계를 고르는 것이 재작성의 이유일 수 있다.** InfluxDB의 DataFusion·Arrow. 반대로 curl은 "쓰는 것은 어렵지 않았다, 유지가 문제"라고 한다.
@@ -245,5 +245,7 @@ Actix, Rocket, Leptos, AppFlowy, ArtCraft, iced, slint, Ribir, freya(웹·GUI �
 | S1-37(프로세스·스레드·async 모델)에 "백프레셔 정책" 소절: unbounded(Mullvad) vs bounded+드롭(Helix) | 7.2(b) | S1-37 | 중간(소절) |
 | S1-40(오류 복구)에 오류 모델 비교 소절: 관례가 지켜지는 곳·아닌 곳, `BinderError`의 위치 정보 | 7.2(d) | S1-40 | 작음~중간 |
 | S2-07·08(설계 이전) 중 상태 모델 편에 "enum + 선형 값 + 세대 ID" 사례로 kov/curl `ENGINE.md` 추가 | 7.2(a) | S2 설계 편 | 작음 |
+
+**위 제안 7건은 사용자 승인 후 모두 반영했다**(§5 원칙 1·5·6 문구, `detail-s1-part-6-9.md`의 37·38·40·52편, `detail-s2.md` 8편, 두 시리즈 목차 표).
 
 미검증으로 남은 것: 원칙 2의 강제 방식, 8·9, Zed·GPUI 계열의 UI 스레드 규칙, ntpd-rs의 패닉 선택(1차 tarball에서 `forbid(unsafe_code)`만 확인), Mullvad 관리 인터페이스의 소켓 권한. 이들은 글에서 ○로 쓴다.

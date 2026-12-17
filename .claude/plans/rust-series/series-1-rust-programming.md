@@ -109,10 +109,10 @@
 
 | 편 | slug | 한 줄 요약 | 대상 | 선행 | 예제(C→Rust)·검증 | 근거 | 설계관점 |
 |----|------|-----------|------|------|-------------------|------|----------|
-| 37 | `process-thread-async-model` | 프로세스 분리 vs 스레드, tokio `current_thread` vs 멀티스레드, 블로킹 호출 격리, 저사양 단말에서 런타임 비용 | 🅱🅲 | 13,15,36 | C epoll 서비스 → Rust 비동기, 메모리·스레드 수 직접 측정 | [C1][A1][P12] | D1,D3 |
-| 38 | `lifecycle-init-and-watchdog` | 시작 순서·의존성(Android init·systemd), 정상 종료, 재시작 정책, 워치독, 부팅 시간 영향 | 🅱🅲 | 37 | systemd 컨테이너/QEMU에서 `Type=notify`·`WatchdogSec` 실험(Android init은 개념·문서 발췌) | [T9][C14] | D6 |
+| 37 | `process-thread-async-model` | 프로세스 분리 vs 스레드, tokio `current_thread` vs 멀티스레드, 블로킹 호출 격리, 저사양 단말에서 런타임 비용 **+백프레셔 정책 소절** | 🅱🅲 | 13,15,36 | C epoll 서비스 → Rust 비동기, 메모리·스레드 수 직접 측정 | [C1][A1][P12] | D1,D3 |
+| 38 | `lifecycle-init-and-watchdog` | 시작 순서·의존성(Android init·systemd), 정상 종료, 재시작 정책, 워치독, 부팅 시간 영향 **+종료 순서·취소 단위 소절** | 🅱🅲 | 37 | systemd 컨테이너/QEMU에서 `Type=notify`·`WatchdogSec` 실험(Android init은 개념·문서 발췌) | [T9][C14] | D6 |
 | 39 | `ipc-and-interface-boundary` | Binder/AIDL·Unix 소켓·D-Bus·공유 메모리, 스키마 버전·입력 검증, 신뢰 경계 | 🅱🅲 | 27,37 | 직렬화 스키마 호환성 테스트(구 버전 메시지 수용) | [A1][T9][T10] | D5,D8 |
-| 40 | `error-recovery-supervision` | 복구 가능/불가능 오류, panic 정책(Android 서비스·커널 컨텍스트별), 감독·백오프·크래시 루프 방지 | 🅲 | 08,38 | 일부러 panic하는 하위 작업 감독 예제, 백오프 테스트 | [C9][C7][C12] | D2,D6 |
+| 40 | `error-recovery-supervision` | 복구 가능/불가능 오류, panic 정책(Android 서비스·커널 컨텍스트별), 감독·백오프·크래시 루프 방지 **+오류 모델 비교 소절** | 🅲 | 08,38 | 일부러 panic하는 하위 작업 감독 예제, 백오프 테스트 | [C9][C7][C12] | D2,D6 |
 | 41 | `observability` | 로깅·트레이싱·메트릭·크래시 덤프, 로그량과 저장소 마모, 현장(고객 단말) 진단 설계 | 🅱🅲 | 37 | 로그 레벨별 CPU·쓰기량 측정, 코어 덤프 분석 | [A1][C17] | D7,D10 |
 | 42 | `resource-budgeting` | 메모리·플래시·CPU·부팅 시간 예산, 의존성 비용, 저사양 TV/보급형 단말 | 🅲 | 21,37 | 크레이트 추가 단위 RSS·크기 측정 스크립트 | [C9][C13][M4] | D3,D4 |
 | 43 | `update-and-security` | OTA·롤백, 서명 검증, 권한 분리·샌드박스, 상태 마이그레이션, 공급망 | 🅲 | 39 | 설정 마이그레이션 테스트, A/B 개념 시뮬레이션(QEMU 가능 범위) | [T8][P3] | D8,D10 |

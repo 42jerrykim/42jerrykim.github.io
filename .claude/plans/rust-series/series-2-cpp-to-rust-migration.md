@@ -49,7 +49,7 @@
 |----|------|-----------|------|------|------------------------|------|----------|
 | 06 | `behavior-spec-oracle` | 기존 구현을 오라클로: 특성화 테스트·골든 마스터·프로토콜 캡처로 "무엇을 같게 만들 것인가" 확정(드라이버라면 ioctl·sysfs 계약, 서비스라면 IPC 계약) | 🅱🅲 | 04 | C 파서 입출력 캡처 → Rust가 같은 골든 파일 통과 CI | [C11][C1][C3][K1] | D9 |
 | 07 | `architecture-from-cpp-idioms` | C++ 관용구 → Rust 설계: 상속→트레이트/enum, 예외→`Result`, RAII→`Drop`, 템플릿→제네릭, 콜백→채널/클로저 | 🅱🅲 | 06 | C++ 상속 계층 → enum+trait, 차분 테스트 | [C10][C7] | D1,D2 |
-| 08 | `ownership-graph-design` | 포인터 그래프·순환 참조·부모 포인터를 소유권 트리·인덱스·아레나로 재설계 | 🅱🅲 | 07 | C 트리+parent 포인터 → 인덱스 아레나 + Miri | [C10] | — |
+| 08 | `ownership-graph-design` | 포인터 그래프·순환 참조·부모 포인터를 소유권 트리·인덱스·아레나로 재설계 **+상태=enum·선형 값·세대 ID 사례(kov/curl)** | 🅱🅲 | 07 | C 트리+parent 포인터 → 인덱스 아레나 + Miri | [C10] | — |
 | 09 | `error-model-design` | 오류 분류 체계 재설계: 복구 불가/가능/입력 오류, panic 경계(서비스·커널 컨텍스트별), 라이브러리 vs 애플리케이션 | 🅲 | 07 | `errno`/예외 혼용 → 통일 `Result` 계층, panic 경계 테스트 | [C9][C7][C12][A1] | D2,D6 |
 | 10 | `concurrency-model-design` | 동시성 재설계: 공유 상태 최소화, 스레드·async 선택, 락 구조, `Send/Sync`에 맞춘 데이터 분할 | 🅱🅲 | 08 | C 전역 상태+락 → 채널/소유권 이전, 부하 테스트·`loom` | [C10][C1][K1] | D1,D4 |
 | 11 | `crate-boundaries-and-dependency-policy` | 크레이트 경계, 공개 API 최소화, 의존성 정책(수·검토·고정, AOSP의 `build.rs` 지양·크레이트 반입 정책 비교) | 🅲 | 07 | 코어/어댑터 크레이트 분리, `cargo deny` 정책 | [C9][A2][C11] | D3,D8 |

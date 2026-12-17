@@ -45,6 +45,7 @@
 - **다룰 내용:** 서비스를 프로세스로 분리할지, 스레드 vs async, tokio `current_thread`와 멀티스레드 선택, 블로킹 호출 격리, 저사양 단말에서의 런타임 비용.
 - **설명 순서:** 결정 사항 → 선택지 → 판단 기준 → 권고 → ADR.
 - **예제·사례:** C epoll 서비스를 Rust 비동기로 옮기고 메모리·스레드 수를 직접 측정. Pingora가 프로세스 모델에서 스레드 모델로 가며 연결 재사용률을 높인 논거 인용 [C1].
+- **추가 소절 "백프레셔 정책"(2026-12-17, 근거 rust-architect-lessons.md §7.2(b)):** 같은 이벤트 루프를 정반대로 설계한 두 사례를 읽는다. Mullvad 데몬은 단일 소유 루프(`while let Some(event) = self.rx.next().await`)에 `mpsc::unbounded` 큐(`lib.rs:694`)라 백프레셔가 없고(단순함·데드락 회피 대신 폭주 시 메모리 무한), Helix는 용량 128 bounded 채널 + `try_send` 실패 시 `send_timeout(10ms)` 후 **메시지 드롭**(`helix-event/src/debounce.rs`)으로 UI가 멈추지 않게 한다. 판단 기준(드롭 가능한 이벤트인가, 순서·유실이 허용되는가)은 우리의 해석이며, 예제는 두 정책을 호스트 테스트로 비교한다. `unbounded` 사용 줄 수 grep(Mullvad 47·Helix 14·Pumpkin 39)은 의도를 말해 주지 않으므로 싣지 않거나 "근사치"로 표기한다.
 - **검증:** 직접 측정, 수치는 환경 명시.
 - **연결:** 13·15편 선행, 시리즈 2 10편.
 
@@ -52,6 +53,7 @@
 - **다룰 내용:** 시작 순서·의존성(Android init·systemd), 정상 종료, 재시작 정책, 워치독, 부팅 시간에 미치는 영향.
 - **설명 순서:** 서비스 상태 모델 → systemd `Type=notify`·`WatchdogSec`과 `sd-notify` [T9] → Android init은 개념과 문서 발췌 → 실패 시나리오.
 - **예제·사례:** systemd 컨테이너/QEMU에서 워치독 만료·재시작 실험. Volvo 저전력 ECU의 전원 관리·웨이크 사례 인용 [C14].
+- **추가 소절 "종료 순서와 취소 단위"(2026-12-17, 근거 rust-architect-lessons.md §7.2(c)):** 취소를 다루는 네 가지 방식을 비교한다. (1) Mullvad `finalize`(`lib.rs:1197`)의 **순서 있는 종료**: `shutdown_tasks` → `target_state.finalize` → `account_manager.shutdown` → 터널 상태 기계 join → 관리 인터페이스 stop → `api_runtime` drop(`CancellationToken` 3곳, `abort()` 36곳). (2) Helix의 자체 취소 핸들 `TaskHandle`/`cancelable_future`(`helix-event/src/cancel.rs`, `select!{biased; ...}`). (3) Pumpkin의 전역 `STOP_INTERRUPT` + 연결별 `close_token`(`pumpkin-core/src/lib.rs:211`, `net/java/mod.rs:930`). (4) kov/curl은 async·토큰이 없는 동기 다중 루프. 결론은 "토큰을 쓴다"가 아니라 **취소 단위(프로세스·연결·작업)와 종료 순서를 먼저 정한다**이며, 사용자 종료 vs 시스템 종료 구분(Mullvad `shutdown.rs`)도 사례로 쓴다. 예제는 순서 있는 종료를 호스트 서비스로 재현하고 "AOSP·커널에서 실행한 것이 아님"을 표기한다.
 - **검증:** 실험 결과 기록.
 - **연결:** 40편.
 
@@ -66,6 +68,7 @@
 - **다룰 내용:** 복구 가능/불가능 오류 분류, 컨텍스트별 panic 정책(커널·시스템 서비스·앱 SDK), 감독 트리·재시작 백오프·크래시 루프 방지.
 - **설명 순서:** 오류 분류 → panic 정책 → 감독 → 폭주 방지.
 - **예제·사례:** 일부러 panic하는 하위 작업을 감독하는 예제. ClickHouse의 Rust 라이브러리 panic 문제 [C9], Google 가이드의 panic handler [C12].
+- **추가 소절 "오류 모델 비교"(2026-12-17, 근거 rust-architect-lessons.md §7.2(d)):** "라이브러리는 `thiserror`, 앱은 `anyhow`"는 읽은 프로젝트 중 일부만 따른다. Mullvad는 크레이트별 `thiserror` + `ErrorExt::display_chain`(`talpid-error`)이고, Helix는 `helix-core`·`helix-lsp`·`helix-loader`·`helix-event` 같은 라이브러리 크레이트도 `anyhow`에 의존하며, Zed는 `anyhow` 696개 소스 vs `thiserror` 30개다. Binder의 `BinderError{reply, source, line}`은 응답 코드·errno·**발생 위치**(`#[track_caller]`)를 함께 싣는다. 판단 기준 "호출자가 분기해야 하는가"는 코드가 아니라 우리의 해석이라고 밝힌다.
 - **검증:** 재시작 횟수·백오프 테스트.
 - **연결:** 08·38편.
 
@@ -151,7 +154,8 @@
 ### 52. 공개 Rust 프로젝트의 구조 읽기 (`reading-public-rust-architectures`) — [신규, 승인됨]
 - **다룰 내용:** 아키텍처가 공개된 Rust 프로젝트를 읽는 방법과 거기서 뽑은 설계 원칙. 크레이트 경계, 프로세스·스레드·async 모델, 오류 처리, `unsafe` 경계, FFI·플러그인·바인딩 경계, 의존성·빌드·CI, 성능 설계 순서로 같은 질문을 모든 사례에 적용한다.
 - **설명 순서:** 읽는 질문 목록 → 사례 표(Mullvad·Tauri·Typst·ntpd-rs·Bun·Polars·uv·Wasmer·Cranelift·OpenShell·MXC·Monty·Uzu·Pumpkin 등) → 원칙 15개(순수 코어+환경 포트, 신뢰 경계는 한 곳, `unsafe` 격리, 오라클을 설계의 일부로, fail-closed, 격리 교체 가능성, 한 코어 다중 바인딩 등) → 안티패턴(Xi의 프로세스 분리 실패 등).
-- **소스 확인 반영2026-12-17 소스 확인, code-verification.md §7·8):** `unsafe` 격리의 예로 Mullvad를 "모범"으로 들지 않는다(`forbid`/`deny` 0개, 경계 크레이트에 몰려 있을 뿐 강제 장치 없음). 강제 장치가 있는 예는 kov/curl(워크스페이스 `deny` + 모듈 opt-in + `curl-core` `forbid`)과 Bun·Servo(`deny` + 항목별 `#[expect(unsafe_code)]`). 사례 표에 Redox는 GitHub 저장소가 빌드 시스템이므로 커널(gitlab `redox-os/kernel`)을 기준으로 쓴다. Pumpkin은 wasmtime 기반 Wasm 플러그인 호스트 구조를 포함한다. Uzu의 바인딩은 uniffi·napi만 확인(pyo3는 미확인).
+- **원칙 문구(2026-12-17, rust-architect-lessons.md §5·7 반영):** 원칙 1은 "포트=trait"가 아니라 "의존 방향과 `unsafe` 소유를 크레이트로 가른다"(Helix `helix-core` vs kov/curl `curl-core`→`curl-os` 대조), 원칙 5에서 kov/curl은 "명세 추출 후 재설계"로 분리, 원칙 6은 "예외와 플랫폼 차이를 명시"(Mullvad `shutdown.rs`)로 쓴다. 판정표(확인·부분·정정·미검증)를 사례 표 옆에 싣는다.
+- **소스 확인 반영(2026-12-17 소스 확인, code-verification.md §7·8):** `unsafe` 격리의 예로 Mullvad를 "모범"으로 들지 않는다(`forbid`/`deny` 0개, 경계 크레이트에 몰려 있을 뿐 강제 장치 없음). 강제 장치가 있는 예는 kov/curl(워크스페이스 `deny` + 모듈 opt-in + `curl-core` `forbid`)과 Bun·Servo(`deny` + 항목별 `#[expect(unsafe_code)]`). 사례 표에 Redox는 GitHub 저장소가 빌드 시스템이므로 커널(gitlab `redox-os/kernel`)을 기준으로 쓴다. Pumpkin은 wasmtime 기반 Wasm 플러그인 호스트 구조를 포함한다. Uzu의 바인딩은 uniffi·napi만 확인(pyo3는 미확인).
 - **예제·사례:** 순수 코어 크레이트 + 환경 포트(trait) + 얇은 바이너리로 나눈 작은 서비스를 직접 구현해 `cargo test`로 코어를 하네스 없이 검증. 사례 분석은 [rust-architect-lessons.md](rust-architect-lessons.md)·[case-design-analysis.md](case-design-analysis.md)에서 가져오되 읽지 못한 부분은 "읽지 못함"으로 표기.
 - **검증:** 사례 수치는 출처의 주장으로 표기, 직접 빌드하지 않은 프로젝트는 명시. 예제는 CI.
 - **연결:** 16편, 36편, 37~44편(관점 심화와 중복하지 않고 "코드 구조 읽는 법"에 한정), 48편, 시리즈 2 11·22편.
