@@ -59,7 +59,7 @@
 | 13 | `threads-send-sync` | 스레드·채널·`Send`/`Sync`, 데이터 레이스가 타입 오류가 되는 원리, 스레드 풀 | 🅱🅲 | 12 | C pthread 레이스 → Rust 컴파일 거부 + 올바른 구현, TSan으로 C 재현 | [L3][C7] | D1 |
 | 14 | `atomics-and-memory-ordering` | 원자 연산·메모리 순서, C++11 메모리 모델 대응 | 🅱🅲 | 13 | C++ `std::atomic` → Rust, `loom` 검증 | [L3] | D1,D4 |
 | 15 | `async-future-pin` | `Future`·폴링·Waker·`Pin`·취소 안전성, 직접 만든 미니 실행기, tokio `current_thread`와의 관계 | 🅱🅲 | 09,13 | C 콜백 상태 기계 → async/await, 미니 실행기 테스트 | [A1][E5] | D1,D3 |
-| 16 | `unsafe-rust` | `unsafe`가 허용하는 작업, 불변식 문서화, 안전 추상화 설계, 흔한 UB, `unsafe` 예산 | 🅱🅲 | 04,11 | C 포인터 산술 → unsafe → 안전 래퍼, Miri | [L4][L2] | D5 |
+| 16 | `unsafe-rust` | `unsafe`가 허용하는 작업, 불변식 문서화, 안전 추상화 설계, 흔한 UB, `unsafe` 예산. **+`unsafe` 없는 프로젝트 사례(bat·tokei)와 의존성의 `unsafe`** | 🅱🅲 | 04,11 | C 포인터 산술 → unsafe → 안전 래퍼, Miri | [L4][L2] | D5 |
 | 17 | `macros` | `macro_rules!`·절차 매크로·`derive`, UniFFI·AIDL·cxx가 매크로/코드생성을 쓰는 이유 | 🅱 | 07 | C 전처리기 → `macro_rules!`, `cargo expand` 검증 | [L4][M3] | — |
 
 ## Part 3. 베어메탈(`no_std`) 입문 — 축소 (18–21)
