@@ -127,3 +127,56 @@ Actix, Rocket, Leptos, AppFlowy, ArtCraft, iced, slint, Ribir, freya(웹·GUI �
 4. **S2-01 또는 S2-02 수정:** Google의 "신규·활발한 코드에 집중, 기존 재작성은 안 한다" 전략과 우리 시리즈의 "전부 다시 쓰기" 방향의 긴장을 판단 편에서 정면으로 다룬다(현재는 간접적).
 
 **제안하지 않은 것:** 개별 프로젝트마다 편을 만드는 것(Typst 편, Deno 편 등)은 시리즈 흐름을 깨므로 사례 표로 흡수한다.
+
+---
+
+## 7. 후보 풀 통합 (glukhov 목록 추가, 2026-12-17)
+
+출처: [glukhov.org, GitHub 인기 Rust 프로젝트](https://www.glukhov.org/ko/developer-tools/comparisons/most-popular-rust-projects-on-github/) ✔. 이 글은 **"2026년 10월 트렌딩"**이며 **데이터 수집일 2026-10-25**(메타 게시일은 2026-01-30으로 어긋남)이다. 별 수는 그 날짜의 글 값이라 여기에 옮기지 않았고 인용하지 않는다. 순위는 월간 별 증가 기준 20개이며 AI 에이전트 도구가 많다.
+
+### 7.1 통합 풀 (중복 합침)
+
+| 군 | 프로젝트 | 출처 목록 | 상태 |
+|---|---|---|---|
+| 에디터·UI | Zed, Helix, edit, GPUI Kit(GPUI 위 컴포넌트), egui, iced, slint, Ribir, freya | 나무위키 + glukhov | Zed·Helix ✔(§3, 8.2), 나머지 ○ |
+| 웹·앱 프레임워크 | Tauri(Clash Verge Rev가 Tauri 기반), Leptos, Actix, Rocket, Laravel(Rust 베타) | 양쪽 | Tauri ✔, Laravel ✔(벤더), 나머지 ○ |
+| 런타임·도구체인 | Deno, Bun, Cranelift, Wasmer, SWC, Boa, Tree-sitter | 나무위키 | Bun·Deno·Cranelift·Wasmer·Tree-sitter ✔(§3), 나머지 ○ |
+| 데이터·DB | Polars, InfluxDB, HydraDB(그래프 DB), dbx(DB 클라이언트) | 양쪽 | Polars·InfluxDB ✔, 나머지 ○ |
+| 개발 도구 | Ruff·ty·uv, Typst, rhwp | 나무위키 | ✔ |
+| 시스템·네트워크 | Redox, Mullvad VPN, Obscura VPN, Clash Verge Rev, FluxDown(다운로드) | 양쪽 | Redox·Mullvad ✔, 나머지 ○ |
+| **샌드박스·격리(신규)** | OpenShell(NVIDIA), MXC(Microsoft), Monty(Pydantic), CUA | glukhov | OpenShell·MXC·Monty ✔(개요), CUA ○ |
+| **온디바이스 AI(신규)** | Uzu | glukhov | ✔(README) |
+| **게임·시뮬레이션(신규)** | Bevy, Pumpkin(Minecraft 서버) | glukhov | Pumpkin ✔(제3자 문서), Bevy ○ |
+| 그 외 | Moli(헤드리스 브라우저), XERJ, ai-memory, Impeccable, Skills Manager, OmnySSH, OpenCADStudio, AppFlowy, ArtCraft | 양쪽 | ○ 미조사. 이름·설명만 목록 글에 근거 |
+
+겹침: Tauri, GPUI 생태계(Zed·rscode·GPUI Kit), 샌드박스 3종은 서로 연결되는 주제다. 목록 글의 "Impeccable"처럼 Rust 프로젝트인지 목록 글의 분류가 의심되는 항목(AI 지침 모음)은 Rust 설계 교훈이 작아 제외했다.
+
+### 7.2 신규 설계 분석 (시리즈에 교훈이 큰 순)
+
+**Uzu (온디바이스 추론)** — [README](https://raw.githubusercontent.com/trymirai/uzu/main/README.md) ✔
+핵심은 Rust 크레이트이고 바인딩이 **Swift·Kotlin(uniffi-rs), Python(pyo3), TypeScript(napi-rs)**로 나뉜다. 백엔드는 Metal, Vulkan(실험, Metal만큼 안정적이지 않다고 스스로 적음), CPU. Android는 Kotlin 바인딩으로 arm64, Vulkan 1.3, minSdk 31. 개발 작업은 `cargo tools` 한 명령으로 설치·빌드·테스트·예제를 여러 언어에 걸쳐 묶는다. 모델은 별도 도구로 자체 형식으로 내보낸다. **한 Rust 코어를 모바일·데스크톱·웹에 UniFFI/pyo3/napi-rs로 노출**하는 구조라 우리 S1-45~47, S2-28의 최신 근거다. 내부 아키텍처 문서는 읽지 못했다(○).
+
+**OpenShell (NVIDIA 에이전트 샌드박스)** — [개요](https://docs.nvidia.com/openshell/latest/about/overview.html) ✔
+정책을 계층별로 강제한다. 파일시스템은 Landlock, 프로세스는 비특권 신원과 seccomp, 네트워크는 허용 목적지만 열고 **런타임에 다시 불러올 수 있다**. 제공자 자격 증명은 에이전트에게 **불투명한 자리표시자**만 보이고 승인된 엔드포인트에서만 풀린다. 정책은 선언적 YAML. 구현 언어와 프로세스·프록시 모델은 개요에 없다(Rust 여부는 이 페이지로 확인하지 못했고 목록 글의 분류에 의존한다). "생성 시 고정되는 제약 vs 런타임 변경 가능한 제약"의 구분이 설계 포인트다. → S1-37~44의 D8(보안·격리), D5.
+
+**MXC (Microsoft 실행 컨테이너)** — [README](https://raw.githubusercontent.com/microsoft/mxc/main/README.md) ✔
+앱에 **라이브러리로 내장**되는 SDK이고 하나의 격리 모델 아래 OS별 백엔드(Windows: processcontainer 기본, Windows Sandbox, microvm 등 / Linux: bubblewrap 기본, lxc / macOS: seatbelt)를 교체한다. SDK는 Rust(`mxc-sdk`), .NET, Node. 코어 런타임이 Rust이고 정책은 파일시스템·네트워크·UI. 여러 백엔드가 실험 상태이고 계약 버전이 알파라서 성숙도 주의. Wasmer의 백엔드 교체(§3.10)와 같은 구조다. → S1-48, S2-24.
+
+**Monty (Pydantic Python 하위집합 샌드박스)** — [README](https://raw.githubusercontent.com/pydantic/monty/main/README.md) ✔
+컨테이너 대신 **Rust로 만든 인터프리터**로 격리한다. 기본적으로 파일시스템·환경 변수·네트워크가 없고 호출자가 넘긴 함수·마운트로만 호스트에 닿는다. 시작 시간 1ms 미만이라는 주장은 풀이 있을 때의 수치로 자기 보고다. Python·JS·Rust 바인딩. 자원 한도·스냅샷은 문서에 링크만 있고 이 글에서 읽지 못했다. → 플러그인·확장 경계 설계(S1-48).
+
+**Pumpkin (Minecraft 서버)** — [제3자 문서](https://www.mintlify.com/Pumpkin-MC/Pumpkin/development/architecture) ✔
+크레이트 분할(`pumpkin`, `-protocol`, `-world`, `-data`, `-config`, `-inventory`, `-util`, `-macros`), **Tokio(네트워크·파일·타이머)와 Rayon(청크 생성 등 CPU 작업)의 혼합 모델**로 Rayon 호출이 Tokio 안에서 막히지 않게 `mpsc` 채널로 결과를 넘긴다. 공유 상태는 DashMap·Arc·원자값, 종료는 TaskTracker·CancellationToken. 플러그인은 `libloading` 동적 로드(Rust ABI 불안정은 이 문서에 설명이 없다). 틱 루프는 문서에 없다. → S1-15~16(async와 병렬 혼용), S1-48.
+
+**읽지 못함(○):** Bevy(ECS), egui(즉시 모드), CUA, Moli, XERJ, HydraDB, dbx, ai-memory, Skills Manager, FluxDown, OpenCADStudio, OmnySSH. 목록 글 설명에만 근거하며 설계를 단정하지 않는다.
+
+### 7.3 추가된 원칙 (§5에 이어)
+12. **격리는 정책을 코드가 아닌 선언으로** (OpenShell YAML, MXC 정책). 생성 시 고정과 런타임 변경 가능을 구분한다.
+13. **격리 방식을 교체 가능하게** (MXC·Wasmer 백엔드). 컨테이너 대신 인터프리터로 격리하는 선택(Monty)도 있다.
+14. **한 Rust 코어를 여러 언어 바인딩으로** (Uzu: uniffi-rs·pyo3·napi-rs). 개발 명령을 하나로 묶어 다중 언어 빌드·테스트를 유지한다.
+15. **async와 CPU 병렬을 섞을 때 경계 채널을 둔다** (Pumpkin Tokio + Rayon).
+
+### 7.4 시리즈 반영 (제안, §6에 더해)
+- 신규 편 제안 3("공개 Rust 프로젝트의 구조 읽기")의 사례 표에 샌드박스 3종과 Uzu를 포함. 새 편은 추가하지 않는다.
+- S1-37~44 D8 박스에 OpenShell(계층별 강제, 런타임 변경 가능성)을 근거로 추가 제안.
+- S2-28(모바일 SDK)에 Uzu(uniffi-rs로 Swift·Kotlin, pyo3, napi-rs)를 최신 사례로 추가 제안.
