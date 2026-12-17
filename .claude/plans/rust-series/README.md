@@ -11,6 +11,7 @@
 | [series-2-cpp-to-rust-migration.md](series-2-cpp-to-rust-migration.md) | 시리즈 2. C/C++→Rust 전환 지침서 (40편: 00–39) |
 | [detail-s1-part-0-5.md](detail-s1-part-0-5.md), [detail-s1-part-6-9.md](detail-s1-part-6-9.md) | **시리즈 1 편별 상세 목차**(다룰 내용·설명 순서·예제·검증·연결). 51·53편은 **유지로 확정** |
 | [case-design-analysis.md](case-design-analysis.md) | **사례별 설계 분석**(경계·모델·순서·검증·교훈). Binder·pvmfw·Android 상호운용·모바일 SDK·rav1d·uutils·curl·sudo-rs·ntpd-rs·zlib-rs·편집기·rscode. 직접 빌드한 것은 없음 |
+| [code-verification.md](code-verification.md) | **게시 크레이트 소스를 직접 grep한 코드 확인 기록**(✔코드/○/코드 미확인, 문서와 코드가 다른 점) |
 | [rust-architect-lessons.md](rust-architect-lessons.md) | **공개 Rust 프로젝트 설계 분석과 원칙 11개**(Bun·Mullvad·Typst·Tauri 등), 나무위키 목록 사실 확인, **새 편 제안(미반영)** |
 | [detail-s2.md](detail-s2.md) | **시리즈 2 편별 상세 목차**(00–39편) |
 | [design-perspectives.md](design-perspectives.md) | 플랫폼 서비스 설계 관점(D1–D10)과 두 시리즈 편의 대응표 |
