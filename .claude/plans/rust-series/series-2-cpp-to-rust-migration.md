@@ -51,8 +51,8 @@
 | 07 | `architecture-from-cpp-idioms` | C++ 관용구 → Rust 설계: 상속→트레이트/enum, 예외→`Result`, RAII→`Drop`, 템플릿→제네릭, 콜백→채널/클로저 | 🅱🅲 | 06 | C++ 상속 계층 → enum+trait, 차분 테스트 | [C10][C7] | D1,D2 |
 | 08 | `ownership-graph-design` | 포인터 그래프·순환 참조·부모 포인터를 소유권 트리·인덱스·아레나로 재설계 **+상태=enum·선형 값·세대 ID 사례(kov/curl)** | 🅱🅲 | 07 | C 트리+parent 포인터 → 인덱스 아레나 + Miri | [C10] | — |
 | 09 | `error-model-design` | 오류 분류 체계 재설계: 복구 불가/가능/입력 오류, panic 경계(서비스·커널 컨텍스트별), 라이브러리 vs 애플리케이션 | 🅲 | 07 | `errno`/예외 혼용 → 통일 `Result` 계층, panic 경계 테스트 | [C9][C7][C12][A1] | D2,D6 |
-| 10 | `concurrency-model-design` | 동시성 재설계: 공유 상태 최소화, 스레드·async 선택, 락 구조, `Send/Sync`에 맞춘 데이터 분할 | 🅱🅲 | 08 | C 전역 상태+락 → 채널/소유권 이전, 부하 테스트·`loom` | [C10][C1][K1] | D1,D4 |
-| 11 | `crate-boundaries-and-dependency-policy` | 크레이트 경계, 공개 API 최소화, 의존성 정책(수·검토·고정, AOSP의 `build.rs` 지양·크레이트 반입 정책 비교) | 🅲 | 07 | 코어/어댑터 크레이트 분리, `cargo deny` 정책 | [C9][A2][C11] | D3,D8 |
+| 10 | `concurrency-model-design` | 동시성 재설계: 공유 상태 최소화, 스레드·async 선택, 락 구조, `Send/Sync`에 맞춘 데이터 분할 **+주석 규칙을 타입으로 옮기기 소절** | 🅱🅲 | 08 | C 전역 상태+락 → 채널/소유권 이전, 부하 테스트·`loom` | [C10][C1][K1] | D1,D4 |
+| 11 | `crate-boundaries-and-dependency-policy` | 크레이트 경계, 공개 API 최소화, 의존성 정책(수·검토·고정, AOSP의 `build.rs` 지양·크레이트 반입 정책 비교) **+공개 범위 지표 소절** | 🅲 | 07 | 코어/어댑터 크레이트 분리, `cargo deny` 정책 | [C9][A2][C11] | D3,D8 |
 | 12 | `wire-compat-and-data-formats` | 와이어·파일 포맷·설정·IPC 스키마(AIDL 등) 호환, 버전 협상, 호환이 깨질 때의 마이그레이션 | 🅱🅲 | 06 | C 직렬화 포맷 → Rust가 기존 데이터 파일 읽는 호환 테스트 | [C1][C3][C2][A7] | D5,D10 |
 | 13 | `unsafe-budget` | `unsafe` 예산: 허용 위치·격리·문서화·검증, 하드웨어/FFI/커널 경계. **대표 사례 kov/curl의 workspace deny → 모듈 allow → core forbid 3단 구조** | 🅲 | 08 | `unsafe` 블록 수·위치 CI 집계, Miri·`cargo-geiger` 류 | [C10][C9][K1] | D5,D9 |
 | 14 | `platform-service-redesign` | **플랫폼 서비스 재설계**: Android 시스템 서비스·Linux 데몬·TV 미들웨어를 D1–D10으로 다시 설계하는 절차, 프로세스·수명주기·IPC 재배치 | 🅲 | 09,10,12 | C 서비스(센서/미디어 상태 수집 + 소켓 서버)를 요구 분석 → 설계 → Rust 구현, systemd/QEMU에서 동작 비교 | [C1][A1][A2][C17][T9] | D1–D10 |

@@ -46,6 +46,7 @@
 - **설명 순서:** 결정 사항 → 선택지 → 판단 기준 → 권고 → ADR.
 - **예제·사례:** C epoll 서비스를 Rust 비동기로 옮기고 메모리·스레드 수를 직접 측정. Pingora가 프로세스 모델에서 스레드 모델로 가며 연결 재사용률을 높인 논거 인용 [C1].
 - **추가 소절 "백프레셔 정책"(2026-12-17, 근거 rust-architect-lessons.md §7.2(b)):** 같은 이벤트 루프를 정반대로 설계한 두 사례를 읽는다. Mullvad 데몬은 단일 소유 루프(`while let Some(event) = self.rx.next().await`)에 `mpsc::unbounded` 큐(`lib.rs:694`)라 백프레셔가 없고(단순함·데드락 회피 대신 폭주 시 메모리 무한), Helix는 용량 128 bounded 채널 + `try_send` 실패 시 `send_timeout(10ms)` 후 **메시지 드롭**(`helix-event/src/debounce.rs`)으로 UI가 멈추지 않게 한다. 판단 기준(드롭 가능한 이벤트인가, 순서·유실이 허용되는가)은 우리의 해석이며, 예제는 두 정책을 호스트 테스트로 비교한다. `unbounded` 사용 줄 수 grep(Mullvad 47·Helix 14·Pumpkin 39)은 의도를 말해 주지 않으므로 싣지 않거나 "근사치"로 표기한다.
+- **추가 소절 "조정자 + 프로세스/스레드 이중 모드"(2026-12-17, 근거 rust-architect-lessons.md §8.5–8.6):** Servo의 `Constellation`(`constellation.rs:313`)은 파이프라인과 IPC로 통신하며 멀티프로세스를 기능 플래그(`multiprocess`)와 런타임 옵션(`constellation.rs:683`)의 이중 스위치로 둔다. `GenericSender<T>`(`components/shared/base/generic_channel/mod.rs:90`)는 `IpcSender`와 `crossbeam` 변형을 **비공개 enum**으로 감싸 프로세스 모드에서 스레드용 채널을 만들 수 없게 막는다(`mod.rs:94-96`). GPUI는 UI 스레드 규칙을 `Send` 경계가 다른 두 실행기로 구현한다. 예제는 같은 코어를 스레드 모드·프로세스 모드로 돌리는 작은 서비스(호스트)이며 성능 비교는 측정해서 환경과 함께 기록한다.
 - **검증:** 직접 측정, 수치는 환경 명시.
 - **연결:** 13·15편 선행, 시리즈 2 10편.
 
@@ -61,6 +62,7 @@
 - **다룰 내용:** Binder/AIDL·Unix 소켓·D-Bus·공유 메모리 비교, 스키마 버전 관리·입력 검증, 신뢰 경계.
 - **설명 순서:** 경계의 계약 정의 → 방식 선택 → 호환성 전략 → 보안 관점(D8).
 - **예제·사례:** 직렬화 스키마 호환 테스트(구 버전 메시지 수용). 출처 [A1][T9][T10].
+- **추가 소절 "로컬 IPC의 신뢰 경계는 무엇이 강제하는가"(2026-12-17, 근거 rust-architect-lessons.md §8.1·8.7):** Mullvad 관리 인터페이스는 Unix 소켓 권한이 경계다. `MULLVAD_MANAGEMENT_SOCKET_GROUP`이 있으면 `0o600`으로 만든 뒤 그룹에 `0o760`으로 풀고(`mullvad-management-interface/src/lib.rs:187-193,216-219`), 없으면 `allow_everyone_create()` + `0o766`(`lib.rs:226`)이며 gRPC 서버 스트림의 `connect_info`는 `None`이라(`lib.rs:237-239`) **호출자별 인가는 없다.** 권한이 느슨하게 생성되던 경쟁이 권고 `GHSA-p9rr-wc9m-qmwg`로 수정됐다(`CHANGELOG.md:246-248`). 대조: Redox는 커널 `trait KernelScheme`(`scheme/mod.rs:579`)이 기본 `EOPNOTSUPP`이고 유저공간 서버 요청을 `UserInner`의 `WaitQueue`·상태 슬랩으로 중개한다(`scheme/user.rs:42-62`, 나머지 경로는 미확인). 예제는 소켓을 `0o600` → `0o760`으로 푸는 순서와 `SO_PEERCRED` 호출자 확인을 호스트에서 비교한다(Unix 한정).
 - **검증:** 호환성 테스트 CI.
 - **연결:** 27편, 시리즈 2 12편.
 
@@ -69,6 +71,7 @@
 - **설명 순서:** 오류 분류 → panic 정책 → 감독 → 폭주 방지.
 - **예제·사례:** 일부러 panic하는 하위 작업을 감독하는 예제. ClickHouse의 Rust 라이브러리 panic 문제 [C9], Google 가이드의 panic handler [C12].
 - **추가 소절 "오류 모델 비교"(2026-12-17, 근거 rust-architect-lessons.md §7.2(d)):** "라이브러리는 `thiserror`, 앱은 `anyhow`"는 읽은 프로젝트 중 일부만 따른다. Mullvad는 크레이트별 `thiserror` + `ErrorExt::display_chain`(`talpid-error`)이고, Helix는 `helix-core`·`helix-lsp`·`helix-loader`·`helix-event` 같은 라이브러리 크레이트도 `anyhow`에 의존하며, Zed는 `anyhow` 696개 소스 vs `thiserror` 30개다. Binder의 `BinderError{reply, source, line}`은 응답 코드·errno·**발생 위치**(`#[track_caller]`)를 함께 싣는다. 판단 기준 "호출자가 분기해야 하는가"는 코드가 아니라 우리의 해석이라고 밝힌다.
+- **추가 소절 "패닉이 프로세스를 죽이게 할 것인가"(2026-12-17, 근거 rust-architect-lessons.md §8.8):** ntpd-rs는 `[profile.dev]`·`[profile.release]` 모두 `panic = "abort"`이고 이유를 주석으로 적는다: "Because of the async runtime, we really want panics to cause an abort, otherwise the binary can keep on running as a ghost"(`Cargo.toml:33-40`). 반대편에서 Servo는 자식 프로세스 생성 실패에 `expect("Failed to start unsandboxed child process!")`로 패닉하고 "저자원 상황을 다루는 장치가 필요하다"고 주석으로 한계를 인정한다(`sandboxing.rs:163-175`). ntpd-rs HEAD는 이름이 `statime-*` 계열로 바뀌어 있어(`Cargo.toml:2-15`) 게시 버전 1.9.0(`ntp-proto`)과 구분해 인용한다.
 - **검증:** 재시작 횟수·백오프 테스트.
 - **연결:** 08·38편.
 
@@ -89,7 +92,8 @@
 ### 43. 업데이트와 보안 (`update-and-security`)
 - **다룰 내용:** OTA·롤백, 서명 검증, 권한 분리·샌드박스, 상태 마이그레이션, 서비스 보안 경계.
 - **설명 순서:** 위협 모델 → 업데이트 구조(A/B 개념) → 권한 분리 → 상태 마이그레이션.
-- **예제·사례:** 설정 마이그레이션 테스트, A/B 개념 시뮬레이션(QEMU 가능 범위). 정책 문서 [P3]. 권한 분리 사례 후보: Zed `crates/sandbox_linux`(seccomp·broker·supervisor 파일 구성, 2026-12-17 확인은 파일 목록까지, **설계는 미확인**이므로 읽은 뒤 채택 여부를 결정).
+- **예제·사례:** 설정 마이그레이션 테스트, A/B 개념 시뮬레이션(QEMU 가능 범위). 정책 문서 [P3]. 권한 분리 사례: Zed `crates/sandbox_linux`(2026-12-17 설계를 읽음, 근거 rust-architect-lessons.md §8.3). 감독자가 `SECCOMP_RET_USER_NOTIF`로 모든 `open`·쓰기 의도 syscall을 받아 정책을 검사하고 **동작을 대신 수행**하며(`sandbox_linux.rs:1-19`), 파일은 `ADDFD`+`SEND`로 원자적으로 주입한다(`broker.rs:1405-1415`). 대상이 같은 syscall에 아직 막혀 있는지 `NOTIF_ID_VALID`로 확인해 tid 재사용을 막는다(`broker.rs:225-239`). 검토된 syscall 번호(463) 이후는 모두 `ENOSYS`(`seccomp.rs:34`). **한계가 주석에 있다**: 일부 쓰기 syscall(`fchownat`·`setxattr`·`mknodat`)은 중개하지 않고 읽기 전용 마운트에 의존(`seccomp.rs:43-45`). 정책 평가·네트워크 중계 구현과 실행은 **미확인**. Linux 전용이라 모바일 단말에는 직접 적용되지 않으며 "3분법(중개·차단·모름)"의 사례로 쓴다. 대조로 Servo는 macOS·x86 Unix에서만 샌드박스 프로필이 있고 Android·OHOS·aarch64(비 macOS)에서는 **샌드박스 없는 자식 프로세스**를 띄운다(`sandboxing.rs:133-182`, `process_manager.rs:12-15`).
+- **추가 소절 "보안 상태의 수명"(2026-12-17, 근거 rust-architect-lessons.md §8.2):** Mullvad Linux 방화벽은 nftables 배치를 netlink로 보내고 ACK 시퀀스를 검증한 뒤 `verify_tables`로 다시 확인한다(`talpid-core/src/firewall/linux.rs:145-151,200-222`). `Drop`이 규칙을 지우지 않고(Linux에는 `impl Drop for Firewall`이 없음) Windows `Drop`은 오히려 차단을 남긴다(`firewall/windows/mod.rs:284-298`). 정리는 명시적 `reset_policy`(`linux.rs:154`, 호출 `disconnected_state.rs:99`)다.
 - **검증:** 마이그레이션 테스트 CI.
 - **연결:** 39편.
 
@@ -97,6 +101,7 @@
 - **다룰 내용:** 호스트 단위·속성 기반·퍼징·결정적 시뮬레이션·에뮬레이터 통합·실기기 계층, 테스트 피라미드.
 - **설명 순서:** 계층별 목적 → 장애 주입 → 퍼징 → 한계(실기기 필요 영역).
 - **예제·사례:** 소켓 끊김·저장소 가득 장애 주입, 퍼징 타깃 1개. Volvo의 타깃 테스트 도구 공백 [C14], AOSP의 커버리지·퍼저 지원 [A2].
+- **추가 소절 "테스트 4층 구조 비교"(2026-12-17, 근거 rust-architect-lessons.md §8.4–8.5·8.10):** (1) 단위: Mullvad `#[test]` 488 + `#[tokio::test]` 104, Helix 444 + 198. (2) **결정적 시뮬레이션**: GPUI `gpui_scheduler/src/test_scheduler.rs`의 시드 기반 스케줄러(`with_seed`, 환경 변수 `SEED`로 재현, `:42-68`), Zed `#[gpui::test]` 7,054개(grep 근사). Zed `remote_server`는 소켓 백프레셔 장애(`stderr`/`stdout` 막힘)를 이 방식으로 고정한다(`server.rs:1444,1507`). (3) **VM 기반 종단 간**: Mullvad `test/test-manager`(호스트)와 게스트 `test-runner`가 가상 시리얼 포트로 RPC(`test-rpc`)하고 야간 e2e가 3개 OS별로 돈다(`test/README.md`). (4) **오라클·퍼징**: kov/curl의 C 스위트와 `DIVERGENCE.md`, ntpd-rs의 `fuzz/`(`ntp-proto-fuzz`, `rand` 대체 shim). 각 층의 실행 비용·재현성은 우리가 측정한 값이 아니므로 비교 표는 "구조"만 싣는다.
 - **검증:** CI 실행.
 - **연결:** 21·49편.
 
@@ -120,6 +125,7 @@
 - **다룰 내용:** 외부 스레드에서 호출되는 객체(`&mut self` 불가, `Send+Sync`·내부 가변성 필요), 앱 수명 주기·백그라운드 제약, 콜백 경계.
 - **설명 순서:** 외래 스레드 호출 모델 → 상태 설계 → 콜백·취소 → 수명 주기 연계.
 - **예제·사례:** JVM 스레드 풀에서 코어를 호출하는 테스트. 출처 [M3][M1].
+- **추가 소절(2026-12-17, 근거 rust-architect-lessons.md §8.5–8.6):** 모바일 UI·프로세스 사례. GPUI는 `gpui_platform_ios`·`gpui_platform_web` 크레이트가 있으나 Android 플랫폼 크레이트는 `crates/` 목록에 없다(gpui `ae352876`). Servo는 Android·OHOS·aarch64에서 멀티프로세스를 **샌드박스 없이** 띄운다. 모바일에서 "프로세스 분리 = 격리"라고 쓰지 않고 분리·격리·자원 부족 처리를 구분한다.
 - **검증:** JVM 테스트.
 - **연결:** 13편.
 

@@ -310,3 +310,16 @@
 - **타깃에 따라 크게 달라진다:** bat은 Windows에서 `windows` 0.57.0 하나가 used 81,060이고(생성 바인딩) Linux에서는 빠져 합계가 137,208 → 45,322로 줄어든다. 상위 항목(Linux): `unsafe-libyaml` 0.2.11(14,705), `zlib-rs` 0.6.8(2,932), `memchr` 2.8.3(2,138), `sysinfo` 0.33.1(2,114), `hashbrown`(버전별 약 1,500), `aho-corasick` 1.1.5(1,097). tokei는 두 타깃이 거의 같다(상위: `memchr` 2,111, `hashbrown` 0.14.5 1,502, `aho-corasick` 1,097, `parking_lot_core` 1,054, `encoding_rs` 844). tokei Windows used 13,969는 §13의 정규식 소스 전체 합 13,613(상한)과 우연히 비슷할 뿐 같은 지표가 아니다.
 - **§13과 달라진 점:** 의존 패키지 수가 253/141(`cargo metadata`)에서 226/91(geiger, Windows)로 줄었다. geiger는 대상 타깃·기능에 실제로 연결된 패키지만 센다(정확한 차이 원인은 확인하지 않음).
 - **글에서 쓰는 방법:** 자체 코드 0은 그대로. 의존성은 "geiger가 센 used 값(타깃 명시)"으로 쓰고 §13의 상한 수치는 "정규식 상한"으로만 인용한다. 예: "bat(2026-12-16 커밋)은 Linux x86_64 타깃에서 의존 208개 중 105개가 `unsafe`를 쓰고(cargo-geiger 0.14.0 used 합계 45,322), 자체 코드는 0이다. geiger가 파싱하지 못한 파일 3개는 빠져 있다."
+
+## 16. 4차 확인 요약 (2026-12-17): 신뢰 경계·샌드박스·스킴·패닉 정책 등
+
+상세는 [rust-architect-lessons.md](rust-architect-lessons.md) §8에 있다. 이 절은 추가로 clone한 저장소와 정정 사항만 적는다.
+
+| 저장소 | 커밋 | 비고 |
+|---|---|---|
+| zed-industries/gpui | `ae352876787d0f3ec39592b7ba8fc6186eb4700e` (2026-12-15) | Zed `Cargo.toml:507`이 가리키는 rev를 `--filter=blob:none --no-checkout` 후 fetch·checkout. 이 저장소로 §7.5의 "gpui 본체 미확인"이 해소됨 |
+| pendulum-project/ntpd-rs | `b5446c006715552d984b530a96385c930f270ec8` (2026-12-15) | HEAD가 `statime-*` 크레이트 구성이고 `ntp-proto`·`ntpd` 디렉터리는 루트에 없음 |
+
+- **§1·§2의 ntpd-rs 서술 정정:** `ntp-proto-1.9.0/src/lib.rs:8 #![forbid(unsafe_code)]`는 게시 버전 tarball 기준이고, 2026-12-15 HEAD에서는 `statime-ntp/src/lib.rs:8`·`statime/src/lib.rs:1`이 `forbid(unsafe_code)`다. 두 시점의 이름 대응은 이력을 못 봐서 추정이다.
+- **§7.5 정정:** GPUI 코어는 별도 저장소의 `crates/gpui`(약 125,000줄, unsafe 40블록)이며 플랫폼별 크레이트(`gpui_platform_windows` 417, `macos` 281, `ios` 33 등)에 unsafe가 모여 있다. Android 플랫폼 크레이트는 없다.
+- **빌드·테스트는 이번에도 하지 않았다.** 8.3의 샌드박스, 8.4의 원격 서버, 8.7의 락 순서는 모두 소스를 읽은 것이다.

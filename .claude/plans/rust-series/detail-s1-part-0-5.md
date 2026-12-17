@@ -107,6 +107,7 @@
 - **예제·사례:** pthread 레이스 재현(TSan) → Rust 컴파일 거부 + 올바른 구현. fish가 `Send`/`Sync`로 멀티스레딩을 노린 동기 인용 [C7].
 - **검증:** TSan으로 C 쪽 재현, Rust 테스트.
 - **연결:** 시리즈 2 10편(동시성 모델 설계).
+- **추가 소절 "타입으로 강제하는 동시성 규칙"(2026-12-17, 근거 rust-architect-lessons.md §8.5·8.7·8.11):** `Send`/`Sync`가 UI 규칙·락 순서까지 확장되는 사례를 읽는다. GPUI는 `ForegroundExecutor::spawn`이 `future.boxed_local()`을 받아 `!Send` future를 main thread에서만 돌리고(`gpui/src/executor.rs:345-349`) `BackgroundExecutor::spawn`은 `Send + 'static`을 요구한다(`executor.rs:135`). `LocalExecutor`는 `PhantomData<Rc<()>>`로 스스로 `!Send`가 된다(`gpui_scheduler/src/executor.rs`). Redox 커널은 락 레벨 `L1…L5`와 `CleanLockToken`으로 락 순서를 컴파일 시간에 검사한다(`sync/ordered.rs`, `compile_fail` 도크테스트 포함). 예제는 호스트에서 `Rc`를 쥔 future를 `tokio::spawn`에 넣어 컴파일 오류를 확인하는 것과, 레벨 타입 락 모사(작은 크레이트)다. 커널 안에서 실행한 것이 아니다.
 
 ### 14. 원자 연산과 메모리 순서 (`atomics-and-memory-ordering`)
 - **다룰 내용:** 원자 타입, `Relaxed/Acquire/Release/SeqCst`, C++11 메모리 모델 대응, 락프리 구조의 위험.
@@ -196,6 +197,7 @@
 - **예제·사례:** 공개 소스의 작은 부분(예: 프로세스별 상태 소유권, 오류 경로 정리)을 읽는 분석과 유사 구조의 미니 예제(C의 `goto` 정리 체인 → Rust의 `Drop`). 코드 전체 재현은 범위 밖.
 - **검증:** 인용 수치(천 줄당 약 3.1건 취약점, 7.4 병합 등)는 집필 시 원문(LWN 기사 2건, 병합 보도) 재확인. 미니 예제는 호스트 테스트.
 - **연결:** 시리즈 2 20·29편에서 전환·컷오버 관점으로 재해석(특히 "알고리즘이 같아도 락·지연 특성이 달라져 회귀가 난다").
+- **추가(2026-12-17, 근거 rust-architect-lessons.md §8.7):** 락 순서 대조: Redox 커널은 락 레벨을 타입으로 검사(`sync/ordered.rs`)하지만 Linux `rust/kernel`에 같은 장치가 있는지는 `sync` 디렉터리를 읽지 않아 **미확인**(추정 "없음")이다. 대조는 "확인된 Redox" 대 "미확인 Linux"로 쓰고 단정하지 않는다. Redox의 `State::Waiting{canceling}`(`scheme/user.rs:52-62`)처럼 취소를 요청 상태에 넣는 설계도 비교 소재다.
 
 ### 25. DRM GPU 드라이버 (`drm-gpu-drivers-tyr-nova`)
 - **다룰 내용:** Rust GPU 드라이버 동향: Arm Mali용 Tyr(Collabora 주도, 초기 실험 단계, C Panthor와 같은 GPU 지원 목표) [K4], NVIDIA Nova [K5]. 모바일/TV SoC GPU와의 연결(Mali 계열이라는 사실 관계만).
