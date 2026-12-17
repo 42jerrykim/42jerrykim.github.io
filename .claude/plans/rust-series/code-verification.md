@@ -247,6 +247,6 @@
 | GPUI 서술에서 "Zed 저장소 내 crates/gpui" 표현 제거, 별도 저장소 `zed-industries/gpui` 링크 | §7.5 | S1 해당 편 | 작음 |
 | Zed `sandbox_linux`(seccomp 브로커)를 에이전트/플러그인 격리 사례로 추가 | §7.5 | S1 37–44 중 보안 편 | 작음, 내용을 읽은 뒤 결정 |
 | Servo의 Android·OpenHarmony CI를 "모바일/TV 플랫폼 이식" 사례로 추가 | §7.7 | S1 모바일 Part | 작음 |
-| **(큰 변경 후보) 커널 Rust 편에 "비 async 동시성(스핀락·침습적 리스트)" 절 추가** | §7.2 | S1 24편 | **중간 — 사용자 확인 필요** |
+| 커널 Rust 편에 "비 async 동시성(스핀락·침습적 리스트)" 절 추가 | §7.2 | S1 24편 | 중간. **사용자 승인 후 `detail-s1-part-0-5.md`·`series-1-rust-programming.md`에 반영함** |
 
 범위 밖으로 남은 항목: Binder 성능, Zed `sandbox_linux`·`remote_server` 내부, Redox 스킴 IPC 내부, Uzu의 pyo3, Pumpkin Wasm 호스트 내부, Mullvad 방화벽 구현, 그리고 §9의 모든 빌드·테스트.
