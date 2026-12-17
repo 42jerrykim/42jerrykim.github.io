@@ -1,5 +1,7 @@
 # 조사 출처 목록 (Rust 두 시리즈 목차용)
 
+> 2026-12-17 방향 수정(모바일·TV 중심)에 따라 A(Android), K(Linux 커널), M(모바일 SDK), G(미디어), V(TV 플랫폼) 절을 추가했다. 기존 C 절의 임베디드 사례(C12–C14, E 절)는 베어메탈 입문 Part와 펌웨어 점진 도입 편에서만 쓴다.
+
 - 조사일: 2026-12-17
 - 표기: ✔ = 본문을 직접 열어 내용을 확인한 출처, ○ = 웹 검색 결과로 존재만 확인한 출처
 - 본문 집필 단계에서 모든 링크를 HTTP로 다시 확인한다(CLAUDE.md 링크 검증 규칙). 이번 조사 환경에서는 일부 호스트에 대한 직접 HTTP 요청이 네트워크 정책으로 막혀 상태 코드 확인을 하지 못했다.
@@ -92,3 +94,58 @@
 - Zephyr의 Rust 지원 현황(P12는 "제품 출하 단계는 아님"으로 평가), RAUC·SWUpdate 등 OTA 도구와 Rust 데몬 연동 사례.
 - 국내 사례: C5(카카오) 외에 공개된 C/C++→Rust 전환 발표가 더 있는지 컨퍼런스(if(kakao), DEVIEW, NDC 등) 기준으로 추가 조사한다.
 - MISRA C 규칙과 Rust의 대응 관계(Safety-Critical Rust Consortium 자료).
+
+## A. Android 플랫폼
+
+| ID | 출처 | 핵심 내용 | 확인 |
+|----|------|-----------|------|
+| A1 | [Android Rust patterns (source.android.com)](https://source.android.com/docs/setup/build/rust/building-rust-modules/android-rust-patterns) | `rust_binary`/`rust_library`/`rust_ffi`/`rust_ffi_shared` 모듈, AIDL Rust 백엔드(`-rust` 접미사)와 `binder_tokio` 비동기 서버·클라이언트(`block_in_place` 주의), `android_logger`로 logcat 출력, JNI(`jni` 크레이트 + `rust_ffi_shared`), cxx(`cxxbridge` genrule) | ✔ |
+| A2 | [Integrating Rust into the Android Open Source Project (2021-05-11)](https://security.googleblog.com/2021/05/integrating-rust-into-android-open.html) | Cargo 대신 Soong이 `rustc` 직접 호출(C 의존성 제어·재현 가능 빌드·증분 빌드), `build.rs` 지양, 생성 코드를 크레이트로 패키징, 기기 빌드는 동적 링크 기본, protobuf/gRPC/AIDL/bindgen/cxx 지원, 커버리지·criterion·HWASAN/ASAN 퍼저 | ✔ |
+| A3 | [Rust in the Android platform (2021-04-06)](https://security.googleblog.com/2021/04/rust-in-android-platform.html) | AOSP Rust 도입 시작 배경 | ○ |
+| A4 | [Memory Safe Languages in Android 13 (2022-12)](https://security.googleblog.com/2022/12/memory-safe-languages-in-android-13.html) | 신규 네이티브 코드의 Rust 비중 증가와 취약점 감소 | ○ |
+| A5 | [Bare-metal Rust in Android (2023-10-09)](https://security.googleblog.com/2023/10/bare-metal-rust-in-android.html) | Android Virtualization Framework의 pVM 펌웨어(기존 U-Boot 기반)를 Rust로 재작성해 Android 14에 출하, Trusty TA의 Rust 지원, `virtio-drivers`·`smccc`·`aarch64-paging`, pVM 펌웨어 바이너리 약 460kB vs C 약 220kB(부트 체인도 달라 공정 비교 아님), Hexagon DSP 등 비주류 아키텍처 지원 지연 | ✔ |
+| A6 | [AOSP CrabbyAVIF](https://android.googlesource.com/platform/external/rust/crabbyavif/) | Rust AVIF 파서·디코더, libavif 호환 C API(`capi` feature), dav1d/libgav1/MediaCodec을 AV1 디코더로 사용 | ✔ (교체 대상은 페이지에 없음) |
+| A7 | [AIDL backends](https://source.android.com/docs/core/architecture/aidl/aidl-backends) | AIDL의 Java/NDK/CPP/Rust 백엔드 | ○ |
+| A8 | [android-crates-io (AOSP)](https://android.googlesource.com/platform/external/rust/android-crates-io/) | AOSP가 보관하는 서드파티 크레이트 | ○ |
+| A9 | [AOSP common kernel android16-6.12 rust/](https://android.googlesource.com/kernel/common.git/+/refs/heads/android16-6.12/rust) | Android 커널 트리의 Rust 지원 | ○ |
+
+## K. Linux 커널 Rust
+
+| ID | 출처 | 핵심 내용 | 확인 |
+|----|------|-----------|------|
+| K1 | [Rust for Linux, Android Binder Driver](https://rust-for-linux.com/android-binder-driver) | Rust Binder가 v6.18-rc1에서 mainline 병합, 원 작성자 Wedson Almeida Filho, 현 유지보수 Alice Ryhl. 설계 차이·성능은 이 페이지에 없음 | ✔ |
+| K2 | [Phoronix, Linux 7.4 char/misc (2026-10-25)](https://phoronix.com/news/Linux-7.4-Char-Misc) | Google의 C Binder 드라이버 제거, Rust Binder가 기능 동등이며 일부 테스트에서 더 빠름, Greg KH가 "수십억 기기에서 쓰일 것"이라 언급 | ✔ |
+| K3 | [Phoronix, Rust Binder for Linux 6.18](https://phoronix.com/news/Rust-Binder-For-Linux-6.18), [Google rewriting Binder in Rust](https://Phoronix.com/news/Google-Linux-Binder-In-Rust) | Binder 재작성 경과 | ○ |
+| K4 | [Phoronix, Tyr Rust DRM driver for Linux 6.18 (2025-09-16)](https://phoronix.com/news/Rust-DRM-Drivers-Linux-6.18-Tyr) | Arm Mali용 Rust DRM 드라이버, Collabora 주도·Google/Arm 지원, 초기 실험 단계, C Panthor와 같은 GPU 지원을 목표 | ✔ |
+| K5 | [Phoronix, Nova driver (NVIDIA) 시리즈](https://phoronix.com/news/Rust-DRM-For-Linux-7.1), [LPC 2026 Nova](https://www.phoronix.com/news/Nova-Driver-LPC-2026), [LWN, The future for Tyr](https://lwn.net/Articles/1057099/) | Rust GPU 드라이버 동향 | ○ |
+| K6 | [LPC 2025, Rust for Linux 슬라이드](https://lpc.events/event/19/contributions/2068/attachments/1859/3981/2025-12-11%20-%20LPC%202025%20-%20Rust%20for%20Linux.pdf), [Igalia, A Rusty Odyssey (DRM)](https://www.igalia.com/downloads/slides/mcanal-ARustyOdyssey.pdf) | 커널 Rust 현황, DRM 서브시스템 타임라인 | ○ |
+| K7 | [Red Hat, 3 essentials for writing a Linux system library in Rust](https://developers.redhat.com/articles/2022/09/01/3-essentials-writing-linux-system-library-rust) | 시스템 라이브러리 작성 요점 | ○ |
+
+## M. 모바일 앱·SDK
+
+| ID | 출처 | 핵심 내용 | 확인 |
+|----|------|-----------|------|
+| M1 | [Mozilla Hacks, Introducing Uniffi for React Native (2024-12-04)](https://hacks.mozilla.org/2024/12/introducing-uniffi-for-react-native-rust-powered-turbo-modules/) | 2020년경부터 Firefox Sync 코어를 Rust로 Android/iOS 공유, UniFFI가 수억 사용자 제품의 북마크·히스토리 동기화·Firefox Suggest·텔레메트리에 쓰임, React Native 터보 모듈은 초기 릴리스 | ✔ |
+| M2 | [UniFFI](https://github.com/mozilla/uniffi-rs), [Mozilla shared Rust components 문서](https://firefox-source-docs.mozilla.org/rust-components/developing-rust-components/index.html) | 다언어 바인딩 생성기 | ○ |
+| M3 | [Stadia Maps, Ferrostar: Building a Cross-Platform Navigation SDK in Rust (2023-11-15, 2026-07-07 갱신)](https://stadiamaps.com/news/ferrostar-building-a-cross-platform-navigation-sdk-in-rust-part-1) | Rust 코어 + UniFFI Swift/Kotlin 래퍼, `&mut self` 불가·`Send+Sync` 필요, UniFFI 변경 빠름(버전 고정), 패키징(SPM/Maven) 난점 | ✔ |
+| M4 | [LY Corporation Tech Blog, Rust for iOS/Android 공유 (2024-10-02)](https://techblog.lycorp.co.jp/en/20241002a) | 탐색·평가 글(출하 사례 아님), 정적 라이브러리 약 25MB(데모 앱 약 130KB), 플랫폼 의존 기능은 네이티브에 두라는 결론 | ✔ |
+| M5 | [1Password, Typeshare for Rust](https://1password.com/blog/typeshare-for-rust) | 모델 타입을 Swift/Kotlin/TS와 공유 | ○ |
+| M6 | [Mozilla Oxidation / Shipping Rust in Firefox](https://hacks.mozilla.org/?p=30049) | 제품 내 Rust 구성요소 도입 경험 | ○ |
+
+## G. 미디어 파이프라인
+
+| ID | 출처 | 핵심 내용 | 확인 |
+|----|------|-----------|------|
+| G1 | [gst-plugin-rs](https://github.com/sdroege/gst-plugin-rs), [GStreamer Rust 바인딩 문서](https://gstreamer.freedesktop.org/documentation/rust/stable/latest/docs/gstreamer/) | GStreamer Rust 바인딩과 플러그인 | ○ (열람 실패, 존재만 확인) |
+| G2 | rav1d·dav1d: C10 참조 | 코덱 포팅 사례 | ✔ |
+| G3 | [Chrome, Memory safety for web fonts](https://developer.chrome.com/blog/memory-safety-fonts) | 파서 계열 교체 사례(P4) | ○ |
+
+## V. TV 플랫폼
+
+| ID | 출처 | 핵심 내용 | 확인 |
+|----|------|-----------|------|
+| V1 | [Tizen TV 프로파일](https://docs.tizen.org/platform/what-is-tizen/profiles/tv), [Samsung Tizen OS 라이선싱](https://news.samsung.com/my/samsung-expands-tizen-os-licensing-program-with-new-global-partners-and-enhanced-offerings) | Tizen이 TV 플랫폼이라는 배경 | ○ |
+| V2 | [9to5Google, Tizen·webOS TV 브랜드](https://9to5google.com/2022/10/10/samsung-tizen-lg-webos-tv-brands/) | 스마트 TV OS 지형 | ○ |
+| V3 | [Samsung Tech Blog, isrepr (2023-08-31)](https://techblog.samsung.com/blog/article/2) | Rust와 C 라이브러리 상호작용 시 잘못된 메모리 값 검증용 크레이트. 내부 Rust OS 프로젝트에서 시작했다고만 나오며 TV·모바일 제품과의 관계는 글에 없음 | ✔ |
+
+> **조사 결과 중 중요한 한계**: Tizen·webOS·Android TV·Google TV의 Rust 채택을 직접 다룬 공개 1차 자료는 이번 조사에서 찾지 못했다. Android TV/Google TV는 AOSP 기반이므로 A 절 증거가 적용되고, Tizen·webOS는 리눅스 기반이므로 K·G 절과 임베디드 리눅스 빌드 자료가 적용된다. TV 편에서는 "TV에서의 Rust 도입 사례"로 쓰지 않고 "TV 플랫폼의 구성요소(HAL, 미디어 파이프라인, 커널, 서비스)에 해당하는 공개 사례"로 매핑한다. 추가 조사 대상: 각사 개발자 컨퍼런스·오픈소스 사이트, 셋톱박스(RDK 등) 생태계.

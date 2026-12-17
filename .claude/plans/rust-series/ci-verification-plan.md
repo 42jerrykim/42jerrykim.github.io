@@ -28,7 +28,10 @@ examples/rust-series/
 | 2. 단위·문서 | `cargo test`, doctest(`compile_fail` 포함) | 개념 편(01–17) | GitHub Actions |
 | 3. UB·동시성 | Miri, `loom`, ASan/UBSan/TSan(C 쪽) | unsafe·원자·FFI 편(14, 16, 41, 42) | GitHub Actions(nightly 필요 시 고정 날짜) |
 | 4. 크로스·크기 | `cargo build --target thumbv7em-none-eabihf` 등, `cargo bloat`/`size` | 베어메탈 편(18–29) | GitHub Actions |
-| 5. 에뮬레이션 | QEMU(Cortex-M `lm3s6965evb`/`mps2-an385` 등), QEMU(arm64) + 최소 rootfs, Renode 선택 | 부팅·인터럽트·데몬 통합(19, 22, 30, 31–40, 46) | GitHub Actions(QEMU 설치) |
+| 5. 에뮬레이션 | QEMU(Cortex-M, aarch64 베어메탈), QEMU(arm64) + 최소 rootfs | 부팅·인터럽트(S1-19, 20, 21), 서비스 통합(S1-33, 37–44) | GitHub Actions(QEMU 설치) |
+| 5a. 커널 Rust | Rust 지원으로 빌드한 리눅스 커널 + QEMU, 샘플 모듈 로드 | S1-22, 23, S2-27 | GitHub Actions(빌드 시간·캐시 필요, 별도 워크플로) |
+| 5b. JVM 상호운용 | 호스트 JVM + JNI, UniFFI Kotlin 바인딩 | S1-29, 45–47, S2-28 | GitHub Actions(JDK) |
+| 5c. 미디어 | GStreamer 개발 패키지 + Rust 요소 빌드·파이프라인 실행 | S1-34, 35, S2-16 | GitHub Actions(apt) |
 | 6. 차분 | C 구현을 `cc` 크레이트로 링크한 하네스에서 같은 입력을 C와 Rust에 넣어 출력 비교 | 시리즈 2 Part B(06, 16, 17) | GitHub Actions |
 | 7. 성능 | `criterion` 또는 `hyperfine`, 임계값 회귀 검사(노이즈가 큰 공유 러너 한계를 명시) | 03, 17, 43 | 로컬 측정 + CI는 회귀 경고만 |
 | 8. 실보드(선택) | probe-rs, HIL | 실보드 필요한 일부 | 로컬만, 본문에 "실보드 측정" 표기 |
@@ -39,7 +42,9 @@ examples/rust-series/
 |------|------|------|
 | 실보드 지연·전력 측정 | 하드웨어 필요 | 에뮬레이터 값과 구분해 표기하거나 생략 |
 | 안전 인증(Ferrocene 등) | 상용 인증 | 인용만 |
-| Google 펌웨어·Volvo·카카오·Dropbox 내부 코드 | 비공개 | 인용 + 같은 구조의 최소 예제를 직접 구성 |
+| AOSP 빌드(Soong), Android 에뮬레이터 상의 Binder 실행 | AOSP 체크아웃·빌드가 수백 GB·수 시간 단위로 CI에 부적합 | 문서 발췌 + 호스트 모사(같은 구조를 Cargo/트레이트로 재현). 본문에 "AOSP에서 실행한 것이 아님"을 표기. AOSP 직접 실습 포함 여부는 Jerry 결정 사항 |
+| Tizen·webOS·Android TV 실기기 | 하드웨어·SDK 제한 | 해당 환경 실행 결과는 싣지 않음. QEMU(arm64)·호스트로 대체하고 표기 |
+| Google 펌웨어·pVM 펌웨어 일부·Volvo·카카오·Dropbox 내부 코드 | 비공개 | 인용 + 같은 구조의 최소 예제를 직접 구성 |
 | 상용 SoC SDK | 라이선스·하드웨어 | QEMU가 지원하는 타깃으로 대체 |
 
 ## 외부 사례 재현 절차 (사례당)
