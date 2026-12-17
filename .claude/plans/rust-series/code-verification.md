@@ -269,7 +269,7 @@
 | ajeetdsouza/zoxide (`155acd3`, 2026-12-03) | 25 / 2,874 | 2블록(`src/main.rs`) | 없음 |
 | sharkdp/hyperfine (`c516152`, 2026-10-09) | 45 / 8,802 | 18블록 + fn 2(`src/timer/*`: Windows·Linux·macOS 카운터) | 없음 |
 
-- **프로젝트 전체에서 `unsafe`가 0이고 린트로 막은 사례: bat.** 린트는 `deny`라서 항목에 `#[allow(unsafe_code)]`를 달면 풀 수 있다(`forbid`보다 약함). 이번에는 `#[allow(unsafe_code)]`를 따로 grep하지 않았다.
+- **프로젝트 전체에서 `unsafe`가 0이고 린트로 막은 사례: bat.** 린트는 `deny`라서 항목에 `#[allow(unsafe_code)]`를 달면 풀 수 있다(`forbid`보다 약함). `grep -rn "allow(unsafe_code)"`를 bat·tokei의 `.rs` 전체에 돌렸고 **결과가 없었다**(해제한 곳 없음).
 - **0이지만 린트는 없는 사례: tokei.** 지금 0일 뿐 강제 장치는 없다.
 - 나머지 4개는 **시그널·종료 코드·플랫폼 타이머** 같은 OS 접점에 1–18블록이다. 앞 절의 "`unsafe`는 OS 접점에 몰린다"와 같은 모양이다.
 - 위 6개는 내가 고른 소규모 CLI이며 **대표 표본이 아니다.** "작은 프로젝트는 `unsafe`가 없는 경우가 흔하다"는 추정의 근거로는 6개 중 2개(bat, tokei)가 0이었다는 것뿐이다.
@@ -290,4 +290,4 @@
 
 - 쓸 수 있는 문장: "bat은 2026-12-16 커밋 기준 자체 코드 22,453줄에 `unsafe`가 0이고 `deny(unsafe_code)`로 막는다. 의존성 253개 중 144개에는 `unsafe`가 있다(우리 집계, Windows MSVC 타깃 그래프)."
 - 쓰면 안 되는 문장: "bat은 `unsafe` 없이 만들어졌다"(의존성 포함이면 거짓), "작은 Rust 프로젝트는 대개 `unsafe`가 없다"(표본 6개, 내가 고름).
-- 미확인: bat·tokei의 `#[allow(unsafe_code)]` 유무, 의존성 중 실제 컴파일되는 `unsafe` 수(`cargo-geiger` 등은 설치·실행하지 않았다), Linux·macOS 타깃 그래프.
+- 미확인: 의존성 중 실제 컴파일되는 `unsafe` 수(`cargo-geiger` 등은 설치·실행하지 않았다), Linux·macOS 타깃 그래프.
