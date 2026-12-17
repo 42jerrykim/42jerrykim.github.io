@@ -1,6 +1,6 @@
-# 시리즈 1 상세 목차 ② — Part 6–9 (32–52편)
+# 시리즈 1 상세 목차 ② — Part 6–9 (32–53편)
 
-표기와 공통 구조는 [detail-s1-part-0-5.md](detail-s1-part-0-5.md)와 같다. 51편(공급망)·52편(캡스톤)은 **유지로 확정**되었다(Jerry 결정).
+표기와 공통 구조는 [detail-s1-part-0-5.md](detail-s1-part-0-5.md)와 같다. 51편(공급망)·53편(캡스톤)은 **유지로 확정**되었다(Jerry 결정).
 
 ## Part 6. TV·임베디드 Linux 플랫폼과 미디어
 
@@ -16,7 +16,7 @@
 - **설명 순서:** 타깃·툴체인 선택 → 빌드 시스템 통합(Yocto) [T8] → 크기 최적화 → 부팅 시간에 미치는 요소.
 - **예제·사례:** 샘플 서비스를 두 타깃으로 빌드해 QEMU(arm64) rootfs에서 실행하고 크기 기록.
 - **검증:** CI에서 빌드·QEMU 실행, 크기는 우리가 잰 값으로 기록.
-- **연결:** 21편(크기), 시리즈 2 24편.
+- **연결:** 21편(크기), 시리즈 2 26편.
 
 ### 34. 미디어 파이프라인과 GStreamer (`media-pipeline-gstreamer`)
 - **다룰 내용:** GStreamer의 Rust 바인딩과 `gst-plugin-rs`로 요소(element) 작성, 파이프라인 구조, 버퍼 소유권, 스레딩 모델.
@@ -104,7 +104,7 @@
 - **설명 순서:** 공유 대상 선정 → 코어/래퍼 책임 분리 → UniFFI 사용 → 한계.
 - **예제·사례:** Rust 코어 + UniFFI Kotlin 바인딩(JVM) 및 Swift 바인딩 생성(가능 환경). Mozilla가 Firefox Sync 코어를 Android/iOS에 공유 [M1], Ferrostar의 구조 [M3], LY의 "플랫폼 비의존 로직만 Rust" 결론 [M4], Fullstory의 크레이트 분리(`shared-core`/`shared-android`/`shared-ios`/`shared-mock`)와 tokio 대신 `futures` ThreadPool을 쓴 선택 [M7](2020년 글), Bitwarden의 "프레젠테이션 외 모든 로직은 SDK" 원칙 [M8].
 - **검증:** JVM 테스트 실행.
-- **연결:** 시리즈 2 28편.
+- **연결:** 시리즈 2 30편.
 
 ### 46. 모바일 패키징과 크기 (`mobile-packaging-and-size`)
 - **다룰 내용:** AAR/XCFramework 패키징, 정적 라이브러리 크기 관리, 버전 고정과 UniFFI 변경 속도 대응.
@@ -127,7 +127,7 @@
 - **설명 순서:** ABI 기본 → 규칙 → 안전하게 감싸기 → 테스트.
 - **예제·사례:** C 라이브러리 양방향 호출 쌍 예제, sanitizer 실행. 참고 [C15][C12][T1].
 - **검증:** sanitizer CI.
-- **연결:** 11·29편, 시리즈 2 21편.
+- **연결:** 11·29편, 시리즈 2 23편.
 
 ### 49. 검증: Miri·loom·퍼징 (`verification-miri-loom-fuzz`)
 - **다룰 내용:** Miri로 UB 검출, loom으로 동시성 모델 검사, 퍼징·속성 기반 테스트.
@@ -146,9 +146,16 @@
 ### 51. 공급망과 크레이트 거버넌스 (`supply-chain-and-crate-governance`) — [유지 확정]
 - **다룰 내용(현재 안):** 크레이트 선택 기준, `cargo-audit/deny/vet`, 의존성 수 관리, Android의 크레이트 반입 정책과 비교.
 - **예제·사례:** 정책 파일 적용 CI. 출처 [C9][P3][A2].
-- **메모:** 시리즈 2 35편과 겹치므로 51편은 "도구·정책 설명"을 35편에 위임하고, 모바일·TV 플랫폼 개발자 관점(크레이트 크기·AOSP 반입 정책 비교·서비스 단말의 의존성 예산)에 집중하도록 범위를 좁힌다.
+- **메모:** 시리즈 2 37편과 겹치므로 51편은 "도구·정책 설명"을 37편에 위임하고, 모바일·TV 플랫폼 개발자 관점(크레이트 크기·AOSP 반입 정책 비교·서비스 단말의 의존성 예산)에 집중하도록 범위를 좁힌다.
 
-### 52. 캡스톤: 플랫폼 서비스와 SDK (`capstone-platform-service-and-sdk`) — [유지 확정]
+### 52. 공개 Rust 프로젝트의 구조 읽기 (`reading-public-rust-architectures`) — [신규, 승인됨]
+- **다룰 내용:** 아키텍처가 공개된 Rust 프로젝트를 읽는 방법과 거기서 뽑은 설계 원칙. 크레이트 경계, 프로세스·스레드·async 모델, 오류 처리, `unsafe` 경계, FFI·플러그인·바인딩 경계, 의존성·빌드·CI, 성능 설계 순서로 같은 질문을 모든 사례에 적용한다.
+- **설명 순서:** 읽는 질문 목록 → 사례 표(Mullvad·Tauri·Typst·ntpd-rs·Bun·Polars·uv·Wasmer·Cranelift·OpenShell·MXC·Monty·Uzu·Pumpkin 등) → 원칙 15개(순수 코어+환경 포트, 신뢰 경계는 한 곳, `unsafe` 격리, 오라클을 설계의 일부로, fail-closed, 격리 교체 가능성, 한 코어 다중 바인딩 등) → 안티패턴(Xi의 프로세스 분리 실패 등).
+- **예제·사례:** 순수 코어 크레이트 + 환경 포트(trait) + 얇은 바이너리로 나눈 작은 서비스를 직접 구현해 `cargo test`로 코어를 하네스 없이 검증. 사례 분석은 [rust-architect-lessons.md](rust-architect-lessons.md)·[case-design-analysis.md](case-design-analysis.md)에서 가져오되 읽지 못한 부분은 "읽지 못함"으로 표기.
+- **검증:** 사례 수치는 출처의 주장으로 표기, 직접 빌드하지 않은 프로젝트는 명시. 예제는 CI.
+- **연결:** 16편, 36편, 37~44편(관점 심화와 중복하지 않고 "코드 구조 읽는 법"에 한정), 48편, 시리즈 2 11·22편.
+
+### 53. 캡스톤: 플랫폼 서비스와 SDK (`capstone-platform-service-and-sdk`) — [유지 확정]
 - **다룰 내용(현재 안):** Rust 플랫폼 서비스(호스트·QEMU에서 실행 가능) + 공유 코어 SDK(UniFFI) + 미디어 요소를 D1–D10으로 설계·구현·검증.
 - **검증:** 호스트·QEMU·JVM에서 CI 통합(Android 실기기·AOSP는 제외, 표기).
 - **메모:** AOSP·실기기는 CI 밖이므로 호스트·QEMU·JVM에서 도는 모사 구성으로 만들고, 본문에 "AOSP에서 실행한 것이 아님"을 표기한다(확정).
@@ -162,4 +169,14 @@
 - **S1-34:** gst-plugin-rs의 플러그인별 크레이트·cargo-c 빌드(§8.4)와 webOS Rust GStreamer 발표(초록만, G4)를 함께 다룬다.
 - **S1-37~44 (플랫폼 서비스):** ntpd-rs의 순수 프로토콜 크레이트 + OS 접점에만 unsafe, 잘못된 상태에서는 시계를 틀리게 돌리느니 중단하는 선택(D2·D6); rscode·fresh의 "UI 스레드는 기다리지 않고 메시지로 회수"(D1); Xi의 프로세스 분리 실패 교훈(§8.2). 편집기 사례는 서비스 설계 비유임을 밝힌다.
 - **S1-45~47 (모바일 SDK):** Bitwarden 4계층 크레이트와 도메인 오류 열거형을 경계에서 한 번 변환, matrix-rust-sdk가 UniFFI 비동기를 직접 기여한 점, Mux의 UniFFI 없는 3중 바인딩, libsignal의 생성형 브리지(§4).
-- **S1-49 (성능):** zlib-rs의 다중 버전 디스패치·fallthrough 부재·LLVM 플래그, rav1d 최적화 기법(사전 슬라이싱 등)(§5, §8.3).
+- **S1-50 (성능):** zlib-rs의 다중 버전 디스패치·fallthrough 부재·LLVM 플래그, rav1d 최적화 기법(사전 슬라이싱 등)(§5, §8.3).
+
+---
+
+## 승인된 보강 (2026-12-17, 3차 조사 반영)
+
+- **신규:** 52편(공개 Rust 프로젝트의 구조 읽기), 캡스톤은 53편으로 이동.
+- **S1-37~44:** Mullvad(액터 데몬, fail-closed 터널 상태 기계), Tauri(코어가 신뢰 경계), OpenShell(계층별 강제, 생성 시 고정 vs 런타임 변경, 자격 증명 자리표시자), ntpd-rs [N22][N23][N32].
+- **S1-48:** Wasmer·MXC(교체 가능한 격리·컴파일 백엔드), Tree-sitter(C 코어 + Rust 도구), Monty(인터프리터 격리), rhwp(WASM), Pumpkin(`libloading` 플러그인) [N27][N28][N32][N33].
+- **S1-50:** uv(설계 vs 언어), Polars(락 없는 병렬), zlib-rs, Pumpkin의 Tokio+Rayon 경계 [N26][N33].
+- **S1-45~47:** Uzu(한 Rust 코어 + uniffi-rs·pyo3·napi-rs, `cargo tools`로 다중 언어 빌드 일원화) [N31].
