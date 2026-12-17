@@ -158,7 +158,7 @@
 - **현재 소스가 Rust다:** `README.md:29`가 "written in Rust and powered by JavaScriptCore"라고 적는다. `.zig` 파일 0개, `.rs` 5,539개(약 2,601,000줄), `.c` 139·`.cpp` 531(vendor 제외 아님, `find`로 센 값), `.ts` 20,275. `rust-toolchain.toml`은 `nightly-2026-11-14`(주석: "-Zbuild-std … every build uses", `miri` 포함). 안드로이드 타깃(`aarch64-linux-android`)이 타깃 목록에 있다.
 - **워크스페이스 크기:** `Cargo.toml` `members` 중 `src/` 아래가 144개, 스캔한 `Cargo.toml` 기준 크레이트 153개. 블로그의 "약 100개 크레이트"는 이식 직후 수치로 보이며 **현재 HEAD는 더 많다**(시점 차이, 모순 아님).
 - **unsafe 수치가 다르다:** 블로그 주장은 "Rust 코드의 약 4%가 unsafe(약 13,000개 키워드), 78%는 한 줄". 우리 집계는 `unsafe` 토큰 7,430개, 그것이 든 줄 7,404개로 전체 약 2,601,000줄의 **0.28%**, 블록 4,309 + fn 1,119 + impl 256 + trait 29. **측정 방식(줄 vs 토큰 vs "unsafe 블록 안의 줄"), 시점이 달라 단순 비교는 불가능**하며 4%는 "unsafe 블록 내부 줄 수" 정의일 가능성이 있다(추측, 확인 못 함). 글에서는 "저자 주장 약 4%, 우리가 센 `unsafe` 토큰은 7,430개(2026-12-17 HEAD)"처럼 **둘을 나란히 밝히고** 정의를 적는다.
-- **unsafe 분포:** `bun_runtime` 1,030블록(약 322,000줄), `bun_jsc` 431, `bun_sys` 335, `bun_malloc` 242, `bun_core` 213, `bun_highway` 207, `bun_uws_sys` 138. 크레이트 153개 중 68개가 unsafe 0, **65개가 `forbid(unsafe_code)`** 를 건다(`bun_malloc`도 forbid=1로 잡혔으나 242블록이 있으니 **`forbid`가 `cfg_attr`·특정 모듈 한정일 가능성**이 있어 확인이 필요하다. 스크립트가 `lib.rs`/`main.rs`에서 문자열만 찾았다).
+- **unsafe 분포:** `bun_runtime` 1,030블록(약 322,000줄), `bun_jsc` 431, `bun_sys` 335, `bun_malloc` 242, `bun_core` 213, `bun_highway` 207, `bun_uws_sys` 138. 크레이트 153개 중 68개가 unsafe 0, **65개가 `lib.rs`/`main.rs`에서 `forbid` 또는 `deny(unsafe_code)`를 건다(스크립트는 둘을 구분하지 않고 센다). 확인한 `bun_malloc`은 `src/malloc/arena.rs:381,420,761,835,963` 등에서 `#[expect(unsafe_code)]`로 필요한 함수만 연다. 즉 **크레이트 단위 deny + 항목 단위 opt-in** 패턴이며 kov/curl과 같다.
 - **문서와 다른 점:** `PORTING.md`·`LIFETIMES.tsv`는 **이 HEAD 트리에 없다**(`find . -iname 'PORTING*' -o -iname 'LIFETIMES*'` 결과 없음). shallow clone이라 이력은 볼 수 없어 "이식 후 삭제됐는지, 별도 브랜치에 있는지"는 **미확인**이다. 글에서 "저장소에서 볼 수 있다"고 쓰면 안 된다. 대신 `CLAUDE.md`·`AGENTS.md`·`REVIEW.md`가 루트에 있고 `.github/workflows/`에 `rust-lints.yml`, `source-lints.yml`, `freebsd-smoke.yml`, `bun-types.yml`이 있다.
 - **테스트:** `test/` 아래 `*.test.ts`가 4,597개(블로그의 "약 6만 개 테스트"는 파일이 아니라 케이스 수이므로 직접 비교 못 함). TypeScript 테스트가 오라클이라는 구조는 디렉터리로 확인된다.
 - **빌드:** 빌드는 `scripts/build/rust.ts`를 거친다(툴체인 파일 주석). Cargo 직접 빌드가 아니라 **bun 스크립트가 cargo를 감싼다**. 돌려보지 않았다.
@@ -166,7 +166,7 @@
 ### 7.4 kov/curl ✔(코드)
 
 - **구성:** `crates/` 28개, `.rs` 615개, 약 466,800줄(README는 "테스트 포함 약 430,000줄", C는 약 200,000줄이라 주장). unsafe 블록 3,997 + `unsafe fn` 800 + impl 68. unsafe 0 크레이트 4개/28.
-- **격리 장치가 실제로 있다:** 루트 `Cargo.toml:14` `unsafe_code = "deny"`(워크스페이스 린트)이고 `crates/curl-core/src/lib.rs:6`에 `#![forbid(unsafe_code)]`. 허용은 `#![allow(unsafe_code)]`로 모듈 단위로 이름을 걸어 연다(`Cargo.toml:13` 주석, `DESIGN.md:48-49`). 이 장치는 **Mullvad에는 없는 것**이다.
+- **격리 장치가 실제로 있다:** 루트 `Cargo.toml:14` `unsafe_code = "deny"`(워크스페이스 린트)이고 `crates/curl-core/src/lib.rs:6`에 `#![forbid(unsafe_code)]`. 허용은 `#![allow(unsafe_code)]`로 모듈 단위로 이름을 걸어 연다(`Cargo.toml:13` 주석, `DESIGN.md:48-49`). 이 장치는 **Mullvad에는 없고**, Bun·Servo는 크레이트 단위 `deny` + 항목 단위 `#[expect(unsafe_code)]`로 같은 계열이다.
 - **unsafe 분포:** `curl-sys-abi` 1,767블록(+549 fn, 41,703줄), `curl-openssl` 564, `curl-os` 362, `curl-ngtcp2` 220. 즉 **C ABI 층과 TLS/QUIC 백엔드 바인딩**이 전부이고 `curl-core`는 0이다. 설계 문서(`DESIGN.md:9` 표)에 크레이트별 unsafe 사유를 적는다.
 - **오라클과 차이 기록:** `inventory/`(C 트리에서 생성), `SCOPE.md`, `MILESTONES.md`, `DIVERGENCE.md`(1,551줄, 차이마다 고정 테스트 이름). README의 호환 주장은 "C 스위트에서 C 빌드가 통과하는 테스트는 모두 통과, 예외는 96·558번". 성능 표는 "Linux x86_64 0.86–1.11" 등 **저자 측정**이며 우리가 재현하지 않았다.
 - **작성 방식:** README가 "Claude가 Claude Code에서, 메인테이너의 지시·리뷰 하에 약 2,300 커밋, 2026-10-20 시작"이라고 밝힌다(저자 주장). `crates/curl-tool`의 호환 검증은 실행하지 않았다.
@@ -186,7 +186,7 @@
 
 ### 7.7 Servo ✔(일부)
 
-- 크레이트 92개, 약 602,800줄. unsafe 블록 1,810 + fn 431 + impl 112, **`forbid(unsafe_code)` 크레이트 30개**, unsafe 0 크레이트 62/92. `servo-script` 640블록(약 296,000줄, forbid=1로 잡혔으나 640블록이 있어 Bun과 같은 이유로 **재확인 필요**), `servo-script-bindings` 443(+167 fn), `servo-webgl` 273, `servo-capi`(`ffi/capi`) 120(+85 fn), `servo-fonts` 88, `servoshell` 41, **`servo-media-ohos` 36**(OpenHarmony 미디어 백엔드).
+- 크레이트 92개, 약 602,800줄. unsafe 블록 1,810 + fn 431 + impl 112, **`forbid`/`deny(unsafe_code)` 크레이트 30개**(둘을 구분하지 않고 센 값), unsafe 0 크레이트 62/92. `servo-script` 640블록(약 296,000줄, `lib.rs:6`이 `#![deny(unsafe_code)]`이고 허용은 항목별. `servo-webgl`도 `lib.rs:5` deny, `webgl_thread.rs:4`가 `#![expect(unsafe_code)]`로 파일 단위 허용), `servo-script-bindings` 443(+167 fn), `servo-webgl` 273, `servo-capi`(`ffi/capi`) 120(+85 fn), `servo-fonts` 88, `servoshell` 41, **`servo-media-ohos` 36**(OpenHarmony 미디어 백엔드).
 - 프로세스 간 통신은 `ipc-channel = "0.23"`, 스레드 간은 `crossbeam-channel`(`Cargo.toml:144,71`), HTTP는 hyper+tokio-rustls. `components/constellation`, `components/background_hang_monitor`, `components/paint`가 있다.
 - 툴체인 `rust-toolchain.toml` `channel = "1.99.1"`(stable 고정). CI는 `android.yml`, `ohos.yml`, `linux-arm64.yml`, `windows.yml`, `macos.yml`, WPT(`linux-wpt.yml` 등) 워크플로를 가진다. **Android·OpenHarmony 타깃 CI가 있다**는 점은 모바일 중심 시리즈에 쓸모가 있다. 내용은 파일명만 확인.
 
@@ -214,7 +214,8 @@
 5. **Zed**: gpui가 별도 저장소로 분리됨. 새 `sandbox_linux`(seccomp 브로커)가 있음.
 6. **Redox 저장소는 커널이 아니다**(빌드 시스템). 커널은 gitlab.
 7. **Pumpkin**: Wasm 플러그인 호스트(wasmtime)가 있음. **Uzu**: pyo3는 미확인.
-8. **kov/curl의 격리 장치(워크스페이스 deny + 모듈 opt-in + core forbid)는 문서화된 설계이고 코드로 확인됨**: 시리즈 2에서 "unsafe 예산" 설계 사례로 가장 강하다.
+8. **"unsafe 예산" 패턴은 Bun·Servo·kov/curl 세 곳에서 `deny` + `expect/allow` 형태로 확인됨**(Mullvad만 없음).
+9. **kov/curl의 격리 장치(워크스페이스 deny + 모듈 opt-in + core forbid)는 문서화된 설계이고 코드로 확인됨**: 시리즈 2에서 "unsafe 예산" 설계 사례로 가장 강하다.
 
 ## 9. 빌드·테스트 결과
 
