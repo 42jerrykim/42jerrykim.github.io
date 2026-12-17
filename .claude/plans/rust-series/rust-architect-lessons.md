@@ -249,3 +249,129 @@ Actix, Rocket, Leptos, AppFlowy, ArtCraft, iced, slint, Ribir, freya(웹·GUI �
 **위 제안 7건은 사용자 승인 후 모두 반영했다**(§5 원칙 1·5·6 문구, `detail-s1-part-6-9.md`의 37·38·40·52편, `detail-s2.md` 8편, 두 시리즈 목차 표).
 
 미검증으로 남은 것: 원칙 2의 강제 방식, 8·9, Zed·GPUI 계열의 UI 스레드 규칙, ntpd-rs의 패닉 선택(1차 tarball에서 `forbid(unsafe_code)`만 확인), Mullvad 관리 인터페이스의 소켓 권한. 이들은 글에서 ○로 쓴다.
+
+---
+
+## 8. 남은 항목의 코드 수준 확인과 설계 교훈 (2026-12-17)
+
+> §7에서 미검증으로 남긴 것(신뢰 경계의 강제 방식, UI 스레드 규칙, 상주 서비스 내부, 스킴 IPC, 방화벽, 패닉 정책, 테스트 설계, API 공개 범위, 자원 수명)을 소스로 읽었다. 읽은 저장소와 커밋: Mullvad `226ae61`·Zed `d4b102c`·Redox 커널 `158bc61`·Servo `bb3656e`(이상 code-verification.md §6), **gpui `ae352876787d0f3ec39592b7ba8fc6186eb4700e`(2026-12-15, Zed `Cargo.toml:507`이 가리키는 rev)**, **ntpd-rs `b5446c006715552d984b530a96385c930f270ec8`(2026-12-15)**.
+> 판정 표기는 §7과 같다. 빌드·실행으로 동작을 확인한 것은 없고 **소스를 읽은 정적 확인**이다. 줄 번호는 위 커밋 기준이다.
+
+### 8.1 신뢰 경계의 강제 방식 — Mullvad 관리 인터페이스 (확인)
+
+- **경계 = 파일시스템 권한이다.** `mullvad-management-interface/src/lib.rs`의 `create_endpoint`(약 213–230행)는 환경 변수 `MULLVAD_MANAGEMENT_SOCKET_GROUP`(`lib.rs:32-33`)이 있으면 소켓을 먼저 `0o600`(root)으로 만들고(`lib.rs:216-219`) 이후 `spawn_rpc_server`(`lib.rs:187-193`)가 그룹을 `chown`하고 `0o760`으로 푼다. **없으면 `allow_everyone_create()` + `0o766`**(`lib.rs:226`)이다. `README.md:196-198`도 "By default, everyone has access to the socket"라고 적는다.
+- **호출자 식별이 없다.** gRPC 서버에 넘기는 스트림 래퍼의 `connect_info`가 `None`을 돌려준다(`lib.rs:237-239`). 서비스 구현(`management_interface.rs`, 1,880줄)은 요청마다 호출자의 uid·gid를 보지 않는다(읽은 범위에서 `peer_cred`·`uid` 검사는 못 찾음). 즉 **연결할 수 있으면 모든 RPC를 호출할 수 있다.**
+- **권한 경쟁 취약점 이력:** `CHANGELOG.md:246-248`("socket being created with less restrictive permissions when using `MULLVAD_MANAGEMENT_SOCKET_GROUP`", 권고 `GHSA-p9rr-wc9m-qmwg`). 현재 코드의 "엄격하게 만든 뒤 푼다"(`lib.rs:216` 주석)가 그 수정이다.
+- **교훈(우리의 해석):** 신뢰 경계를 "한 곳"에 둔다는 §5 원칙 2는 **경계 위치**는 확인되지만 **강제 방식은 OS 객체 권한 하나**이고 앱 계층 인가는 없다. 서비스 설계 글은 (1) 소켓 생성 시점의 권한 순서, (2) 기본값이 열려 있는 이유(CLI·GUI가 일반 사용자 권한으로 붙음), (3) 호출자 식별을 하려면 `SO_PEERCRED`류를 직접 붙여야 한다는 점을 구분해 써야 한다. 판정: 원칙 2 **부분 → 확인(경계 위치와 강제 수단 확인, 호출자별 인가는 없음)**.
+
+### 8.2 방화벽과 자원 수명 — "보안 상태는 프로세스보다 오래 산다" (확인)
+
+- **Linux:** `talpid-core/src/firewall/linux.rs`의 `apply_policy`(`145-151`)는 nftables 테이블을 `PolicyBatch`로 만들어 netlink로 한 번에 보내고(`send_and_process`, `200-222`가 시퀀스 번호별로 ACK를 검증) 뒤이어 `verify_tables`(`150`, 정의 `227`)로 적용 결과를 다시 확인한다. `Blocked` 정책은 허용 엔드포인트 규칙을 추가하고 "Important to drop DNS before allowing LAN"(`linux.rs:711`)이라는 순서 주석과 함께 DNS 차단을 LAN 허용 앞에 둔다. **트랜잭션 + 사후 검증 + 규칙 순서의 명시**가 설계 패턴이다.
+- **정리 책임:** Linux에는 `Firewall`에 `Drop` 구현이 없다(`impl Drop for Firewall`은 `firewall/windows/mod.rs:284`에만). 규칙 제거는 `reset_policy`(`linux.rs:154`)를 명시적으로 호출해야 하고 호출 위치는 `disconnected_state.rs:99`다. Windows의 `Drop`은 오히려 **끝날 때 차단을 남긴다**: `BlockingPersistent`/`BlockingUntilReboot`(`windows/mod.rs:284-298` 주석 "If the blocked policy is in effect, keep blocking after shutting down"). 부팅 초기용 `mullvad-daemon/src/early_boot_firewall.rs`도 있다.
+- **교훈(우리의 해석):** 커널이 소유한 보안 상태(방화벽 규칙)는 **프로세스가 죽어도 남아야 의미가 있다.** 그래서 `Drop`으로 자원을 정리한다는 일반 관례가 여기서는 반대다. 시리즈 1의 자원·수명 글(38편)은 "RAII가 정리해 주는 자원"과 "일부러 남기는 자원"을 구분해 써야 하고, 후자는 §7.1-6에서 본 종료 원인별 예외와 이어진다.
+
+### 8.3 프로세스 샌드박스 — Zed `sandbox_linux` (확인, 설계 읽음)
+
+- **구조(`sandbox_linux.rs:1-19` 모듈 문서):** 감독자(supervisor) 프로세스(같은 바이너리를 숨은 플래그로 재실행)가 정책을 들고, 명령마다 헬퍼(역시 같은 바이너리)가 네임스페이스를 만들고 seccomp 필터를 건 뒤 명령을 실행한다. 샌드박스는 호스트 파일시스템을 **같은 경로에 읽기 전용으로 마운트**해서 보며, **모든 `open`과 쓰기 의도 syscall이 감독자에게 간다**(감독자가 정책을 보고 **동작을 대신 수행**). 명령마다 네트워크 네임스페이스를 따로 주고 밖으로는 아무것도 닿지 않으며, 감독자가 DNS 질의에 답하고 정책이 허용하는 TCP 연결·UDP 흐름만 중계한다(`net.rs` 1,445줄, `dns.rs`).
+- **seccomp 설계(`seccomp.rs:1-12`, `19-42`):** `SECCOMP_RET_USER_NOTIF`로 감독자에게 보내는 syscall(open 계열, 쓰기 의도 파일 syscall, pid 대상 syscall, `connect`·`bind`)과, 아예 거부하는 것(IP가 아닌 소켓, 새 user namespace, io_uring, ptrace 등)이 나뉜다. **알려진 목록보다 새로운 syscall은 전부 `ENOSYS`**(`FIRST_UNREVIEWED_SYSCALL = 463`, `seccomp.rs:34`): "a future kernel's additions are unavailable rather than unreviewed". 즉 **기본 거부 + 검토 번호 이후는 막는다**가 코드에 박혀 있다. 아키텍처(`AUDIT_ARCH`)와 x32 비트도 검사한다(`seccomp.rs:37-42`).
+- **경쟁 조건 방어:** 감독자가 `/proc/<tid>`를 읽은 뒤 행동하기 전에 `still_valid()`(`broker.rs:225-239`, `SECCOMP_IOCTL_NOTIF_ID_VALID`)로 대상이 여전히 같은 syscall에 막혀 있는지 확인한다("a recycled tid can't feed us another process's data"). 파일은 감독자가 열어 `SECCOMP_IOCTL_NOTIF_ADDFD` + `SECCOMP_ADDFD_FLAG_SEND`로 **원자적으로 대상에 주입**한다(`broker.rs:1405-1415`).
+- **한계가 코드에 명시됨:** `seccomp.rs:40-42` 주석 "Anything else that writes (e.g. `fchownat`, `setxattr`, `mknodat`) isn't trapped yet and fails against the read-only mounts. TODO: broker every write-capable path syscall." 즉 **쓰기는 일부 syscall만 중개**하고 나머지는 읽기 전용 마운트에 의존한다.
+- **테스트·규모:** `src` 8,147줄(`policy.rs` 1,588, `broker.rs` 1,451, `net.rs` 1,445), `#[test]`는 `policy.rs` 12개·`dns.rs` 2개를 확인했다. **실행해 보지 않았다.** Linux 전용(`#![cfg(target_os = "linux")]`)이라 Android·모바일에서는 해당 없음.
+- **교훈:** 같은 이름의 "샌드박스"라도 Zed(감독자가 syscall을 중개), Servo(gaol 프로필, 아래 8.6), Mullvad(없음)의 강도가 다르다. 시리즈 1 43편은 "무엇을 중개하고 무엇을 막고 무엇을 모르는가"의 3분법으로 쓴다.
+
+### 8.4 상주 서비스 구조 — Zed `remote_server` (확인, 일부)
+
+- **한 바이너리, 여러 역할:** `main.rs`는 `askpass`·`crash_handler`·`printenv`·서브커맨드(`Run`, `Proxy`, `Version`, `Tcp`, `Exec`)를 같은 실행 파일에서 분기한다(`server.rs:68-98`, `main.rs`의 `Cli`). 감독자·헬퍼를 같은 바이너리로 재실행하는 8.3의 구조와 같은 습관이다.
+- **분리된 데몬 + 재접속 프록시:** `Run`은 pid 파일과 stdin/stdout/stderr용 **세 개의 소켓**을 받는다(`server.rs:69-80`). 클라이언트 쪽 `Proxy`(`execute_proxy`, `server.rs:909`)가 pid 파일을 확인해(`check_pid_file`, `1241`) 서버가 없으면 띄우고(`SpawnServer`) 있으면 붙으며, 다른 서버가 떠 있으면 죽인다(`kill_running_server`, `1077`). 오류 열거형 `ExecuteProxyError`(`870`)가 이 단계를 `thiserror`로 구분한다.
+- **유휴 종료:** `start_server`의 `IDLE_TIMEOUT = 10분`(`server.rs:441`)—연결이 없으면 서버가 스스로 종료한다. 이벤트는 `mpsc::unbounded`(`server.rs:443-444`)다.
+- **테스트로 고정한 장애:** `rpc_responds_when_stderr_is_blocked`, `ping_is_handled_while_stdout_is_blocked`(`server.rs:1444`, `1507`)는 **소켓 백프레셔 상황에서도 RPC가 응답해야 한다**는 요구를 `#[gpui::test]`로 재현한다(주석 "Windows did not reproduce socket backpressure").
+- **교훈:** 상주 서비스의 수명 주기(38편)는 "프로세스를 띄운다/끈다"가 아니라 **pid 파일 + 소켓 + 유휴 타이머 + 재접속**의 조합이다. 단 Zed의 `remote_server`는 모바일·TV 서비스와 직접 대응하지 않으므로 38편에서는 "구조 예"로만 쓴다.
+
+### 8.5 UI 스레드 규칙과 테스트 — GPUI (확인)
+
+- **main thread 규칙이 타입으로 강제된다:** `gpui/src/executor.rs`의 `ForegroundExecutor::spawn`은 `future.boxed_local()`을 받는다(`executor.rs:345-349`): **`Send`가 아닌 future를 허용하고 main thread에서만 돈다.** `BackgroundExecutor::spawn`은 `Future + Send + 'static`을 요구한다(`executor.rs:135`). `gpui_scheduler/src/executor.rs`의 `LocalExecutor`는 `not_send: PhantomData<Rc<()>>`로 스스로 `!Send`를 만든다. "UI 스레드는 기다리지 않는다"(§5 원칙 7)가 **`Send` 경계의 두 실행기**로 구현된 셈이다. `is_main_thread()`(`executor.rs:261`)도 있다.
+- **`unsafe` 배치:** 같은 저장소에서 `gpui` 코어는 약 125,000줄에 unsafe 40블록뿐이고, 플랫폼 크레이트가 많다(`gpui_platform_windows` 417, `gpui_platform_macos` 281, `gpui_renderer_d3d11` 69, `gpui_platform_apple` 66). 즉 **플랫폼별 크레이트로 `unsafe`를 분리**한다(우리 집계, 근사).
+- **모바일·웹 대응 크레이트가 있다:** `gpui_platform_ios`(unsafe 33블록, impl 19), `gpui_platform_web`, `gpui_renderer_wgpu`. Android 플랫폼 크레이트는 목록에 없다(`crates/` 목록 기준). 모바일 UI 사례로 쓸 때 "iOS는 있고 Android는 없다"를 그대로 밝힌다.
+- **결정적 시뮬레이션 테스트:** `gpui_scheduler/src/test_scheduler.rs`가 **시드 기반 스케줄러**다: `with_seed(0, f)`, 순차 시드 반복 실행, 환경 변수 `SEED`로 재현(`test_scheduler.rs:42-68`). Zed 저장소에 `#[gpui::test]`가 7,054개(우리 grep, 근사). 비동기 코드의 경쟁·순서를 **스케줄러를 갈아 끼워 결정적으로 재현**한다.
+- **한계:** 시드 스케줄러가 어떤 종류의 인터리빙을 탐색하는지(전수인지 무작위인지)는 읽지 않았다.
+
+### 8.6 프로세스 분리와 샌드박스의 플랫폼 격차 — Servo (확인)
+
+- **하나의 조정자(constellation):** `Constellation<STF, SWF>`(`constellation.rs:313`)는 스크립트·레이아웃 스레드를 만들고 **IPC로 통신**하며 "constellation may be in a different process from the pipelines"(`constellation.rs:305-306`). 멀티프로세스는 `#[cfg(feature = "multiprocess")]`와 런타임 옵션(`opts::get().multiprocess`, `constellation.rs:683`)의 이중 스위치다.
+- **채널 추상화로 같은 코드:** `GenericSender<T>`(`components/shared/base/generic_channel/mod.rs:90`)는 `IpcSender`와 `crossbeam` 변형을 **비공개 enum**으로 감싼다("This enum is private, so that outside code can't construct a GenericSender itself. This ensures that users can't construct a crossbeam variant in multiprocess mode", `mod.rs:94-96`). **프로세스 모드와 스레드 모드를 같은 API로 쓰되, 잘못된 변형을 만들 수 없게** 막은 설계다.
+- **샌드박스는 플랫폼마다 다르다(`sandboxing.rs`):** 샌드박스 프로필은 macOS와 x86 Unix에서만 있다(`gaol`, `sandboxing.rs:57-130`). **Windows·iOS·Android·OpenHarmony·arm·aarch64(비 macOS)·riscv에서는 `content_process_sandbox_profile`이 "Sandboxed multiprocess is not supported on this platform."를 남기고 `process::exit(1)`**(`sandboxing.rs:133-148`)하고, `spawn_multiprocess`는 **샌드박스 없는 자식 프로세스**를 띄우며(`sandboxing.rs:150-182`, `Process::Unsandboxed(child)`, `process_manager.rs:12-15`) 실패하면 `expect("Failed to start unsandboxed child process!")`로 패닉한다. 주석이 "avoiding this panic would require a mechanism for dealing with low-resource scenarios"라고 한계를 적는다(`sandboxing.rs:163-165`).
+- **교훈:** 모바일·TV 단말(Android·OHOS·aarch64)에서 "프로세스 분리"가 곧 "샌드박스"가 아니다. 시리즈 1의 모바일 편은 **분리(IPC) / 격리(샌드박스) / 자원 부족 처리**를 구분해야 한다. Servo의 저저원 처리 부재는 코드 주석이 직접 인정한다.
+
+### 8.7 컴파일 시간 락 순서 — Redox 커널 (확인)
+
+- **락 레벨이 타입이다:** `src/sync/ordered.rs`(MIT `ordered-locks`를 이식, 파일 머리 주석)는 `L1`…`L5` 레벨과 `CleanLockToken`을 정의해 "레벨 `i`의 락을 잡으려면 `i−1` 이하만 쥐고 있어야" 하며 **어기면 컴파일이 안 된다**(`compile_fail` 도크테스트가 같은 파일에 있음). 데드락을 "항상 레벨 순서로 잡으면 일어나지 않는다"는 정리를 타입으로 옮긴 것이다. `CleanLockToken::new()`는 `unsafe`(`ordered.rs:180`)이고 "이 스레드는 락을 쥐고 있지 않다"는 주장을 호출자가 보증한다.
+- **스킴 = 커널과 유저공간 서버의 계약:** `scheme/mod.rs`의 `trait KernelScheme: Send + Sync + 'static`(`mod.rs:579`)이 `kopenat`·`kfmap`·`kfunmap` 등을 정의하고 기본 구현은 `EOPNOTSUPP`를 돌려준다(**지원하지 않는 연산이 기본**). 유저공간 스킴은 `UserInner`(`scheme/user.rs:42`)가 `WaitQueue<Sqe>`로 요청을 받고 요청별 상태를 `enum State { Waiting{..., canceling}, Responded(Response), Fmap(..), Placeholder }`(`user.rs:52-62`)로 슬랩에 둔다. **`canceling` 플래그가 상태에 있다**(취소를 상태 기계에 넣은 예).
+- **규모:** 커널 크레이트 `unsafe` 764블록(약 44,000줄, code-verification.md §7.8). `scheme/`는 7,656줄.
+- **읽지 못한 것:** 스킴 요청이 유저공간 서버로 건네지는 실제 경로(`user.rs` 나머지), 스킴 간 권한 검사. 이들은 ○다.
+- **교훈:** 락 순서를 **문서·리뷰가 아니라 컴파일러가 검사**하게 만드는 사례는 시리즈 1의 동시성 편(13편)·커널 편(23·24편)에서 "락 순서 타입" 소절로 쓸 수 있다. Binder(8.x)의 스핀락+침습 리스트(§7.2)와 대조한다: 리눅스 Rust 커널은 락 레벨 타입이 없다(`rust/kernel/sync`는 읽지 않음).
+
+### 8.8 패닉 정책 — ntpd-rs (확인), 저장소 구조 변화 (확인)
+
+- **`panic = "abort"`가 `[profile.dev]`와 `[profile.release]` 둘 다에 있다**(`Cargo.toml:33-40`). 이유가 주석에 있다: "Because of the async runtime, we really want panics to cause an abort, otherwise the binary can keep on running as a ghost". 즉 비동기 런타임 아래에서 한 태스크의 panic이 프로세스를 살려 두면 **일부 기능이 죽은 유령 상태**가 되므로 전체 중단을 택한다(§5 원칙 6의 "패닉 선택"이 코드로 확인됨).
+- **문서와 다른 점(저장소 구조):** 이 HEAD의 워크스페이스(`Cargo.toml:2-15`)는 `statime`, `statime-ntp`, `statime-algo`, `statime-base`, `statime-config`, `statime-csptp`, `statime-netptp`, `statime-wire`, `clock-steering`, `pps-time`, `timestamped-socket`이고 `statime-seccomp`는 `exclude`다. 버전은 `2.0.0-alpha.20261204`(`Cargo.toml:25`), 설명은 "A full-featured time synchronization daemon, including NTP, NTS and CSPTP support", 저장소 URL은 `trifectatechfoundation/statime`이다. **1차 확인(§1)에서 읽은 crates.io tarball의 `ntp-proto`·`ntpd` 디렉터리는 이 HEAD 루트에 없다.** `statime-ntp/src/lib.rs:8`과 `statime/src/lib.rs:1`이 `#![forbid(unsafe_code)]`이고, 15개 크레이트 중 11개가 unsafe 0, unsafe는 `timestamped-socket` 109블록, `pps-time` 36, `clock-steering` 11, `statime-seccomp` 4(우리 집계). 이름 변경이 `ntp-proto` → `statime-ntp`인지는 이력을 못 봐서 **추정**이다. 본문은 "게시 버전 1.9.0(ntp-proto)"과 "2026-12-15 HEAD(statime-ntp)"를 구분해 쓰고, 사례를 인용하기 전에 다시 확인한다.
+- **`unsafe` 위치:** 1차와 같은 모양이다(OS 경계 크레이트에 집중). 그리고 `statime-seccomp`(unsafe 4블록)라는 별도 샌드박스 크레이트가 있다(내용은 읽지 않음, `src/*.rs:76`에 `panic!("libseccomp returned a positive error")`, `:119-120`에 "스레드가 갑자기 끝나도 프로세스는 안 죽음을 보이는" 테스트 주석).
+
+### 8.9 API 공개 범위·`#[must_use]`·`Drop` — 정규식 근사 (참고용)
+
+| 저장소 | `pub` 항목 줄 | `pub(crate)` 줄 | `#[non_exhaustive]` | `#[must_use]` | `impl Drop` |
+|---|---|---|---|---|---|
+| kov/curl | 3,734 | **6,849** | 1 | 13 | 133 |
+| Servo | 4,822 | **10,001** | 0 | 7 | 143 |
+| Zed | 17,790 | 2,930 | 5 | 40 | 84 |
+| Helix | 2,864 | 121 | 2 | 51 | 9 |
+| Mullvad | 3,036 | 143 | 1 | 3 | 59 |
+| Linux `rust/kernel` | 1,763 | 89 | 0 | 23 | 68 |
+| Pumpkin | 68,851 | 714 | 0 | 6,509 | 36 |
+
+- **읽는 법:** `^\s*pub (fn|struct|enum|trait|type|const|static)`와 `^\s*pub\(crate\)` 줄 수다. **정의 줄만 센 것이 아니고 중복·매크로·생성 코드가 섞여 있다**: Pumpkin의 `#[must_use]` 6,509와 `pub` 68,851은 생성 코드(`pumpkin-data` 약 152만 줄)가 지배한다. 의미 있게 읽을 수 있는 비교는 **kov/curl과 Servo에서 `pub(crate)`가 `pub`의 약 2배**이고 **Helix·Mullvad·Zed는 거의 전부 `pub`**이라는 정도다.
+- **설계 해석(우리의 해석):** kov/curl은 크레이트 안을 `pub(crate)`로 깊이 숨기는 반면(`ENGINE.md`가 내부 구조를 설계 문서로 둠), 앱 성격의 Helix·Mullvad는 크레이트 간 경계가 곧 모듈 경계라 `pub`이 많다. "공개 범위를 좁힌다"는 일반 지침의 실제 적용 정도는 프로젝트 성격에 따라 갈린다.
+- **`#[non_exhaustive]`는 읽은 프로젝트 모두에서 거의 쓰이지 않는다(0–5곳).** 라이브러리 API 안정성은 이 도구보다 **버전 고정과 크레이트 분리**에 의존하는 모습이다. 공개 라이브러리(`uniffi` 바인딩 등)를 읽지 않은 상태의 관찰이다.
+- **`Drop`:** 기계적 정리는 많이 쓰이지만(Servo 143, kov/curl 133) 8.2처럼 **일부러 `Drop`에 의존하지 않는 자원**도 있다.
+
+### 8.10 테스트 설계 — 구조 비교 (확인, 일부)
+
+| 프로젝트 | 단위·통합 | 시스템·결정적 | 오라클·퍼징 |
+|---|---|---|---|
+| Mullvad | `#[test]` 488 + `#[tokio::test]` 104 | **VM 기반 종단 간 프레임워크**: `test/test-manager`(호스트)가 가상 시리얼 포트로 게스트의 `test-runner`에 RPC(`test-rpc`)를 보낸다(`test/README.md`). 야간 데스크톱 e2e 워크플로가 Linux·macOS·Windows별로 있다 | — |
+| Zed | `#[test]` 4,151 | **시드 기반 결정적 스케줄러**(`gpui_scheduler`, `SEED` 환경 변수), `#[gpui::test]` 7,054 | — |
+| kov/curl | `#[test]` 4,863(`tokio::test` 0) | C의 테스트 스위트를 기준으로 삼음(README, 직접 재현은 Windows에서 3건 실패, code-verification.md §9) | `DIVERGENCE.md`가 차이마다 고정 테스트를 단다 |
+| ntpd-rs | — | — | `fuzz/`(`ntp-proto-fuzz` 크레이트), `rand` 대체 shim(`fuzz/fuzz_rand_shim`) |
+| Helix | `#[test]` 444 + `tokio::test` 198 | — | — |
+| Linux `rust/kernel` | `#[test]` 51 + `Kconfig.test`, `rust/kernel/kunit.rs` | KUnit(커널 안에서 실행, 이번엔 안 돌림) | — |
+
+- **교훈:** 서비스 테스트(44편)는 "단위 / 결정적 시뮬레이션 / 실제 환경(VM) / 오라클·퍼징"의 4층으로 나누어 쓰고, 각 층의 **실행 비용과 재현성**을 비교한다(비용 수치는 측정하지 않았다).
+
+### 8.11 반복 관찰: "불변식을 타입으로" 모음 (확인)
+
+| 불변식 | 수단 | 위치 |
+|---|---|---|
+| 상태 전이는 한 방향 | `self: Box<Self>`로 소비 | Mullvad `tunnel_state_machine/mod.rs:784` |
+| 임대는 한 번만 반납 | `#[must_use]` + `Clone` 없음 + 변형이 소유 | kov/curl `conn/pool.rs:37`, `multi/state.rs:264` |
+| 한 객체는 한 리스트에만 | `ListArc` | Linux Binder |
+| 락은 정해진 순서로만 | 레벨 타입 `L1…L5` + 토큰 | Redox `sync/ordered.rs` |
+| UI 작업은 main thread에서만 | `boxed_local`/`!Send` 실행기 | GPUI `executor.rs:345` |
+| 프로세스 모드에서 스레드용 채널을 만들 수 없음 | 비공개 enum | Servo `generic_channel/mod.rs:94-96` |
+| 시간 상수가 호출자 관점에서 단일 소스 | `Pending` 변형이 큐 항목을 소유, 디버그 빌드의 전수 재계산 | kov/curl `ENGINE.md`(문서) |
+
+### 8.12 §5 원칙 판정 갱신
+
+| # | 원칙 | §7 판정 | 갱신 | 근거 |
+|---|---|---|---|---|
+| 2 | 신뢰 경계는 한 곳 | 부분 | **확인(수단은 파일 권한)** | 8.1 |
+| 6 | 잘못된 상태에서는 닫거나 멈춘다 | 부분·정정 | 확인 추가: ntpd-rs `panic = "abort"`(이유 주석) | 8.8 |
+| 7 | UI·이벤트 스레드는 기다리지 않는다 | 확인(Helix) | **확인(Helix + GPUI 타입 강제)** | 8.5 |
+| 5, 8, 9 | 재작성 순서, 설계 vs 언어, 생태계 재사용 | 미검증 | **여전히 미검증**(이력 부재·미clone) | — |
+
+### 8.13 이번에도 읽지 못한 것
+
+- Zed `sandbox_linux`의 정책 평가 로직 세부(`policy.rs` 1,588줄)와 DNS·네트워크 중계(`net.rs`)의 구현, **실행**.
+- Redox 스킴 요청이 유저공간 서버로 전달되는 전체 경로와 권한 검사. Linux `rust/kernel`에 락 레벨 타입이 없다는 서술은 `sync` 디렉터리를 읽지 않은 상태의 **추정**이다.
+- Mullvad Windows·macOS 방화벽, split tunnel 구현.
+- 8.9의 공개 범위 지표는 grep 근사이고 공개 라이브러리 API(uniffi 등)는 읽지 않았다.
+- 8.8: `ntp-proto` → `statime-ntp` 이름 변경의 이력.
+- 원칙 5·8·9(shallow clone이라 이력이 없고 InfluxDB·uv 등은 clone하지 않음).
