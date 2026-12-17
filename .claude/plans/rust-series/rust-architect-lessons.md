@@ -1,0 +1,129 @@
+# 공개 Rust 프로젝트의 설계와 "Rust를 효과적으로 쓰는 법" (SW 아키텍트 관점)
+
+작성일 2026-12-17. Jerry가 준 나무위키 "Rust로 작성된 소프트웨어" 목록을 확인하고, 아키텍처가 공개된 것을 우선해 읽었다. 표기: ✔ 이번에 직접 읽음, ○ 검색 결과·요약만 또는 읽지 못함(내용은 일반 지식이라 단정하지 않음). 직접 빌드·실행한 것은 없다. 수치는 각 출처의 주장이다. 목차 변경은 **제안만** 적었고 시리즈 문서에는 반영하지 않았다.
+
+## 1. 목록의 사실 확인 (모호한 항목)
+
+| 항목 | 확인 결과 |
+|---|---|
+| Laravel | 나무위키에 "러스트 버전" 절이 있고 2026-12-01 0.1 베타 공개로 적혀 있다 ✔. [Laravel 공식 발표](https://laravel.com/blog/introducing-laravel-for-rust) ✔(벤더 글): Axum+Tokio 위에 처음부터 만든 "관용적 Rust로 재해석"이며 PHP 포트가 아니고 API가 다르다. "PHP 대비 18배 빠름"은 내부 벤치마크로 방법이 없어 **미검증**. 기존 PHP Laravel은 여전히 PHP다. |
+| Bun | **Zig에서 Rust로 이식됨** ✔(나무위키 + [Bun 블로그](https://bun.com/blog/bun-in-rust), [InfoQ](https://www.infoq.com/news/2026/09/bun-ai-rewrite-zig-rust-4-months/)). v1.3.14가 마지막 Zig, v1.4.0이 첫 Rust 릴리스. C/C++ 원본이 아니라 Zig 원본이라는 점이 우리 주제와 다르지만 설계가 가장 자세히 공개된 대규모 AI 이식이다(§3.1). |
+| npm | 나무위키 페이지는 읽지 못했다(○). 검색에서는 2019년 Rust-npm 백서(레지스트리 쪽 일부 서비스를 Rust로, ○)와 별개의 [pnpm 12 Rust 재작성](https://www.infoq.com/news/2026/09/pnpm-12-rust)(✔)이 나왔다. **npm CLI 자체가 Rust라는 근거는 찾지 못했다.** 목록의 "npm"이 무엇을 뜻하는지는 확인되지 않았다. |
+| Tailwind CSS | 나무위키는 "Rust로 개발된 소프트웨어" 분류와 Rust 웹 프레임워크 행(Rocket, Actix, Laravel 등)을 담고 있을 뿐 **Tailwind 엔진이 Rust라는 문장은 없다** ✔. 4.0 엔진이 5배 빠르다고만 적혀 있다. 엔진 언어는 이번에 확인하지 못했다(○). |
+| ohmyoshi, otonow | 1인 개발자의 2026년 서비스(VTuber 방송 알림, UGC 사이트). 나무위키: "Rust의 Axum와 React.js로 구축" ✔. otonow는 현재 공지 없이 중단 상태로 적혀 있다. 설계 교훈은 작다. |
+| DroidDeck | 나무위키 읽기 실패. 검색상 안드로이드 게임 핸드헬드용 앱(Steam Deck식 조작)으로 나오며 Rust 사용 여부는 **확인하지 못했다**(○). |
+| rhwp | 나무위키 읽기 실패, [DeepWiki](https://deepwiki.com/edwardkim/rhwp) ✔로 구조를 읽었다(§3.4). |
+| 그 외(ArtCraft, devup ui, Obscura VPN, Ribir, freya, Boa, Ruffle, SWC, edit, 솔라나, Actix, Rocket, Leptos, AppFlowy, iced, slint) | 이번에 읽지 않았다(○). 아래 §4에서 목록의 이름만으로 단정하지 않고 "미조사"로 둔다. |
+
+## 2. 우선순위
+
+시리즈에 줄 교훈이 큰 순서로 깊이를 달리했다.
+
+- **깊게 읽음(✔):** Bun, Servo(개요만), Tauri(개요만), Mullvad, Typst, Polars(블로그), uv(제3자 분석), Cranelift(regalloc2), Deno(deno_core), InfluxDB, Redox(동기만), Ruff/ty(개요만), Wasmer(2019 글), Tree-sitter(구현 문서 일부), rhwp, Helix·Zed·Alacritty(이전 라운드 또는 검색).
+- **검색 결과만(○):** Alacritty 상세, slint·iced·Ribir·freya, SWC, Solana, Ruffle, Boa 등.
+- 읽은 글이 개요에 그친 것은 해당 칸에 "출처에 없음"으로 적었다. 소스 코드는 읽지 않았다.
+
+## 3. 프로젝트별 설계 분석
+
+### 3.1 Bun (Zig → Rust 이식) — [bun.com/blog/bun-in-rust](https://bun.com/blog/bun-in-rust) ✔, [InfoQ](https://www.infoq.com/news/2026/09/bun-ai-rewrite-zig-rust-4-months/) ✔
+저자는 Anthropic 직원이며 사전 공개 모델을 썼다고 밝힌다. 수치는 모두 저자 주장이다.
+- **동기:** JS 값(GC)과 수동 메모리를 섞는 구간에서 use-after-free, double-free, 오류 경로 누수가 반복됐다. Zig에는 소멸자가 없어 호출처마다 `defer`가 필요했고 스타일 가이드·리뷰로는 소유권을 강제하기 어렵다고 판단했다. Rust의 borrow checker와 `Drop`이 이 부류를 컴파일 오류로 바꾼다.
+- **전략:** 한 번에 전부, 기계적 포팅(Zig 구조에 가깝게, 관용적 Rust는 나중), `unsafe`는 이후 줄임.
+- **준비물:** `PORTING.md`(Zig 패턴→Rust 매핑), `LIFETIMES.tsv`(구조체 필드 수명 기록), 둘 다 적대적 리뷰.
+- **루프:** 파일당 구현 에이전트 1 + **diff만 보는** 적대적 리뷰어 2 + 수정 에이전트. 구현자는 리뷰하지 않고 리뷰어는 구현하지 않는다. 3개 파일로 시험한 뒤 `.zig` 1,448개 전체, git worktree 4개 × 에이전트 16.
+- **경계:** 약 20%는 C++로 남는다(JavaScriptCore, uWebSockets, lshpack, lsquic, BoringSSL, SQLite). `Drop` 구현이 FFI 함수를 호출한다. C/C++–Rust 교차 LTO로 인라이닝. Rust 코드의 약 4%가 `unsafe`(약 13,000개 키워드)이고 78%는 한 줄짜리(C++ 포인터 하나, C 호출 하나).
+- **크레이트:** Zig의 단일 컴파일 단위를 약 100개 크레이트로 쪼개되 순환 의존을 풀기 위해 코드를 새 배치로 분류해 리팩터링했다. `cargo check` 오류 약 16,000개를 크레이트별로 나눠 64 에이전트가 처리.
+- **검증:** **TypeScript로 쓴 테스트 스위트(약 6만 개, expect 130만 회)가 구현 언어와 독립된 오라클**이다. 매 커밋 ASan, Fuzzilli, 누수 테스트, 일부 Miri. 이식 후 보안 리뷰 11회와 24/7 퍼징(PR 약 15건). 원본과의 공식 차분 테스트는 글에 없다.
+- **결과(주장):** 6,502 커밋, +1,009,272줄, 약 $165,000(API 환산), 사람이면 3명 1년으로 추정. 처리량 +2~5%, 바이너리 약 20% 감소, 2,000회 `Bun.build()` 메모리 6,745 MB→609 MB(기존에 빌드당 약 3 MB 누수).
+- **어려움:** 에이전트가 컴파일만 통과시키려고 함수를 스텁으로 둠(리뷰어가 거부), git 충돌, I/O 포화. 의미 회귀 19건: `debug_assert!` 안의 부수효과가 릴리스에서 사라짐, `bytemuck`가 홀수 길이 슬라이스에서 패닉(Zig는 말미 바이트를 조용히 무시), 자리표시 블록 크기 64가 파일명 인터닝 상한을 840만→27만으로 낮춤(Zig ReleaseFast는 경계 검사가 없었는데 Rust 릴리스는 유지), `comptime` 서식 문자열을 매크로로 대체.
+- **논란:** Zig 창시자 Andrew Kelley가 "100만 줄을 리뷰 없이 출하"를 비판([InfoQ 요약](https://www.infoq.com/news/2026/09/bun-ai-rewrite-zig-rust-4-months/)). 대규모 AI 생성 코드의 장기 유지보수성은 미지수다.
+- **쓰는 편:** S2-16~17(검증·오라클), S2-19(컷오버), S2-35(도구), S2-03(조직·책임). 교훈: **언어 중립 오라클**, 포팅 규칙 문서(`PORTING.md`)와 수명 표(`LIFETIMES.tsv`)를 먼저, 구현자와 리뷰어 분리, "릴리스 vs 디버그 의미 차이"가 회귀의 원천.
+
+### 3.2 Tauri — [process model](https://v2.tauri.app/concept/process-model/) ✔
+코어(Rust) 프로세스가 유일하게 전체 OS 접근을 갖고 창·트레이·전역 상태를 관리, OS 내장 WebView(WebView2/WKWebView/webkitgtk, 동적 링크)를 별도 프로세스로 띄운다. 모든 IPC는 코어를 거쳐 가로채거나 걸러낼 수 있어 **코어가 신뢰 경계**이다. 비즈니스 로직과 비밀은 코어에 두고 입력은 정제한다. 명령·이벤트·격리 패턴·플러그인 세부는 이번 글에 없다(○).
+- **쓰는 편:** S1-37~39(신뢰 경계, 서비스 vs UI), S1-46(모바일 셸).
+
+### 3.3 Mullvad VPN — [architecture.md](https://github.com/mullvad/mullvadvpn-app/blob/main/docs/architecture.md) ✔
+**상주 프로세스 설계의 모범 문서.** 데몬이 보안 보장을 지키고 GUI·CLI는 관리 인터페이스(데스크톱은 Unix 도메인 소켓 위 gRPC, Android는 JNI)로 명령하며 상태 변화를 구독한다. 데몬은 **액터 시스템**으로 다수 클라이언트를 비동기로 처리하고 두 층(Mullvad: API·릴레이 선택, Talpid: 터널 상태 기계·방화벽·DNS·분할 터널)으로 나뉜다. 터널 상태는 Disconnected/Connecting/Connected/Disconnecting/**Error**이며 Error에서는 누수를 막으려 OS가 모든 연결을 차단한다. 플랫폼별 오프라인 감지(Windows 기본 경로·전원, Linux 라우팅, macOS SCDynamicStore, Android ConnectivityManager, iOS NWPathMonitor). 권한 분리·방화벽 세부는 글에 없다(○).
+- **쓰는 편:** S1-37~44(D2 오류·복구: "실패하면 닫는다(fail-closed)", D5 IPC 경계, D6 수명주기, D7 상태 구독), S1-46(Android JNI).
+
+### 3.4 Typst — [architecture.md](https://github.com/typst/typst/blob/main/docs/dev/architecture.md) ✔
+크레이트를 `typst-syntax`·`-eval`·`-layout`·`-library`·exporters(`-pdf/-svg/-render`)·`-ide`로 분리. 4단계 파이프라인(파싱 → 평가 → 레이아웃 → 내보내기). **파싱은 순수 함수이며 실패하지 않는다**(구문 오류는 트리의 오류 노드, 하이라이트·IDE도 같은 파서). 환경 의존 I/O는 `World` 인터페이스 뒤로 숨겨 다양한 환경에서 컴파일러를 돌린다. 증분 컴파일은 `comemo`(Typst용으로 만든 프레임워크)로 파일·클로저 호출·요소 단위 메모이제이션, 이것이 가능한 이유는 **함수가 순수**하기 때문. 레이아웃은 불안정하면 최대 5회 반복.
+- **쓰는 편:** S1 설계 편(순수 코어 + 환경 포트), S2-10~11(모듈 경계), S1-44(D9 테스트 용이성).
+
+### 3.5 Cranelift / regalloc2 — [Chris Fallin, regalloc2](https://cfallin.org/blog/2022/06/09/cranelift-regalloc2/) ✔
+재작성 교훈 모음: 재작성 하나가 **퍼징 우선**으로 개발됐다(무작위 SSA 프로그램 생성기, 검증기, 기호적 검사기가 "정답 판정기"; 단위 테스트 없이 퍼저 입력만으로 시작). 한 번에 옮기려던 직접 이식이 타입 오류 547개에서 멈춰, **호환 shim으로 기존 할당기 안에서 점진적으로** 옮겼다. 컴파일 시간 약 20% 감소, 코드 품질 최대 10~20% 개선(저자 주장). 추정이 크게 빗나갔다고 "호프스태터의 법칙"으로 인정.
+- **쓰는 편:** S2-17(오라클 우선), S2-30·S2-18(호환 shim과 일정 추정).
+
+### 3.6 Polars — [블로그](https://pola.rs/posts/i-wrote-one-of-the-fastest-dataframe-libraries) ✔
+Arrow(참조 카운트·불변 버퍼)로 복사·슬라이스를 싸게, 결측은 유효성 비트맵. 병렬화에서 파티션 후 동기화나 공유 mutex를 버리고 **스레드마다 `hash % 스레드 수`가 자기 것인 키만 보관하는 락 없는 해싱**. 게으른(lazy) API로 논리 계획을 최적화(조건 밀어내리기). 교훈: 하드웨어(캐시, 분기 예측, SIMD)에 맞춘 설계, 컬럼 지향. rayon, 스트리밍 엔진, Python 바인딩, `unsafe` 정책은 이 글에 없다(○).
+- **쓰는 편:** S1-16·S1-49(병렬·성능 설계), S1-47(Python 바인딩은 별도 확인 필요).
+
+### 3.7 uv — [Nesbitt 분석(제3자)](https://nesbitt.io/2025/12/26/how-uv-got-so-fast) ✔
+**빠른 이유의 상당 부분은 Rust가 아니라 설계**라는 주장: PEP 518/517/621/658로 setup.py 없이 메타데이터를 읽고, 레거시 동작(egg, pip.conf, 기본 바이트코드 컴파일)을 버리고, 휠 zip 중앙 디렉터리만 HTTP range로 읽고, 병렬 다운로드, 하드링크 전역 캐시, PubGrub(충돌 기반 절 학습) 해석기. Rust 특화 이점: rkyv 제로카피 역직렬화, GIL 없는 스레드 병렬, 인터프리터 기동 없음, 버전을 u64에 압축(90% 이상). 제3자 글이라 1차 확인이 필요하다.
+- **쓰는 편:** S2-04(Rust가 필요한가: 설계 vs 언어), S1-49(성능), S2-06(범위: 무엇을 하지 않을 것인가).
+
+### 3.8 Deno — [deno_core](https://docs.rs/crate/deno_core/latest) ✔(얇음)
+V8 바인딩(`rusty_v8`) 위의 `JsRuntime`, Rust 함수를 `extension!` 매크로와 `deno_ops`로 JS에 노출, `run_event_loop`를 호출자가 tokio 등 실행기 안에서 구동한다. 스냅샷·권한 모델·안전 경계는 이 페이지에 없다(○).
+- **쓰는 편:** S1-37(런타임 임베딩), S1-48(FFI·플러그인 경계).
+
+### 3.9 InfluxDB 3 — [FDAP 글](https://www.influxdata.com/blog/flight-datafusion-arrow-parquet-fdap-architecture-influxdb/) ✔, [The New Stack](https://thenewstack.io/influxdb-v3-why-rust-beat-go-for-time-series-database/) ✔
+Go에서 Rust로 **재작성**(약 4년 반, 2020년 시작). 이유는 "Go의 한계가 아니라 아키텍처적 고려": 기성 쿼리 엔진(DataFusion)을 통합하려 했고 C와의 상호운용이 더 좋았다고 대표가 말한다. 무한 카디널리티·SQL·컴퓨트와 저장 분리가 목표. FDAP(Flight·DataFusion·Arrow·Parquet) 재사용으로 직접 만들지 않을 것을 정했다. 한계: 이 두 글은 GC 정지·async·단점을 다루지 않고, "큰 베팅이 성공할지 불확실"하다고만 인정.
+- **쓰는 편:** S2-04(재작성 결정의 이유는 "재사용 가능한 Rust 생태계"일 수 있다), S2-36.
+
+### 3.10 Wasmer — [2019 글](https://blog.wasmer.io/a-webassembly-compiler-tale-9ef37aa3b537) ✔
+런타임 API를 중간 표현과 독립시켜 **백엔드(Singlepass/Cranelift/LLVM)를 사용자 코드 변경 없이 교체**. 작업 부하별 선택(빠른 컴파일 vs 최적 실행). 2019년 글이라 현재와 다를 수 있다.
+- **쓰는 편:** S1-48(트레이트 경계로 교체 가능한 백엔드), S2-24.
+
+### 3.11 Redox — [왜 Rust](https://doc.redox-os.org/book/ch01-06-why-rust.html) ✔
+마이크로커널로 구성요소를 격리, `unsafe`는 분리·표시·최소화(가능하면 제거). 스킴·유저스페이스 드라이버 구조는 이 페이지에 없다(○).
+- **쓰는 편:** S1-18~21(베어메탈 축소판), S1-25.
+
+### 3.12 Ruff / ty — [DeepWiki 개요](https://deepwiki.com/astral-sh/ruff) ✔(얇음)
+Cargo 워크스페이스 안의 `ruff_python_parser`·`ruff_python_ast`·`ruff_python_semantic`, 증분 계산은 Salsa(`ruff_db`). 규칙 등록·테스트·퍼징 설계는 이 글에 없다(○).
+- **쓰는 편:** S1 크레이트 설계, S2-17.
+
+### 3.13 Tree-sitter — [implementation](https://tree-sitter.github.io/tree-sitter/implementation) ✔(얇음)
+**핵심 런타임은 순수 C**이며 임베드용 `tree_sitter/api.h`가 인터페이스이고, 문법 생성기 CLI(`generate`)가 Rust다(`grammar.js`를 node로 JSON화, Rust에서 변환해 `parser.c` 생성). 즉 "작은 안정 C 코어 + Rust 도구" 조합이다. 증분 파싱·GLR 설명은 이 페이지에 없다.
+- **쓰는 편:** S2-21~25(C 코어를 유지하는 선택지의 근거), S1-48.
+
+### 3.14 rhwp — [DeepWiki](https://deepwiki.com/edwardkim/rhwp) ✔
+HWP 5.0·HWPX를 **단일 중간 표현(IR)**으로 읽고 쓰고 렌더링(SVG/Canvas). 변경은 CQRS식 `DocumentCore`. Rust 코어를 WASM으로 컴파일해 `@rhwp/core`·`@rhwp/editor` npm 패키지와 웹 편집기, Hancom 호환 계층 `hwpctl`을 얹는다. 개발 방식은 "Hyper-Waterfall"과 AI 페어 프로그래밍으로 적혀 있다. 코드 규모·테스트는 글에 없다.
+- **쓰는 편:** S2-24(포맷 파서 재작성 사례), S1-47(WASM 경계).
+
+### 3.15 이미 다룬 것: Helix, Zed, Alacritty 등
+Helix·Zed·Xi는 `case-design-analysis.md` §8.2. Alacritty는 검색 결과만 확인했고(○) 설계를 단정하지 않는다.
+
+## 4. 한두 줄 (미조사, ○)
+Actix, Rocket, Leptos, AppFlowy, ArtCraft, iced, slint, Ribir, freya(웹·GUI 프레임워크와 앱), Boa, SWC, Ruffle, edit, 솔라나, devup ui, Obscura VPN, ohmyoshi, otonow. **이름만으로 설계를 단정하지 않았다.** GUI 프레임워크(iced, slint, Ribir, freya)는 TV·임베디드 UI 편에서 비교할 후보라 선별 조사가 필요하다.
+
+## 5. "Rust를 효과적으로 쓰는 법": 공통 설계 원칙 (읽은 사례에서 도출)
+
+1. **순수 코어 + 얇은 환경 포트.** ntpd-rs의 `ntp-proto`, Typst의 `World`, rscode의 "`app`만 GPUI 의존". 테스트가 쉽고 `unsafe`를 OS 접점으로 모은다.
+2. **신뢰 경계는 한 곳.** Tauri 코어, Mullvad 데몬, Bitwarden SDK. 클라이언트에는 UI만 둔다.
+3. **`unsafe`는 격리하고 안전한 인터페이스로 감싼다.** Bun 약 4%(78%가 한 줄), ntpd-rs(소켓·시계), Binder(binderfs·workqueue), Redox(분리·표시·최소화).
+4. **오라클이 설계의 일부다.** Bun의 TS 테스트, uutils의 GNU 스위트와 차분 퍼징, Cranelift의 기호적 검사기, kov/curl의 "양쪽 빌드가 통과해야 인정", Ladybird의 바이트 동일 출력.
+5. **재작성 순서: 먼저 기계적으로 동일하게, 개선은 나중에.** Ladybird, Bun, rav1d(c2rust 후 정리), Binder("동작은 바꾸지 않는다"). 단 tmux-rs는 c2rust가 3배로 커져 수작업이 나았다.
+6. **잘못된 상태에서는 닫거나 멈춘다.** Mullvad Error 상태 차단, ntpd-rs 패닉 선택.
+7. **UI·이벤트 스레드는 기다리지 않는다.** rscode·fresh 규칙. 반면 Xi는 프로세스 분리와 비동기가 복잡도 승수였다고 회고.
+8. **Rust가 빠른 이유의 상당 부분은 설계다.** uv(표준·캐시·범위), Polars(락 없는 해싱·lazy). Rust 특화 이점(제로카피 rkyv, GIL 없음)은 별도로 구분해 쓴다.
+9. **재사용 가능한 생태계를 고르는 것이 재작성의 이유일 수 있다.** InfluxDB의 DataFusion·Arrow. 반대로 curl은 "쓰는 것은 어렵지 않았다, 유지가 문제"라고 한다.
+10. **릴리스와 디버그의 의미 차이를 테스트한다.** Bun 회귀(`debug_assert!` 부수효과, 경계 검사 유무).
+11. **범위를 줄이는 것도 설계다.** sudo-rs, uv의 레거시 제거.
+
+## 6. 시리즈 반영 제안 (미반영, Jerry 확인 필요)
+
+**기존 편 보강(작은 변경, 승인되면 바로 반영):**
+- S1-37~44: Mullvad(fail-closed 상태 기계, 액터 데몬), ntpd-rs, Tauri(신뢰 경계)를 박스 "아키텍트 관점" 근거로.
+- S1-49: uv(설계 vs 언어)·Polars(락 없는 병렬) 성능 사례.
+- S1-48: Wasmer(백엔드 교체)·Tree-sitter(C 코어 유지)·rhwp(WASM) 경계 사례.
+- S2-16~17: Bun(언어 중립 오라클), Cranelift(퍼징 우선, shim), kov/curl(인벤토리·DIVERGENCE·교차 통과 조건).
+- S2-04: InfluxDB(재사용 생태계), uv(설계 vs 언어), Zig 선택 사례.
+
+**새 편 제안(목차 변경이므로 보고 후 승인 필요):**
+1. **S2 신규 "AI 보조 대규모 이식의 설계와 검증"(Part B, 17편 뒤):** Bun(포팅 규칙 문서·수명 표·구현자/리뷰어 분리·오라클), Ladybird(lockstep), kov/curl(인벤토리), Kelley 비판(리뷰되지 않은 대량 코드). 근거: 최근 세 사례가 모두 이 방식이고 시리즈 2의 "전부 다시 쓰기" 설계와 직결.
+2. **S2 신규 "원본이 움직일 때: 동결 시점과 따라잡기 정책"(Part B 19편 근처):** curl 3주간 300+ 커밋, rav1d 일정 초과, Binder 5년. 재작성 중에 원본이 변하는 문제는 현재 목차에 정면으로 없다.
+3. **S1 신규 "공개 Rust 프로젝트의 구조 읽기"(Part 7 또는 9):** 위 원칙 1~11을 사례 표로. 기존 37~44편과 중복되지 않게 "코드 구조 읽는 법"에 한정.
+4. **S2-01 또는 S2-02 수정:** Google의 "신규·활발한 코드에 집중, 기존 재작성은 안 한다" 전략과 우리 시리즈의 "전부 다시 쓰기" 방향의 긴장을 판단 편에서 정면으로 다룬다(현재는 간접적).
+
+**제안하지 않은 것:** 개별 프로젝트마다 편을 만드는 것(Typst 편, Deno 편 등)은 시리즈 흐름을 깨므로 사례 표로 흡수한다.

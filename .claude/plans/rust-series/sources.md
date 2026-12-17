@@ -207,3 +207,14 @@
 | N16 | [tmux-rs](https://richardscollin.github.io/tmux-rs/) | c2rust 폐기 후 수작업, 함수 단위 `extern "C"` 대체, 빌드 방향 반전, goto·침입형 리스트·yacc 이식 | ✔ |
 | N17 | [quick-lint-js 빌드 시간](https://quick-lint-js.com/blog/cpp-vs-rust-build-times/), [Zig vs Rust at work](https://ludwigabap.bearblog.dev/zig-vs-rust-at-work-the-choice-we-made/) | 부분 포팅 후 중단, 채용·C 상호운용을 이유로 Zig 선택 | ○ (GeekNews 요약만) |
 | N18 | GeekNews [#4080](https://news.hada.io/topic?id=4080), [#19346](https://news.hada.io/topic?id=19346), [#8192](https://news.hada.io/topic?id=8192), [#37377](https://news.hada.io/topic?id=37377), #22613, #20903, #18648, #21401, #20760, #24366, #18029 | 발견 경로. 원문 중 lkml·lore(Greg KH)는 접근 차단으로 ○ | ○ |
+| N19 | [Bun in Rust](https://bun.com/blog/bun-in-rust), [InfoQ](https://www.infoq.com/news/2026/09/bun-ai-rewrite-zig-rust-4-months/) | Zig→Rust AI 이식. PORTING.md·LIFETIMES.tsv, 구현/리뷰 분리, TS 테스트 오라클, 회귀 19건. 수치는 Anthropic 직원의 주장 | ✔ |
+| N20 | [Laravel for Rust 발표](https://laravel.com/blog/introducing-laravel-for-rust) | Axum+Tokio 기반 재해석 베타. 18배 주장은 방법 미공개 | ✔ (벤더 글) |
+| N21 | [pnpm 12 Rust 재작성(InfoQ)](https://www.infoq.com/news/2026/09/pnpm-12-rust) | 외부 동작 유지 재작성, 벤치 주장, 호환 주의점 | ✔ |
+| N22 | [Tauri process model](https://v2.tauri.app/concept/process-model/) | 코어가 신뢰 경계, WebView 별도 프로세스, IPC는 코어 경유 | ✔ |
+| N23 | [Mullvad architecture.md](https://github.com/mullvad/mullvadvpn-app/blob/main/docs/architecture.md) | 액터 데몬, gRPC/JNI 관리 인터페이스, 터널 상태 기계(Error에서 전면 차단) | ✔ |
+| N24 | [Typst architecture.md](https://github.com/typst/typst/blob/main/docs/dev/architecture.md) | 순수·무실패 파서, World 인터페이스, comemo 증분 | ✔ |
+| N25 | [regalloc2 (Chris Fallin)](https://cfallin.org/blog/2022/06/09/cranelift-regalloc2/) | 퍼징 우선 재작성, 호환 shim 점진 이식 | ✔ |
+| N26 | [Polars 블로그](https://pola.rs/posts/i-wrote-one-of-the-fastest-dataframe-libraries), [Nesbitt, how uv got so fast](https://nesbitt.io/2025/12/26/how-uv-got-so-fast) | 락 없는 해싱, lazy 계획 / uv 속도는 설계가 상당 부분(제3자 분석) | ✔ |
+| N27 | [deno_core](https://docs.rs/crate/deno_core/latest), [Tree-sitter implementation](https://tree-sitter.github.io/tree-sitter/implementation), [Redox why Rust](https://doc.redox-os.org/book/ch01-06-why-rust.html), [Ruff DeepWiki](https://deepwiki.com/astral-sh/ruff), [Wasmer 2019](https://blog.wasmer.io/a-webassembly-compiler-tale-9ef37aa3b537) | 각 프로젝트 개요(상세 설계는 글에 없음) | ✔(얇음) |
+| N28 | [InfluxData FDAP](https://www.influxdata.com/blog/flight-datafusion-arrow-parquet-fdap-architecture-influxdb/), [The New Stack](https://thenewstack.io/influxdb-v3-why-rust-beat-go-for-time-series-database/), [rhwp DeepWiki](https://deepwiki.com/edwardkim/rhwp) | Go→Rust 재작성 이유와 재사용 스택 / HWP IR+WASM | ✔ |
+| N29 | 나무위키 Laravel·Bun·Tailwind CSS·ohmyoshi·otonow 항목 | 목록 사실 확인용. npm·DroidDeck·rhwp 항목은 읽기 실패 | ✔/○ |
