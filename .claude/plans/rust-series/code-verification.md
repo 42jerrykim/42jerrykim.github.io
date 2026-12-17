@@ -107,7 +107,7 @@
 # 2차 확인: 업스트림 저장소 clone 후 소스 읽기 (2026-12-17)
 
 > 1차(위 §1–5)는 crates.io tarball을 grep한 것이었다. 2차는 업스트림 저장소를 `--depth 1`로 clone해 읽은 기록이다.
-> - **빌드·테스트는 하지 않았다.** 이 작업 PC에 `cargo`·`rustc`가 설치되어 있지 않다(`which cargo` 실패). 설치는 외부 파일 다운로드라 사용자 승인 전에는 하지 않았다. 따라서 아래의 "동작한다"류 서술은 없고, 전부 **소스·설정 파일을 읽은 정적 확인**이다.
+> - §7·§8은 **소스·설정 파일을 읽은 정적 확인**이다. 빌드·테스트는 사용자 승인 후 일부(Helix, kov/curl `curl-core`, Mullvad `talpid-types`)만 돌렸고 결과는 §9에 있다(전체 통과 아님).
 > - 집계 방법: 자체 스크립트(`Cargo.toml`이 있는 디렉터리를 크레이트로 보고 `.rs`를 가장 가까운 크레이트에 귀속, `//` 주석 제거 후 정규식으로 `unsafe {`, `unsafe fn`, `unsafe impl`, `unsafe trait`를 셈). **근사치**이며 매크로가 만드는 unsafe, `/* */` 주석 안의 것, `vendor`·`target`·`third_party` 디렉터리는 제외했다. 크레이트 수는 `[package]`가 있는 Cargo.toml 수다.
 > - 의존성 수(`deps`)는 `[dependencies]` 표의 줄 수라서 `workspace = true` 항목은 세지만 대상별(`[target.*.dependencies]`) 표는 빠진다. **참고용으로만** 읽는다.
 > - 표기: ✔(코드) = 이번에 소스에서 확인, ○ = 문서·요약만, **미확인** = 이번에도 못 읽음.
@@ -217,9 +217,22 @@
 8. **"unsafe 예산" 패턴은 Bun·Servo·kov/curl 세 곳에서 `deny` + `expect/allow` 형태로 확인됨**(Mullvad만 없음).
 9. **kov/curl의 격리 장치(워크스페이스 deny + 모듈 opt-in + core forbid)는 문서화된 설계이고 코드로 확인됨**: 시리즈 2에서 "unsafe 예산" 설계 사례로 가장 강하다.
 
-## 9. 빌드·테스트 결과
+## 9. 빌드·테스트 결과 (직접 실행)
 
-**실행하지 못했다.** 이유: 이 PC에 Rust 툴체인이 없다. 필요한 툴체인은 저장소마다 다르다(Bun `nightly-2026-11-14`, Redox 커널 `nightly-2026-05-24`, Servo `1.99.1`). Linux 커널은 `make LLVM=1 rust/…` 계열이 필요하고 Binder는 `CONFIG_ANDROID_BINDER_IPC_RUST`·커널 .config가 있어야 한다. Zed·Servo·Bun은 시스템 라이브러리·대용량 의존성(Bun은 JavaScriptCore, C++ 의존 포함) 때문에 전체 빌드가 현실적이지 않을 수 있다. 가능성이 높은 후보는 **Helix(`cargo test -p helix-core`), kov/curl의 `curl-core` 단위 테스트, Mullvad의 일부 크레이트(`cargo test -p talpid-types`)** 이고, `rustup` 설치(외부 다운로드)를 승인받은 뒤 시도한다. 그때까지 **"빌드 확인"·"테스트 통과"로 표기하면 안 된다.**
+**환경:** Windows 11 Pro 10.0.26300, MSVC Build Tools 14.29.30133(VS 2019), rustup(공식 `win.rustup.rs`, `--profile minimal`)으로 설치. 기본 툴체인 `stable-x86_64-pc-windows-msvc` rustc 1.100.1 / cargo 1.100.1. 설치한 `rustup-init.exe`는 12,839,424바이트이고 Authenticode 서명이 없었다(NotSigned, rustup-init 배포 형태). 아래 명령은 모두 `cargo test`이며 `cargo build`는 따로 돌리지 않았다(테스트가 빌드를 포함).
+
+| 대상 | 명령 | 툴체인 | 결과 |
+|---|---|---|---|
+| Helix `helix-core` | `cargo test -p helix-core` | stable 1.100.1(저장소 고정은 1.90.0이나 `RUSTUP_TOOLCHAIN=stable`로 덮어씀) | **실패 4 / 통과 191.** 실패: `movement::test::goto_function_from_comment`, `syntax::test::test_pretty_print`, `syntax::test::test_textobject_queries`, `textobject::test::textobject_from_injection`. 확인한 패닉 메시지는 `NoRootConfig`(`textobject.rs:620`). 원인은 tree-sitter 문법·런타임 설정이 없는 환경으로 **추정**하나 문법을 받아 재시도하지 않아 확정하지 못했다 |
+| Helix `helix-stdx`, `helix-event` | `cargo test -p helix-stdx -p helix-event` | 동일 | `helix-stdx` lib 15 통과, `helix-event` 6 통과, **`helix-stdx` `tests/path` 1건 실패**(`Os { code: 1314 }` = 심볼릭 링크 생성 권한 없음, Windows 환경 문제) |
+| kov/curl `curl-core` | `cargo test -p curl-core --lib` | `rust-toolchain.toml` `stable`(1.100.1) | **1차: 3,162 통과 / 26 실패**(clone이 `core.autocrlf=true`라 C 소스가 CRLF로 체크아웃되어 `c_source.rs:151` "no section …" 등으로 실패). `core.autocrlf=false`로 다시 체크아웃한 **2차: 3,185 통과 / 3 실패 / 2 ignored**, 44.33초. 남은 실패: `mime::tests::a_file_is_read_to_its_end`, `mime::tests::unit3227_a_shrunk_file_fails_the_read`(둘 다 `Os { code: 32 }` = 다른 프로세스가 파일을 사용 중, Windows 파일 잠금), `proto::ftp::tests::an_upload_is_sent_as_its_options_say`(`ftp/tests.rs:4536` 단언 실패, **원인은 읽지 않음**) |
+| Mullvad `talpid-types` | `cargo test -p talpid-types` | 저장소 고정 1.100.0(rustup이 자동 설치) | **통과.** 단위 7, doctest 3, 실패 0 |
+
+해석과 한계:
+- **전체 통과가 아니다.** Helix 5건, curl 3건이 실패했고, 이유는 대부분 Windows·환경 문제로 보이나 curl FTP 1건과 Helix 문법 4건은 **원인을 확정하지 못했다.** Linux에서 다시 돌리면 달라질 수 있다.
+- kov/curl README는 Windows x86_64(MSVC)를 지원 플랫폼으로 적지만, 위 실패 3건이 그 주장과 충돌하는지는 판단하지 않는다(`-p curl-core --lib` 한 크레이트만 돌렸고 C 테스트 스위트 대비 호환성 검증은 하지 않았다). README의 "C 스위트 통과·성능 0.86–1.11" 주장은 **재현하지 않았다.**
+- **돌리지 않은 것:** Bun, Servo, Zed, Uzu, Pumpkin, Redox 커널, Linux Binder(툴체인 고정·시스템 의존성·커널 .config 문제로 보류). 이들은 정적 확인(§7)만 했다.
+- 본문에 코드를 싣는 기준(직접 다시 돌린 것만)에 비추면, 위 결과로 **인용 가능한 것은 `talpid-types` 정도**이며 나머지는 "일부 실패" 표기와 함께만 쓴다.
 
 ## 10. 목차 영향 제안 (큰 변경은 반영 전 확인 필요)
 
