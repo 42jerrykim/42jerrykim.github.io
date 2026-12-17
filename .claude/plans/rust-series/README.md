@@ -9,6 +9,8 @@
 |------|------|
 | [series-1-rust-programming.md](series-1-rust-programming.md) | 시리즈 1. Rust 단독 시리즈, 모바일·TV 플랫폼 중심 (53편: 00–52) |
 | [series-2-cpp-to-rust-migration.md](series-2-cpp-to-rust-migration.md) | 시리즈 2. C/C++→Rust 전환 지침서 (38편: 00–37) |
+| [detail-s1-part-0-5.md](detail-s1-part-0-5.md), [detail-s1-part-6-9.md](detail-s1-part-6-9.md) | **시리즈 1 편별 상세 목차**(다룰 내용·설명 순서·예제·검증·연결). 51·52편은 존치 결정 대기 표시 |
+| [detail-s2.md](detail-s2.md) | **시리즈 2 편별 상세 목차**(00–37편) |
 | [design-perspectives.md](design-perspectives.md) | 플랫폼 서비스 설계 관점(D1–D10)과 두 시리즈 편의 대응표 |
 | [cross-links.md](cross-links.md) | 시리즈 간 교차 링크 지점 |
 | [ci-verification-plan.md](ci-verification-plan.md) | 예제 검증·CI 계획과 외부 사례 재현 계획 |
