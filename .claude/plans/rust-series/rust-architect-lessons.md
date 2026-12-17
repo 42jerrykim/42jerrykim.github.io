@@ -181,3 +181,69 @@ Actix, Rocket, Leptos, AppFlowy, ArtCraft, iced, slint, Ribir, freya(웹·GUI �
 - 신규 편 제안 3("공개 Rust 프로젝트의 구조 읽기")의 사례 표에 샌드박스 3종과 Uzu를 포함. 새 편은 추가하지 않는다.
 - S1-37~44 D8 박스에 OpenShell(계층별 강제, 런타임 변경 가능성)을 근거로 추가 제안.
 - S2-30(모바일 SDK)에 Uzu(uniffi-rs로 Swift·Kotlin, pyo3, napi-rs)를 최신 사례로 추가 제안.
+
+---
+
+## 7. 아키텍트 관점 재검토: 원칙 11개를 소스와 대조 (2026-12-17)
+
+> §5의 원칙은 문서·블로그에서 도출한 것이었다. 여기서는 clone한 소스(Mullvad, Helix, kov/curl, Pumpkin, Bun, Binder 등, 커밋은 code-verification.md §6)에서 **코드로 확인되는지** 대조했다. 읽은 범위는 프로젝트마다 일부이며, 판정은 "읽은 범위 안에서"다. 빌드·실행으로 동작을 확인한 것은 아니다.
+> 판정: **확인**(코드에서 직접 봄) / **부분**(일부만 맞거나 조건부) / **정정**(원칙의 표현이 코드와 다름) / **미검증**(이번에 읽지 못함, 문서 주장 그대로).
+
+### 7.1 원칙별 판정
+
+| # | 원칙 | 판정 | 코드 근거 |
+|---|---|---|---|
+| 1 | 순수 코어 + 환경 포트 | **부분·정정** | **확인:** `helix-core`의 의존성에 tokio·crossterm이 없다(`helix-core/Cargo.toml`), tokio는 `helix-view`·`helix-term`, crossterm은 `helix-term`에만 있다. `talpid-types`도 serde·thiserror 등 순수 타입 의존뿐이다. **정정:** kov/curl의 `curl-core`는 `curl-os`(구체 크레이트)에 직접 의존하고 `curl_os::` 참조가 170곳이다(`curl-core/Cargo.toml`, `src/conn/*.rs`). 즉 "trait로 포트를 뚫고 구현을 주입"이 아니라 **"`unsafe`를 가진 OS 크레이트를 아래에 두고 코어는 `forbid`"** 구조다. 원칙 표현을 "포트 = trait"로 고정하지 말고 "의존 방향과 `unsafe` 소유를 크레이트로 가른다"로 쓴다 |
+| 2 | 신뢰 경계는 한 곳 | **부분** | Mullvad `mullvad-management-interface`가 tonic·prost gRPC 의존이고 데몬이 상태를 소유한다(의존성 수준). 권한 검사·소켓 권한 설정 코드는 읽지 않았다 → 경계 위치는 확인, **강제 방식은 미검증** |
+| 3 | `unsafe` 격리 | **부분** | code-verification.md §8. 격리 + 강제 장치가 있는 곳(kov/curl, Bun, Servo)과 격리만 있고 강제가 없는 곳(Mullvad)으로 갈린다 |
+| 4 | 오라클이 설계의 일부 | **확인(구조)** | kov/curl: `inventory/`, `SCOPE.md`, `DIVERGENCE.md`(1,551줄, 차이마다 고정 테스트 이름). Bun: `test/` 아래 `*.test.ts` 4,597개. 단 **오라클이 실제로 통과하는지는 재현하지 않았고**, curl-core는 Windows에서 3건 실패했다(code-verification.md §9) |
+| 5 | 재작성 순서: 기계적 동일 → 개선 | **미검증** | shallow clone이라 이력이 없다. kov/curl `DESIGN.md`는 줄 단위 번역이 아니라 "C 트리가 만들 것을 정의"하는 방식이라고 밝히므로 **"기계적 포팅"과는 다른 전략**이다(README "was not translated line by line"). 원칙 5의 예에서 kov/curl은 빼야 한다 |
+| 6 | 잘못된 상태에서는 닫는다 | **부분·정정** | Mullvad Error → `FirewallPolicy::Blocked`(확인). 그러나 (a) `allow_lan`·허용 호스트 예외, (b) Android는 경로 없음, (c) **종료 시에는 "사용자가 끈 경우"에만 열어 둔다**: `on_trigger_shutdown`(`lib.rs:3364`)이 비사용자 종료이고 Secured 상태·auto_connect일 때만 lockdown을 건다. 사용자 종료 판정은 Linux는 systemd에 묻고 실패하면 "시스템 종료"로 가정(안전 쪽), macOS는 감지 수단이 없어 **항상 false**, Windows·Android는 **항상 true**(`shutdown.rs`). "항상 닫는다"가 아니라 **"누수 방지가 기본이고, 플랫폼 능력과 종료 원인에 따라 예외를 명시한다"** 로 쓴다 |
+| 7 | UI·이벤트 스레드는 기다리지 않는다 | **확인(Helix)** | `helix-event/src/debounce.rs`: 용량 128 bounded 채널, `try_send` 실패 시 `send_timeout(10ms)`로 기다리고 **그래도 안 되면 메시지를 버린다**("freezing the editor in the worst case" 대신 드롭). Zed·rscode는 미검증(gpui 저장소 미clone) |
+| 8 | 속도의 상당 부분은 설계 | **미검증** | uv·Polars는 1차 tarball에서 구조만 봤고 성능은 측정하지 않았다 |
+| 9 | 생태계 재사용이 재작성 이유일 수 있음 | **미검증** | InfluxDB 미clone |
+| 10 | 릴리스/디버그 의미 차이를 테스트 | **부분** | kov/curl `ENGINE.md`: "debug build's check"가 전이 후 집합·카운터를 **전수 재계산**해 상태 불변식을 검사한다. 릴리스에서 빠지는 검사를 의도적으로 설계에 넣은 사례(검사 대상이 릴리스와 같다는 보장은 문서에 없음). Bun 회귀 19건은 블로그 주장이며 코드로 확인하지 않았다 |
+| 11 | 범위를 줄이는 것도 설계 | **확인** | kov/curl README: NTLM·quictls·Apple 실험 UDP는 "not built"로 명시, `SCOPE.md`가 "what counts as done"을 정의 |
+
+요약: 11개 중 코드로 **확인** 3(4·7·11, 4는 구조만), **부분** 5(1·2·3·6·10), **미검증** 3(5·8·9). 정정이 필요한 표현은 1·5·6이다. §5의 본문 원칙 문구도 이에 맞게 고치는 것을 제안한다(아래 7.3).
+
+### 7.2 원칙에 없던 설계 주제: 코드에서 읽은 것
+
+**(a) 상태를 타입과 소유권으로 표현하는 세 가지 방식 — 확인**
+- **Mullvad:** `trait TunnelState { fn handle_event(self: Box<Self>, ...) -> EventConsequence }`(`tunnel_state_machine/mod.rs:784`). 상태가 자기를 소비하고 다음 상태를 돌려준다.
+- **kov/curl:** `TransferState`(`multi/state.rs:264`)는 `Init`·`Pending`·`Setup`·`Connecting`·… 로 이어지는 닫힌 enum이고, 연결 임대권 `ConnLease`(`conn/pool.rs:37`)는 `#[must_use]`에 `Clone`이 없는(`derive(Debug)`뿐) 선형 값이다. `ENGINE.md`는 "연결을 쥔 변형이 곧 임대의 소유자"라고 설계 의도를 적고, 세대 번호를 가진 ID(`TransferId`, `ConnId`)로 오래된 참조가 조회에서 실패하게 한다. 재사용 비교는 `..` 없이 구조체를 분해해 **필드가 늘면 컴파일이 깨지게** 한다(문서 주장, 해당 코드 줄은 읽지 않음).
+- **Binder:** `ListArc`(침습적 리스트 + 참조 카운트)가 "한 객체는 한 리스트에만"을 타입으로 강제(code-verification.md §7.2).
+- **비교:** 셋 다 "불가능한 상태를 타입으로 못 쓰게 한다"는 같은 목표지만 수단이 다르다: 소유권 이동(Mullvad), 변형별 자원 소유 + 선형 값(curl), 침습적 참조(Binder).
+
+**(b) 이벤트 루프와 백프레셔 — 확인, 프로젝트마다 정반대**
+- **Mullvad 데몬:** 단일 소유 루프 `while let Some(event) = self.rx.next().await`(`lib.rs` `handle_events`), 수신 채널은 `mpsc::UnboundedReceiver`(`lib.rs:694`), 송신은 `unbounded_send`(`lib.rs:605,615,659`). **백프레셔가 없다.** 내부 이벤트·관리 인터페이스 명령이 같은 무한 큐로 들어간다. 단순함과 데드락 회피를 얻는 대신 폭주 시 메모리가 한도 없이 늘 수 있다(읽은 범위에서 상한 장치는 못 찾음).
+- **Helix:** 위 7번의 bounded + 드롭. "UI는 기다리지 않는다"가 백프레셔 정책(드롭)으로 구현됨.
+- **grep 근사치(참고):** `unbounded` 사용 줄 수 — Mullvad 47, Helix 14, Pumpkin 39, Zed 184(Zed의 `bounded` 계열 535는 정규식이 넓어 신뢰하지 않는다). **채널 종류 선택이 설계 의식적인지는 이 숫자로 알 수 없다.**
+
+**(c) 취소와 종료 — 확인, 방식이 제각각**
+- **Mullvad:** 종료는 `DaemonShutdownHandle` → `InternalDaemonEvent::TriggerShutdown` → `on_trigger_shutdown`, 그 뒤 `finalize`(`lib.rs:1197`)가 **순서대로** `shutdown_tasks` → `target_state.finalize` → `account_manager.shutdown` → 터널 상태 기계 join → 관리 인터페이스 stop → `api_runtime` drop. 순서가 코드에 박혀 있어 "종료 순서를 설계로 다룬다"의 예다. `CancellationToken` 사용은 3곳뿐이고 `abort()` 36곳으로, 취소는 토큰보다 채널·`abort`에 의존한다.
+- **Helix:** 자체 취소 프리미티브 `TaskHandle`/`cancelable_future`(`helix-event/src/cancel.rs`): `tokio::select!{ biased; 취소 => None, 작업 => Some }`. 원자 상태 + `Notify`로 직접 구현했다는 주석(메모리 절약 근거)이 있다.
+- **Pumpkin:** 전역 `STOP_INTERRUPT: LazyLock<CancellationToken>`(`pumpkin-core/src/lib.rs:211`) + 연결별 `close_token`. 패킷 처리 루프가 `select!`로 close 신호와 패킷 읽기를 경합시킨다(`net/java/mod.rs:930`). `CancellationToken` 사용 62곳.
+- **kov/curl:** `select!`·토큰·`spawn` 모두 0. **async를 쓰지 않는 동기 다중 루프 엔진**이다(`ENGINE.md`의 multi loop). libcurl C ABI를 맞추려는 선택으로 보이나 이유는 문서에서 확인하지 않았다.
+- **정리:** 같은 "취소"를 (1) 순서 있는 종료 시퀀스, (2) 직접 만든 취소 핸들, (3) 전역+연결별 토큰, (4) async 자체를 안 씀으로 푼다. 시리즈 1 37–40편은 "토큰을 쓴다"가 아니라 **취소 단위(프로세스/연결/작업)와 순서를 먼저 정하라**고 써야 한다.
+
+**(d) 오류 모델 — 확인, 관례와 다른 곳이 있다**
+- **Mullvad:** 크레이트마다 `thiserror` 열거형(소스 139개 파일), 로그에서 `talpid_error::ErrorExt::display_chain`으로 원인 사슬을 펼친다(`talpid-error/src/lib.rs`, `impl<E: Error> ErrorExt for E`). "라이브러리는 thiserror, 말단은 anyhow" 관례에 가깝다.
+- **Helix:** 라이브러리 성격의 `helix-core`·`helix-lsp`·`helix-loader`·`helix-event`가 모두 **`anyhow`에 의존**하고 `thiserror`는 워크스페이스에 있으나 일부 크레이트(`helix-dap` 등)만 쓴다. **"라이브러리는 thiserror" 관례를 따르지 않는다.**
+- **Zed:** `anyhow` 사용 소스 696개 vs `thiserror` 30개.
+- **Binder:** `BinderError{reply, source, line}`로 사용자 공간 응답 코드와 errno, **발생 위치**를 함께 싣는다(`error.rs`).
+- **정리:** "라이브러리=thiserror, 앱=anyhow"는 일반 지침일 뿐 읽은 프로젝트 중 일부만 따른다. 시리즈 1의 오류 편(40편 등)은 관례를 규칙처럼 쓰지 말고 **"호출자가 분기해야 하는가"** 를 기준으로 쓴다(이 판단 기준 자체는 코드가 아니라 우리의 해석이다).
+
+### 7.3 목차·원칙 문구 제안 (아직 반영하지 않음)
+
+| 제안 | 근거 | 대상 | 크기 |
+|---|---|---|---|
+| §5 원칙 1을 "의존 방향과 `unsafe` 소유를 크레이트로 가른다(포트는 trait일 수도 크레이트일 수도 있다)"로 수정 | 7.1-1 | 이 문서 §5, S1-52편 | 작음(문구) |
+| 원칙 5에서 kov/curl을 제외하고 "줄 번역이 아니라 명세 추출" 전략으로 분리 서술 | 7.1-5 | 이 문서 §5, S2-17·22편 | 작음 |
+| 원칙 6을 "누수 방지가 기본, 플랫폼 능력·종료 원인별 예외를 명시"로 수정하고 `shutdown.rs`의 플랫폼별 차이를 예로 | 7.1-6 | 이 문서 §5, S1-40편 | 작음 |
+| S1-38(수명 주기)에 "종료 순서와 취소 단위" 소절 추가: Mullvad `finalize` 순서, Helix `TaskHandle`, Pumpkin 토큰, kov/curl 동기 엔진 대비 | 7.2(c) | S1-38 또는 37 | 중간(소절 추가, 편수 불변) |
+| S1-37(프로세스·스레드·async 모델)에 "백프레셔 정책" 소절: unbounded(Mullvad) vs bounded+드롭(Helix) | 7.2(b) | S1-37 | 중간(소절) |
+| S1-40(오류 복구)에 오류 모델 비교 소절: 관례가 지켜지는 곳·아닌 곳, `BinderError`의 위치 정보 | 7.2(d) | S1-40 | 작음~중간 |
+| S2-07·08(설계 이전) 중 상태 모델 편에 "enum + 선형 값 + 세대 ID" 사례로 kov/curl `ENGINE.md` 추가 | 7.2(a) | S2 설계 편 | 작음 |
+
+미검증으로 남은 것: 원칙 2의 강제 방식, 8·9, Zed·GPUI 계열의 UI 스레드 규칙, ntpd-rs의 패닉 선택(1차 tarball에서 `forbid(unsafe_code)`만 확인), Mullvad 관리 인터페이스의 소켓 권한. 이들은 글에서 ○로 쓴다.
