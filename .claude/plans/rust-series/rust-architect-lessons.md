@@ -375,3 +375,15 @@ Actix, Rocket, Leptos, AppFlowy, ArtCraft, iced, slint, Ribir, freya(웹·GUI �
 - 8.9의 공개 범위 지표는 grep 근사이고 공개 라이브러리 API(uniffi 등)는 읽지 않았다.
 - 8.8: `ntp-proto` → `statime-ntp` 이름 변경의 이력.
 - 원칙 5·8·9(shallow clone이라 이력이 없고 InfluxDB·uv 등은 clone하지 않음).
+
+## 9. 모바일 SDK·미디어 저장소(code-verification §17)에서 나온 설계 결론 (2026-12-17)
+
+각 항목은 §17의 확인 범위 안에서만 쓴다. 측정이 필요한 주장은 "미측정"으로 남긴다.
+
+1. **코어와 호스트의 네트워크·런타임 소유권은 세 갈래다.** ferrostar는 둘 다 호스트에 맡긴다(tokio·HTTP 의존 없음). application-services는 네트워크 백엔드를 `OnceLock<Arc<dyn Backend>>`로 호스트가 등록한다. matrix와 sdk-internal은 코어가 tokio를 쓰고 `async_runtime = "tokio"`로 내보낸다. 선택 기준은 호스트 앱 수·스레드 모델 통제력이다. 이 기준은 우리의 해석이다.
+2. **`unsafe`는 FFI·C 바인딩 크레이트에 모이는 경향이지만 예외가 있다.** matrix 12/12(FFI 크레이트), application-services 74/78(NSS 바인딩), ferrostar 0. sdk-internal은 22 중 17이 `bitwarden-access-connector`에 있어 FFI 집중이 아니다(역할 미확인).
+3. **UniFFI 버전 고정 정책이 저장소마다 다르다.** `=0.33.0`, 0.32.2, 0.31.1, git rev. 바인딩 생성기와 라이브러리의 버전 일치가 필요하다는 점은 `bitwarden-uniffi-error`의 "오류 타입이 맞지 않으면 패닉" 주석이 간접 근거다(직접 재현은 하지 않았다).
+4. **크기와 보안의 절충을 크레이트 단위로 한다.** Bitwarden은 전체 `opt-level = "z"`에서 `bitwarden-crypto`만 3으로 올리고 이유를 주석으로 적는다. 크기·보안 효과는 미측정.
+5. **미디어 재작성에서 어셈블리는 남는다.** rav1d는 91개의 `.S`/`.asm`을 유지하고 `asm` 기능을 기본으로 켠다. "C 코덱을 순수 Rust로 대체"로 쓰면 틀린다. 안전한 병렬 접근은 `DisjointMut`가 디버그 검증 + 릴리스 비검사로 처리한다.
+6. **미디어 파이프라인의 스레드 모델은 직접 만든 실행기가 될 수 있다.** gst `threadshare`는 `Context`마다 전용 스레드 루프를 두고 reactor·scheduler·timer를 자체 구현한다. 효과(스레드 수·지연)는 미측정.
+7. **원칙 8("속도는 설계에서 나온다")은 여전히 미검증이다.** rav1d·gst는 구조만 읽었고 성능 측정이 없다.

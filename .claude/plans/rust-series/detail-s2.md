@@ -131,6 +131,7 @@
 - **예제·사례:** 작은 파서를 C→Rust로 재작성하고 퍼징·차분 테스트·성능 비교. rav1d는 dav1d의 어셈블리를 유지했다 [C10], CrabbyAVIF는 libavif 호환 C API [A6].
 - **검증:** 퍼징·차분 CI.
 - **연결:** 시리즈 1 34·35편.
+- **추가 사례(2026-12-17, 근거 code-verification.md §17.4):** rav1d는 dav1d의 Rust 포트로 어셈블리 91개를 유지하고 `asm`을 기본 기능으로 둔다. "재작성 범위"에 어셈블리·SIMD를 포함할지 정하는 사례로 쓰되, 성능 비교와 이력은 확인하지 못했다고 밝힌다.
 
 ### 17. 차분 테스트와 lockstep (`differential-testing-and-lockstep`)
 - **다룰 내용:** 차분 테스트·lockstep 실행·퍼징으로 동등성 검증, 허용 가능한 차이 정의.
@@ -231,6 +232,7 @@
 - **예제·사례:** 한 기능을 Rust 코어로 옮기고 UniFFI 바인딩으로 호출. Mozilla의 Firefox Sync 코어 공유 [M1], Ferrostar [M3], LY [M4], Fullstory의 모바일 SDK 코어 [M7], Bitwarden SDK [M8].
 - **검증:** JVM 테스트.
 - **연결:** 시리즈 1 45~47편.
+- **추가 사례(2026-12-17, 근거 code-verification.md §17.1–17.3):** 이전 대상 SDK가 이미 코어 분리된 사례로 matrix-rust-sdk·sdk-internal·application-services·ferrostar를 비교한다. 코어가 네트워크·런타임을 소유할지(세 갈래), UniFFI 버전을 어떻게 고정할지, `unsafe`를 FFI 크레이트에 가둘지 정한다. 이전 이력은 clone 범위 밖이라 "이전 방법"이 아닌 "이전 결과의 구조"로만 쓴다.
 
 ### 31. 펌웨어 점진 도입 (`firmware-incremental`)
 - **다룰 내용:** 격리 부품(파서)부터 시작, `no_std`·할당자·panic·링커 이슈, 코드 크기.

@@ -57,7 +57,7 @@
 | 13 | `unsafe-budget` | `unsafe` 예산: 허용 위치·격리·문서화·검증, 하드웨어/FFI/커널 경계. **대표 사례 kov/curl의 workspace deny → 모듈 allow → core forbid 3단 구조** | 🅲 | 08 | `unsafe` 블록 수·위치 CI 집계, Miri·`cargo-geiger` 류 | [C10][C9][K1] | D5,D9 |
 | 14 | `platform-service-redesign` | **플랫폼 서비스 재설계**: Android 시스템 서비스·Linux 데몬·TV 미들웨어를 D1–D10으로 다시 설계하는 절차, 프로세스·수명주기·IPC 재배치 | 🅲 | 09,10,12 | C 서비스(센서/미디어 상태 수집 + 소켓 서버)를 요구 분석 → 설계 → Rust 구현, systemd/QEMU에서 동작 비교 | [C1][A1][A2][C17][T9] | D1–D10 |
 | 15 | `low-end-devices-and-no-std-split` | 저사양 단말·보급형 TV·펌웨어 계층: 메모리·플래시·부팅 시간 예산 반영, `no_std` 코어/`std` 어댑터 분할(소규모) | 🅱🅲 | 11 | 같은 코어 크레이트를 호스트(`std`)와 베어메탈(`no_std`)에서 빌드·테스트 | [C12][C13][A5][P12] | D3,D4 |
-| 16 | `media-component-rewrite` | 코덱·파서·디먹서 재작성 설계: 입력 검증, 어셈블리 유지 vs 재작성, 스레딩 모델 재설계, 성능 동등성 | 🅱🅲 | 08,10 | 작은 파서를 C→Rust로 재작성, 퍼징+차분 테스트, 성능 비교 | [C10][A6][G1][G3] | D3,D9 |
+| 16 | `media-component-rewrite` | 코덱·파서·디먹서 재작성 설계: 입력 검증, 어셈블리 유지 vs 재작성, 스레딩 모델 재설계, 성능 동등성 **+rav1d 사례** | 🅱🅲 | 08,10 | 작은 파서를 C→Rust로 재작성, 퍼징+차분 테스트, 성능 비교 | [C10][A6][G1][G3] | D3,D9 |
 | 17 | `differential-testing-and-lockstep` | 차분 테스트·lockstep·퍼징으로 동등성 검증, 허용 가능한 차이 정의 | 🅱🅲 | 06 | C와 Rust를 같은 하네스에서 호출해 출력 비교(`cc` 링크), 퍼징 | [C11][C10] | D9 |
 | 18 | `performance-parity` | 성능 동등성: 기준선·핫스팟 재구현·SIMD/어셈블리 유지 여부, 회귀 방지 | 🅱🅲 | 03,17 | 기준선 벤치 + CI 회귀 임계값 | [C10][C1][K2] | D3,D4 |
 | 19 | `upstream-freeze-and-catch-up` | **원본이 움직일 때**: 재작성 기간의 동결 시점(코드·기능 동결, 브랜치 정책), 따라잡기(포워드 포팅·변경 추적)와 중단 조건, 원본 유지보수자와의 책임 분담 | 🅲🅱 | 06,17 | 원본 저장소 변경률 측정(커밋·버그 수정 수)과 따라잡기 시뮬레이션, 인벤토리 갱신 스크립트 | [R1][N14][C10][K9] | D8 |
@@ -76,7 +76,7 @@
 | 27 | `mixed-ci-sanitizers` | 혼합 언어 CI: sanitizer 혼용, Miri, 크로스 컴파일 매트릭스, 심볼 충돌 | 🅱🅲 | 26 | C+Rust 혼합 바이너리 sanitizer CI | [C9][C15][A2] | D9 |
 | 28 | `android-platform-incremental` | AOSP 점진 도입: 신규 코드 우선, 모듈 단위 Rust 라이브러리 교체(C API 호환), AIDL Rust 서비스 | 🅱🅲 | 23,26 | C 라이브러리 → Rust(C API 유지) → C 호출자는 그대로(호환 C API 노출 패턴, CrabbyAVIF 방식) | [A1][A2][A6][A4] | D5,D8 |
 | 29 | `kernel-component-replacement` | 커널 드라이버·모듈의 점진/교체: C와 Rust 공존, Binder·Tyr 사례, 사용자 공간 계약 유지 | 🅲 | 23 | 샘플 문자 장치를 C 모듈 → Rust 모듈로 교체하고 같은 사용자 공간 테스트 통과 | [K1][K2][K4] | D5 |
-| 30 | `mobile-sdk-shared-core` | 모바일 앱·SDK의 공유 Rust 코어 점진 도입: 기존 Swift/Kotlin·C++ 코드에서 한 기능씩 Rust 코어로 이전 | 🅱🅲 | 23 | 한 기능을 Rust 코어로 옮기고 UniFFI 바인딩으로 호출 | [M1][M2][M3][M4] | D5 |
+| 30 | `mobile-sdk-shared-core` | 모바일 앱·SDK의 공유 Rust 코어 점진 도입: 기존 Swift/Kotlin·C++ 코드에서 한 기능씩 Rust 코어로 이전 **+공유 코어 4종 비교** | 🅱🅲 | 23 | 한 기능을 Rust 코어로 옮기고 UniFFI 바인딩으로 호출 | [M1][M2][M3][M4] | D5 |
 | 31 | `firmware-incremental` | 펌웨어 점진 도입: 격리 부품(파서)부터, `no_std`·할당자·panic·링커 이슈, 크기 | 🅱🅲 | 23,시리즈1-18 | C 펌웨어 파서 1개를 Rust로 교체해 QEMU에서 동작·크기 측정 | [C12][C13][A5][C14] | D3,D5 |
 | 32 | `c2rust-and-cleanup` | c2rust 변환 후 안전 Rust로 정리: 포인터→인덱스·공용체→enum, 성능 유지 | 🅱 | 08 | 작은 C 라이브러리 변환 → 단계별 리팩터링 | [T6][C10][L2] | — |
 | 33 | `rewrite-vs-incremental-decision` | **비교 편**: 전면 재작성 vs 점진 전환 vs 변환 후 정리, 조건별 결정표와 혼합 전략 | 🅲 | 05,20,28 | 의사결정 트리와 사례 매핑(결정표는 우리 해석) | [C15][C9][C1][K2][A2][C7][C12] | — |

@@ -99,8 +99,8 @@
 |----|------|-----------|------|------|-------------------|------|----------|
 | 32 | `tv-platform-landscape` | TV 플랫폼 계층(커널·HAL·미디어 프레임워크·서비스·앱 런타임)과 Android TV/Google TV·Tizen·webOS의 위치, 각 계층에 대응하는 Rust 공개 사례 매핑과 **공백**(TV 채택 자료 부재)을 명시 | 🅲 | 00 | 매핑 표(계층 × 사례 × 근거 수준) | [V1][V2][V3][A1][K1][G1] | — |
 | 33 | `embedded-linux-build-and-boot` | 임베디드 Linux 빌드(Yocto·크로스·musl/glibc), 이미지·바이너리 크기, 부팅 시간 관점, 저사양 기기 | 🅱🅲 | 10 | 샘플 서비스를 aarch64/armv7로 빌드해 QEMU(arm64) rootfs에서 실행, 크기 직접 기록 | [T8][C12] | D3,D8 |
-| 34 | `media-pipeline-gstreamer` | GStreamer의 Rust 바인딩과 플러그인 작성, 파이프라인 요소 설계, 버퍼 소유권·스레딩 | 🅱🅲 | 13,29 | 호스트에서 최소 Rust GStreamer 요소를 빌드해 파이프라인에서 실행 | [G1] | D1,D5 |
-| 35 | `codec-and-parser-design` | 코덱·파서 영역에서 Rust: 입력 검증, 경계 검사 비용, rav1d·CrabbyAVIF 사례, 어셈블리 유지 여부 | 🅱🅲 | 16,34 | 작은 파서 C vs Rust 비교 + 퍼징, 경계 검사 비용 직접 측정 | [C10][A6][G3] | D3,D9 |
+| 34 | `media-pipeline-gstreamer` | GStreamer의 Rust 바인딩과 플러그인 작성, 파이프라인 요소 설계, 버퍼 소유권·스레딩 **+공유 실행기 소절** | 🅱🅲 | 13,29 | 호스트에서 최소 Rust GStreamer 요소를 빌드해 파이프라인에서 실행 | [G1] | D1,D5 |
+| 35 | `codec-and-parser-design` | 코덱·파서 영역에서 Rust: 입력 검증, 경계 검사 비용, rav1d·CrabbyAVIF 사례, 어셈블리 유지 여부 **+재작성 후 어셈블리 소절** | 🅱🅲 | 16,34 | 작은 파서 C vs Rust 비교 + 퍼징, 경계 검사 비용 직접 측정 | [C10][A6][G3] | D3,D9 |
 | 36 | `platform-service-architecture-lens` | 플랫폼 서비스(Android 시스템 서비스·Linux 데몬·TV 미들웨어)를 설계하는 아키텍트 관점 D1–D10 개관, ADR 쓰는 법, 안티패턴 | 🅲 | 28,33 | 요구사항 → 관점별 질문표 → ADR 예시 1건 | [C17][T10] | D1–D10 |
 
 ## Part 7. 플랫폼 서비스 설계 심화 — 데몬 설계 관점 재배치 (37–44)
@@ -122,15 +122,15 @@
 
 | 편 | slug | 한 줄 요약 | 대상 | 선행 | 예제(C→Rust)·검증 | 근거 | 설계관점 |
 |----|------|-----------|------|------|-------------------|------|----------|
-| 45 | `shared-core-architecture-uniffi` | Rust 공유 코어 + Swift/Kotlin 얇은 래퍼 구조, UniFFI의 매크로 방식, 플랫폼 기능은 네이티브에 두는 경계 | 🅱🅲 | 17,29 | Rust 코어 + UniFFI Kotlin 바인딩(JVM)·Swift 바인딩 생성 확인(가능 환경만) | [M1][M2][M3][M4] | D5 |
-| 46 | `mobile-packaging-and-size` | AAR/XCFramework 패키징, 정적 라이브러리 크기 관리, 버전 고정·UniFFI 변경 속도 대응 | 🅲 | 45 | 크기 측정(프로파일별), 패키징 스크립트 CI | [M3][M4] | D3,D8 |
-| 47 | `mobile-threading-and-lifecycle` | 외부 스레드에서 호출되는 객체(`&mut self` 불가, `Send+Sync`), 앱 수명 주기·백그라운드 제약, 콜백 경계 **+모바일 UI·프로세스 격리 소절** | 🅱🅲 | 13,45 | 외래 스레드 호출 시나리오 테스트(JVM 스레드 풀) | [M3][M1] | D1,D6 |
+| 45 | `shared-core-architecture-uniffi` | Rust 공유 코어 + Swift/Kotlin 얇은 래퍼 구조, UniFFI의 매크로 방식, 플랫폼 기능은 네이티브에 두는 경계 **+4개 저장소 코어 경계 비교** | 🅱🅲 | 17,29 | Rust 코어 + UniFFI Kotlin 바인딩(JVM)·Swift 바인딩 생성 확인(가능 환경만) | [M1][M2][M3][M4] | D5 |
+| 46 | `mobile-packaging-and-size` | AAR/XCFramework 패키징, 정적 라이브러리 크기 관리, 버전 고정·UniFFI 변경 속도 대응 **+프로파일 설정 비교** | 🅲 | 45 | 크기 측정(프로파일별), 패키징 스크립트 CI | [M3][M4] | D3,D8 |
+| 47 | `mobile-threading-and-lifecycle` | 외부 스레드에서 호출되는 객체(`&mut self` 불가, `Send+Sync`), 앱 수명 주기·백그라운드 제약, 콜백 경계 **+모바일 UI·프로세스 격리 소절** **+호스트 스레드↔코어 런타임 소절** | 🅱🅲 | 13,45 | 외래 스레드 호출 시나리오 테스트(JVM 스레드 풀) | [M3][M1] | D1,D6 |
 
 ## Part 9. 심화·검증·생태계 (48–53)
 
 | 편 | slug | 한 줄 요약 | 대상 | 선행 | 예제(C→Rust)·검증 | 근거 | 설계관점 |
 |----|------|-----------|------|------|-------------------|------|----------|
-| 48 | `ffi-abi` | C ABI·`extern "C"`·`#[no_mangle]`·바인딩 생성 개요, 소유권 규칙(할당한 쪽이 해제), 패닉 경계 | 🅱🅲 | 16 | C 라이브러리 양방향 호출 쌍 예제, sanitizer 실행 | [C12][C15][T1] | D5 |
+| 48 | `ffi-abi` | C ABI·`extern "C"`·`#[no_mangle]`·바인딩 생성 개요, 소유권 규칙(할당한 쪽이 해제), 패닉 경계 **+UniFFI 오류 불일치 패닉 주석** | 🅱🅲 | 16 | C 라이브러리 양방향 호출 쌍 예제, sanitizer 실행 | [C12][C15][T1] | D5 |
 | 49 | `verification-miri-loom-fuzz` | Miri·loom·퍼징·속성 기반 테스트로 `unsafe`·동시성 검증 | 🅱🅲 | 16,14 | 일부러 UB를 넣은 코드를 Miri가 잡는 예제 | [L2][A2] | D9 |
 | 50 | `performance-engineering` | 측정 중심 최적화, 벤치마크, 컴파일러 플래그, C와의 성능 비교 방법론 | 🅱🅲 | 21 | 동일 알고리즘 C vs Rust 벤치(환경 명시) | [C10][C1][M4] | D3,D4 |
 | 51 | `supply-chain-and-crate-governance` | 크레이트 선택 기준, `cargo-audit/deny/vet`, 의존성 수 관리, Android의 크레이트 반입 정책과 비교 | 🅲 | 10 | 정책 파일 적용·CI | [C9][P3][A2] | D8,D3 |

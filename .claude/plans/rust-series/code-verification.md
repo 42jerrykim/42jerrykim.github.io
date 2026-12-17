@@ -323,3 +323,60 @@
 - **§1·§2의 ntpd-rs 서술 정정:** `ntp-proto-1.9.0/src/lib.rs:8 #![forbid(unsafe_code)]`는 게시 버전 tarball 기준이고, 2026-12-15 HEAD에서는 `statime-ntp/src/lib.rs:8`·`statime/src/lib.rs:1`이 `forbid(unsafe_code)`다. 두 시점의 이름 대응은 이력을 못 봐서 추정이다.
 - **§7.5 정정:** GPUI 코어는 별도 저장소의 `crates/gpui`(약 125,000줄, unsafe 40블록)이며 플랫폼별 크레이트(`gpui_platform_windows` 417, `macos` 281, `ios` 33 등)에 unsafe가 모여 있다. Android 플랫폼 크레이트는 없다.
 - **빌드·테스트는 이번에도 하지 않았다.** 8.3의 샌드박스, 8.4의 원격 서버, 8.7의 락 순서는 모두 소스를 읽은 것이다.
+
+## 17. 5차 확인 (2026-12-17): 모바일 SDK·TV 미디어 저장소 6종
+
+모두 `--depth 1` clone이고 정적 읽기만 했다. 빌드·테스트는 하지 않았다. 아래 `unsafe` 수치는 §7과 같은 정규식 근사(`scan.py`)이며 매크로가 만드는 `unsafe`는 빠진다.
+
+| 저장소 | 커밋 | 날짜 |
+|---|---|---|
+| mozilla/application-services | `c30bf7687ba5c842419c74c5a168795b32691efb` | 2026-12-16 |
+| stadiamaps/ferrostar | `3062cd59ce732093f09a09a0d8791d62a8937a0d` | 2026-12-15 |
+| gstreamer/gst-plugins-rs (gitlab.freedesktop.org) | `cf2f3b28b660c874ab92619aadca9dcd91761bb4` | 2026-12-16 |
+| matrix-org/matrix-rust-sdk | `037f3f19767cd5455cb9b1cde1a9e293fde219f7` | 2026-12-14 |
+| memorysafety/rav1d | `1cdd04065421c51acf1900a5fbb03dcd4da344ed` | 2026-09-19 (HEAD가 이 날짜) |
+| bitwarden/sdk-internal | `05080a1c309fa0686912473c908e3f2de7e09c49` | 2026-12-17 |
+
+### 17.1 `unsafe` 분포
+
+| 저장소 | 크레이트 | 줄 수 | unsafe 블록 | 0인 크레이트 | 집중 위치 |
+|---|---|---|---|---|---|
+| matrix-rust-sdk | 28 | 156,547 | 12 | 26 | 전부 FFI 크레이트: `matrix-sdk-ffi` 8, `matrix-sdk-crypto-ffi` 4 |
+| sdk-internal | 81 | 330,231 | 22 (+fn 2) | 78 | `bitwarden-access-connector` 17, `bitwarden-uniffi` 4, `bitwarden-ffi` 1 |
+| application-services | 89 | 232,559 | 78 (+fn 6, impl 13) | 81 | `components/support/rc_crypto/nss` 74 (NSS C 라이브러리 바인딩) |
+| ferrostar | 3 | 12,253 | 0 | 3 | 없음. `common/Cargo.toml`에 `[workspace.lints.rust] unsafe_code = "forbid"` 선언(개별 크레이트가 상속하는지는 미확인) |
+| gst-plugins-rs | 83 | 461,401 | 339 (+fn 50, impl 120) | 50 | `net/ndi` 63, `net/rtp` 61, `net/udp` 46, `generic/threadshare` 42 |
+| rav1d | (저장소 전체) | 60,229 | 302 (+fn 290, impl 23) | — | `src/` 수동 집계는 55,099줄에 `unsafe` 토큰 491개(약 0.9%, 줄 비율이 아니라 토큰 대비 줄이라 §7의 Bun 비율과 정의가 다르다) |
+
+- sdk-internal의 `bitwarden-access-connector`(17블록)가 무엇을 하는 크레이트인지는 읽지 않았다. 따라서 "unsafe는 FFI 경계에 모인다"는 matrix(12/12)와 application-services(74/78)에는 맞고 sdk-internal에는 일부만 맞다.
+- gst-plugins-rs `threadshare` 실행기 파일별 `unsafe {` 개수: `async_wrapper.rs` 10, `scheduler.rs` 1, `task.rs` 1.
+
+### 17.2 UniFFI 사용 비교 (`grep` 줄 수, 매크로가 만드는 것은 제외)
+
+| 저장소 | UniFFI 버전 | `uniffi::export` | Object | Record | Enum | Error | callback_interface | `with_foreign` | `async_runtime` | `.udl` 파일 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| matrix-rust-sdk | 0.32.2 (`Cargo.toml:120`) | 14 | 80 | 183 | 170 | 34 | 66 | 2 | 3 | 1 |
+| sdk-internal | `=0.33.0` 정확 고정 (`Cargo.toml:172`) | 70 | 37 | 205 | 57 | 25 | 1 | 11 | 46 | 0 |
+| application-services | uniffi-rs git rev `81c5d86c…` (`Cargo.toml:169`, 주석: 0.31 기반 실험적 ffi) | 79 | 21 | 101 | 47 | 19 | 5 | 3 | 0 | 13 |
+| ferrostar | 0.31.1 (`common/Cargo.toml` workspace) | 36 | 13 | 28 | 22 | 6 | 0 | 7 | 0 | 0 |
+
+- matrix의 `export` 수가 낮은 것은 `matrix-sdk-ffi-macros`가 `cfg_attr(not(wasm), uniffi::export(async_runtime = ...))`를 감싸 생성하기 때문이다(`matrix-sdk-ffi-macros/src/lib.rs:61,141,194`).
+- 네 저장소가 UniFFI 버전을 서로 다르게 관리한다. 정확 고정(`=`), 호환 범위, git rev 고정, 워크스페이스 단일 선언이다. 고정 정책의 장단은 읽은 범위에서 판정하지 않았다.
+
+### 17.3 모바일 SDK 4종: 비동기·오류·크기
+
+- **matrix-rust-sdk — 코어가 tokio를 소유하고 FFI 크레이트가 핸들을 쓴다.** `bindings/matrix-sdk-ffi/src/runtime.rs`의 `get_runtime_handle()`은 non-wasm에서 `async_compat::get_runtime_handle()`을 부르고(문서 주석 15–18줄) wasm에서는 `spawn`·`block_on`·`enter`가 더미인 `Handle`을 둔다. `client.rs`는 `get_runtime_handle().spawn(...)`의 결과를 `TaskHandle`로 감싸 호스트에 돌려준다(`client.rs:997,1027,1053`). `unsafe` 예: `timeline/mod.rs:1151` `Arc::from_raw(Arc::into_raw(arc) as _)`, `room_list.rs:243-304` `addr_of_mut!`·`assume_init`. 이 `unsafe`의 안전 근거 주석은 읽지 않았다. 개발 프로파일은 `debug = 0`, 별도 `reldev` 프로파일 주석이 "디버그 빌드의 크기를 10%로 줄여 실기기 반복 속도를 높인다"는 취지다(`Cargo.toml` `[profile.reldev]` 주석). release 프로파일은 읽지 않았다. 빌드는 `xtask`가 한다(`xtask/src/kotlin.rs`가 Android 타깃별 빌드 함수 호출).
+- **sdk-internal(Bitwarden) — 크기보다 보안을 한 크레이트에서만 우선한다.** `[profile.release]`는 `codegen-units = 1`, `lto = true`, `opt-level = "z"`이다. 그런데 `bitwarden-crypto`만 `opt-level = 3`으로 올리고 주석이 "크기가 약 0.1MB 늘지만 키 같은 민감값의 스택 복사가 남지 않도록 인라인을 늘린다"고 적는다. 효과는 측정하지 않았다. `bitwarden-uniffi/src/android_support.rs:22,73-88`은 `JavaVM::from_raw`와, 상수·타입 이름(`JNI_GET_JAVA_VMS`, `JniGetCreatedJavaVms`)으로 보아 라이브러리에서 JVM 목록 심볼을 찾아 쓰는 코드다. 오류는 `bitwarden-uniffi-error`가 `OnceLock`에 변환 함수를 두고 `uniffi::custom_type!` 안의 결과를 `convert_result`로 바꾼다. 주석: 오류 타입이 맞지 않으면 UniFFI가 오류를 돌려주지 않고 패닉한다(`bitwarden-uniffi-error/src/lib.rs`).
+- **application-services — 네트워크를 호스트가 등록한다.** `components/viaduct/src/backend.rs:15` `trait Backend: Send + Sync + 'static`, `:19` `static REGISTERED_BACKEND: OnceLock<Arc<dyn Backend>>`. `tokio`는 `components/support/viaduct-backend-rust/Cargo.toml:15`(`rt-multi-thread`)에만 있고 나머지 컴포넌트의 `async fn`은 24곳이다. `Mutex`/`RwLock` 줄은 136. 릴리스는 `opt-level = "s"`, `debug = true`, `lto = "thin"`. 크레이트 89개를 `megazords/`(`full`, `ios-rust`, `cirrus`, `nimbus-experimenter` 디렉터리)로 묶는 구조로 보이나 그 내부는 읽지 않았다.
+- **ferrostar — 코어가 네트워크도 런타임도 소유하지 않는다.** `common/ferrostar` 의존성에 tokio나 HTTP 클라이언트가 없다(`geo`, `jiff`, `polyline`, `serde*`, `thiserror`, `uniffi` 등, wasm 관련은 optional). 요청은 `RouteRequestGenerator`(`routing_adapters/mod.rs:91`, `Send + Sync`)가 만들고 응답은 `RouteResponseParser::parse_response(Vec<u8>)`(`:110`)가 해석하며 전송은 호스트가 맡는 구조로 읽힌다. `with_foreign` trait이 `navigation_session/mod.rs:18`, `caching/mod.rs:20`, `deviation_detection.rs:217`에도 있다. 배포는 `Package.swift:12-24`가 로컬 xcframework 경로와 릴리스 URL+checksum을 분기한다. `android/`, `apple/`, `react-native/`, `web/` 디렉터리와 `android.yml`·`ios.yml`·`ios-release.yml`·`wasm-js.yml`·`rust.yml` 워크플로가 있다. 릴리스는 `opt-level = "s"`, `lto = "thin"`.
+
+### 17.4 미디어 2종
+
+- **gst-plugins-rs `generic/threadshare`.** 문서 주석(`runtime/executor/mod.rs:10-25`): 실행기는 `Context`의 집합이고 각 `Context`는 이름으로 식별되며 전용 스레드에서 루프를 돈다. 요소 구현은 `PadSrc`·`PadSink`를 쓴다. `executor/`에 `reactor`·`scheduler`·`timer`·`task`·`async_wrapper`가 따로 있고 의존성에 `async-task`, `polling`, `flume`, `slab`, `concurrent-queue`가 있다. `async_wrapper.rs:101,153`에 `ThrottlingHandleWeak`/`Throttling::current()`가 나온다. 이름은 "throttling"이지만 동작은 읽지 않았다. 이 구조가 TV 미디어 파이프라인의 스레드 수를 줄이는 효과를 냈는지는 측정하지 않았다.
+- **rav1d.** README: 안정 컴파일러에서 x86·x86_64·aarch64를 빌드하고 arm·riscv64는 nightly가 필요하다. `asm` 기능이 기본이며 x86은 `nasm`이 필요하다. `Cargo.toml:41-48` 기본 기능에 `asm`, `asm_arm64_dotprod/i8mm/sve2`, `bitdepth_8`, `bitdepth_16`이 있다. `[profile.dev] panic = "abort"`, `crate-type = ["staticlib", "rlib"]`. `src/`에 `.S`·`.asm` 91개, `.rs` 70개, `.c` 45개가 같이 있다. `.c`가 빌드에 쓰이는지는 읽지 않았다. 즉 Rust로 옮긴 뒤에도 어셈블리 루틴을 유지한다. `src/disjoint_mut.rs`는 서로소 영역의 동시 가변 대여를 허용하는 래퍼이고 디버그 빌드(debug assertions)에서는 가드로 서로소성을 검사한다(문서 주석 1–30줄). `src/ffi_safe.rs`의 `FFISafe<'a, T>`는 Rust 호출자에서 Rust 피호출자로 참조를 `extern "C" fn` 포인터를 거쳐 왕복시키는 타입이다.
+- 성능(dav1d 대비)은 측정하지 않았다.
+
+### 17.5 읽지 못한 것
+
+- 6개 모두 빌드·테스트 미실행. `rav1d`의 이력(전체 clone)은 없다.
+- matrix의 `unsafe` 안전 근거, sdk-internal `bitwarden-access-connector`의 역할, application-services `megazords` 내부, gst `threadshare`의 throttling 동작은 읽지 않았다.
