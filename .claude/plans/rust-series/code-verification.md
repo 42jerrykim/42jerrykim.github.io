@@ -101,3 +101,138 @@
 - 위 개수는 정규식 기반 근사치이며 매크로로 생성된 unsafe는 빠진다.
 - 에러 타입 설계(thiserror/anyhow 사용 분포), 스레드 모델의 상세, CI·테스트 구성은 이번에 **크레이트 tarball에 없는 파일(.github 등)** 때문에 확인하지 못했다. Cargo.toml의 의존성 수준만 확인했다.
 - 코드 미확인 목록은 §1 표 마지막 행을 따른다. 이들을 글에서 다룰 때는 ○로 표기한다.
+
+---
+
+# 2차 확인: 업스트림 저장소 clone 후 소스 읽기 (2026-12-17)
+
+> 1차(위 §1–5)는 crates.io tarball을 grep한 것이었다. 2차는 업스트림 저장소를 `--depth 1`로 clone해 읽은 기록이다.
+> - **빌드·테스트는 하지 않았다.** 이 작업 PC에 `cargo`·`rustc`가 설치되어 있지 않다(`which cargo` 실패). 설치는 외부 파일 다운로드라 사용자 승인 전에는 하지 않았다. 따라서 아래의 "동작한다"류 서술은 없고, 전부 **소스·설정 파일을 읽은 정적 확인**이다.
+> - 집계 방법: 자체 스크립트(`Cargo.toml`이 있는 디렉터리를 크레이트로 보고 `.rs`를 가장 가까운 크레이트에 귀속, `//` 주석 제거 후 정규식으로 `unsafe {`, `unsafe fn`, `unsafe impl`, `unsafe trait`를 셈). **근사치**이며 매크로가 만드는 unsafe, `/* */` 주석 안의 것, `vendor`·`target`·`third_party` 디렉터리는 제외했다. 크레이트 수는 `[package]`가 있는 Cargo.toml 수다.
+> - 의존성 수(`deps`)는 `[dependencies]` 표의 줄 수라서 `workspace = true` 항목은 세지만 대상별(`[target.*.dependencies]`) 표는 빠진다. **참고용으로만** 읽는다.
+> - 표기: ✔(코드) = 이번에 소스에서 확인, ○ = 문서·요약만, **미확인** = 이번에도 못 읽음.
+
+## 6. clone한 저장소와 커밋
+
+| 저장소 | 커밋(전체 해시) | 커밋 날짜 | 비고 |
+|---|---|---|---|
+| mullvad/mullvadvpn-app | `226ae617bc9eed06eddc171826bc88abd78f6176` | 2026-12-16 | |
+| zed-industries/zed | `d4b102c50767f554c14c0744eb3b71f249d33d3a` | 2026-12-17 | gpui는 저장소 밖(아래) |
+| helix-editor/helix | `ffcec2e`(앞 7자리만 기록) | 2026-11-20 | |
+| servo/servo | `bb3656ebbaf978491bde5f8f69b7cb55db350bf2` | 2026-12-17 | |
+| redox-os/redox | `dac4e7e44db1fcbc99f017a6faa773ac9df57b97` | 2026-12-15 | **빌드 시스템(cookbook)뿐, 커널 아님** |
+| redox-os/kernel (gitlab) | `158bc616967e391fb026dc4b2390382b20b7f374` | 2026-12-14 | 커널은 gitlab 별도 저장소라 추가로 clone |
+| oven-sh/bun | `1e1b217e9e616c6527f06b07bed46cd56aac29ff` | 2026-12-17 | |
+| kov/curl | `259d3f0f4c07b5aa3866026a9a06515d796e851b` | 2026-12-16 | |
+| trymirai/uzu | `ac74eb4c5b27060fbd62d4014ed455c793c3ef4f` | 2026-12-17 | |
+| Pumpkin-MC/Pumpkin | `8fd91941b3b5567eb8c8fe4140d39257ba808f13` | 2026-12-17 | |
+| torvalds/linux (sparse: `rust/kernel`, `drivers/android/binder`, `samples/rust`, `Documentation/rust`) | `db76e4b`(앞 7자리만 기록) | 2026-12-16 | `--filter=blob:none --sparse` |
+
+## 7. 프로젝트별 확인 결과
+
+### 7.1 Mullvad VPN ✔(코드)
+
+- **규모:** `Cargo.toml` 워크스페이스 멤버 약 60개 크레이트, `.rs` 657개, 약 155,000줄. unsafe 블록 584 + `unsafe fn` 91 + `unsafe impl` 29. unsafe가 0인 크레이트가 60개 중 37개. **`forbid(unsafe_code)`/`deny`를 거는 크레이트는 0개**(`grep -rn "forbid(unsafe_code)\|deny(unsafe_code)"` 결과 없음, 워크스페이스 `[lints]`에도 `unsafe_code` 없음). ntpd-rs·sudo-rs와 달리 "로직 크레이트에 forbid"를 쓰지 않는다. 글에서 Mullvad를 "unsafe 격리의 모범"으로 쓰면 안 되고 **"OS 경계 크레이트에 unsafe가 몰려 있으나 강제 장치는 없다"** 로 써야 한다.
+- **unsafe 분포:** `talpid-core` 85블록(`src/firewall/`, `split_tunnel/`), `talpid-windows` 68, `talpid-routing` 67, `mullvad-ios` 54(+`unsafe fn` 28), `talpid-winfw` 53, `talpid-wireguard` 45(+21 fn), `mullvad-nsis` 41, `mullvad-daemon` 33. 즉 **OS 접점(방화벽·라우팅·Windows·FFI)** 에 몰려 있다. `mullvad-jni`는 `src/lib.rs`에 2곳뿐이다.
+- **터널 상태 기계:** `talpid-types/src/tunnel.rs:12`의 `TunnelStateTransition`이 `Disconnected`/`Connecting`/`Connected`/`Disconnecting`/`Error` 다섯 상태다. 상태별 파일이 `talpid-core/src/tunnel_state_machine/{disconnected,connecting,connected,disconnecting,error}_state.rs`로 나뉜다. 상태 trait는 `mod.rs:784`의 `trait TunnelState: Send`이고 `handle_event(self: Box<Self>, ...)`가 **자기를 소비하고 다음 상태를 반환**한다(`mod.rs:780-800`). 상태 전이가 소유권 이동으로 표현된 셈이다. 이 기계는 `mod.rs:336` 주석대로 `Stream`을 구현한다.
+- **문서와 다른 점 ① — "액터":** `docs/architecture.md`(○)는 데몬을 액터 시스템이라 설명했다. 코드에서 "actor"라는 단어가 나오는 파일은 `mullvad-daemon/src/device/{mod,service}.rs`, `leak_checker/mod.rs`, `lib.rs`, `management_interface.rs`, `version/check.rs`와 `talpid-core`의 `resolver.rs`·`split_tunnel/macos`·`tunnel_state_machine/mod.rs`뿐이고, **액터 프레임워크 크레이트는 쓰지 않는다**(채널+태스크 패턴으로 직접 구현한 것으로 보이나 전수 확인은 못 함). "액터 시스템"을 프레임워크 이름처럼 쓰지 말고 "채널로 메시지를 주고받는 태스크들"로 쓴다.
+- **문서와 다른 점 ② — Error 상태:** 문서 요약은 "Error에서는 OS가 모든 연결을 차단"이다. 코드는 `error_state.rs:78`에서 `FirewallPolicy::Blocked { allow_lan, allowed_endpoint }`를 적용한다(`firewall/mod.rs:131-136`: "Block all network traffic"). 단 **`allow_lan` 플래그와 `allowed_endpoint`(허용 호스트 하나)가 예외로 열려 있다.** 그리고 `set_firewall_policy`는 `#[cfg(not(target_os = "android"))]`(`error_state.rs:74`)로 **Android에서는 이 경로가 없다**. 타입 정의도 Android에서는 `Disconnected {}`로 달라진다(`tunnel.rs:19-21`). 모바일 시리즈에서 "fail-closed"를 설명할 때 플랫폼별로 구현이 다름을 밝혀야 한다.
+- **오류 타입:** `thiserror`를 쓰는 소스 파일 139개, `anyhow`는 일부 크레이트(`mullvad-api`, `installer-downloader` 등)에서만 쓴다. 라이브러리 성격 크레이트는 `thiserror`, 바이너리 말단은 `anyhow`라는 일반 관례에 맞는다. 로그 출력은 `error.display_chain_with_msg(...)`(`talpid_types::ErrorExt`)로 원인 사슬을 펼친다(`error_state.rs:88` 부근).
+- **관리 인터페이스:** `mullvad-management-interface/Cargo.toml`에 `tonic`·`prost`·`tonic-prost-build`(gRPC). 문서의 "Unix 도메인 소켓 위 gRPC"는 의존성 수준에서는 부합, 소켓 경로 설정 코드는 읽지 않았다(○).
+- **모바일 관련:** 워크스페이스에 `mullvad-jni`(Android), `mullvad-ios`(+`mullvad-ios/uniffi-bindgen`)가 있고 ios 쪽이 `unsafe fn` 28개로 FFI 경계가 두껍다. iOS 바인딩은 **uniffi와 수동 `extern "C"`가 공존**하는지 `mullvad-ios`만으로는 판단하지 않았다(미확인).
+- **스레드·async:** `#[tokio::main]`/`#[tokio::test]` 95곳, `std::thread::spawn`/`thread::Builder` 16곳. 데몬은 tokio가 중심이고 OS 콜백용 스레드가 일부 있다.
+- **CI:** `.github/workflows/`에 `daemon.yml`, `clippy.yml`, `android-*.yml`, `ios-*.yml`, `desktop-e2e-*-nightly.yml`(Linux/macOS/Windows), `cargo-vendor.yml`, `android-reproducible-builds.yml`, `check-changelog.yml`, `code-owner-approval*.yml` 등. 데스크톱 e2e를 야간으로 돌리고 Android 재현 가능 빌드를 CI로 확인한다(워크플로 파일 이름 기준, 내용은 일부만 읽음).
+
+### 7.2 Linux 커널 Rust Binder ✔(코드)
+
+- **C Binder 제거 확인:** `git ls-tree HEAD drivers/android/`가 `Kconfig`, `Makefile`, `binder` 셋뿐이다. `drivers/android/binder.c`는 트리에 **없다**. `Kconfig`에는 `ANDROID_BINDER_IPC_RUST`(`default n`, `depends on MMU, NET, RUST`)만 있다. 문서의 "C Binder 제거"는 이 커밋에서 참이다.
+- **다만 100% Rust는 아니다:** `drivers/android/binder/Makefile`가 `rust_binder_main.o`, `rust_binderfs.o`, `rust_binder_events.o`를 묶는다. `rust_binderfs.c` 820줄, `rust_binder_events.c` 64줄은 **C로 남아 있다**(binderfs와 트레이스 이벤트 glue). `drivers/android/binder/*.rs`는 총 10,476줄(하위 디렉터리 포함).
+- **unsafe:** `drivers/android/binder`에 unsafe 블록 152 + `unsafe fn` 47, `// SAFETY:` 주석 167개. 최다는 `page_range.rs` 58블록(762줄), `rust_binder_main.rs` 31, `trace.rs` 15, `allocation.rs` 13. 즉 **페이지 범위 관리와 모듈 진입·트레이스**에 몰려 있다. 반면 `process.rs`(1,880줄)는 6, `thread.rs`(1,813줄)는 7이라 **핵심 로직은 대부분 안전한 코드**다. 비교용으로 `rust/kernel`(추상화 계층)은 unsafe 블록 1,926 + fn 488, SAFETY 주석 2,309, 62,930줄. 추상화 계층에 unsafe를 모으고 드라이버는 얇게 쓰는 구조가 숫자로 보인다. `samples/rust`는 5블록.
+- **동시성 모델:** `process.rs:456` `inner: SpinLock<ProcessInner>`, `thread.rs:20`에서 `CondVar`·`SpinLock`·`Arc`를 쓴다. `ProcessInner`(`process.rs:116`)는 `RBTree<i32, Arc<Thread>>`, `List<Thread>`, `RBTree<u64, DArc<Node>>`를 들고 있고 **`ListArc`(침습적 리스트 + 참조 카운트)** 가 `node.rs` 18곳, `process.rs` 17곳 등에 쓰인다. 즉 async가 아니라 **스핀락 + 침습적 리스트 + 대기 큐**다. 시리즈 1의 async 편과는 다른 모델이므로 "커널에서는 락 보호 구조체 + 워크큐"라고 따로 써야 한다.
+- **오류 타입:** `error.rs`의 `BinderError { reply: u32, source: Option<Error>, line: ErrorLocation }`. ioctl 반환 errno와 **BR_* 응답 코드를 함께 담고**, `#[track_caller]`로 만든 `Location`(파일:줄)을 보관한다(`error.rs:14-60`). 오류에 발생 위치를 싣는 설계는 글에 쓸 만하다. `Documentation`의 설계 설명은 읽지 않았고 코드만 확인.
+- **문서와 비교:** `rust-architect-lessons.md`의 "(binderfs·workqueue에 unsafe 격리)"는 이번 확인과 **부분적으로만 맞는다**: 가장 큰 unsafe 파일은 `page_range.rs`(페이지 관리)이고 binderfs는 아예 C다. 정정 필요.
+- **미확인:** Rust Binder와 C Binder의 성능·크래시 비교는 하지 않았다. "mainline 병합 시점"은 `git log`를 shallow clone이라 확인하지 못했다(출처 문서 주장 그대로).
+
+### 7.3 Bun ✔(코드)
+
+- **현재 소스가 Rust다:** `README.md:29`가 "written in Rust and powered by JavaScriptCore"라고 적는다. `.zig` 파일 0개, `.rs` 5,539개(약 2,601,000줄), `.c` 139·`.cpp` 531(vendor 제외 아님, `find`로 센 값), `.ts` 20,275. `rust-toolchain.toml`은 `nightly-2026-11-14`(주석: "-Zbuild-std … every build uses", `miri` 포함). 안드로이드 타깃(`aarch64-linux-android`)이 타깃 목록에 있다.
+- **워크스페이스 크기:** `Cargo.toml` `members` 중 `src/` 아래가 144개, 스캔한 `Cargo.toml` 기준 크레이트 153개. 블로그의 "약 100개 크레이트"는 이식 직후 수치로 보이며 **현재 HEAD는 더 많다**(시점 차이, 모순 아님).
+- **unsafe 수치가 다르다:** 블로그 주장은 "Rust 코드의 약 4%가 unsafe(약 13,000개 키워드), 78%는 한 줄". 우리 집계는 `unsafe` 토큰 7,430개, 그것이 든 줄 7,404개로 전체 약 2,601,000줄의 **0.28%**, 블록 4,309 + fn 1,119 + impl 256 + trait 29. **측정 방식(줄 vs 토큰 vs "unsafe 블록 안의 줄"), 시점이 달라 단순 비교는 불가능**하며 4%는 "unsafe 블록 내부 줄 수" 정의일 가능성이 있다(추측, 확인 못 함). 글에서는 "저자 주장 약 4%, 우리가 센 `unsafe` 토큰은 7,430개(2026-12-17 HEAD)"처럼 **둘을 나란히 밝히고** 정의를 적는다.
+- **unsafe 분포:** `bun_runtime` 1,030블록(약 322,000줄), `bun_jsc` 431, `bun_sys` 335, `bun_malloc` 242, `bun_core` 213, `bun_highway` 207, `bun_uws_sys` 138. 크레이트 153개 중 68개가 unsafe 0, **65개가 `forbid(unsafe_code)`** 를 건다(`bun_malloc`도 forbid=1로 잡혔으나 242블록이 있으니 **`forbid`가 `cfg_attr`·특정 모듈 한정일 가능성**이 있어 확인이 필요하다. 스크립트가 `lib.rs`/`main.rs`에서 문자열만 찾았다).
+- **문서와 다른 점:** `PORTING.md`·`LIFETIMES.tsv`는 **이 HEAD 트리에 없다**(`find . -iname 'PORTING*' -o -iname 'LIFETIMES*'` 결과 없음). shallow clone이라 이력은 볼 수 없어 "이식 후 삭제됐는지, 별도 브랜치에 있는지"는 **미확인**이다. 글에서 "저장소에서 볼 수 있다"고 쓰면 안 된다. 대신 `CLAUDE.md`·`AGENTS.md`·`REVIEW.md`가 루트에 있고 `.github/workflows/`에 `rust-lints.yml`, `source-lints.yml`, `freebsd-smoke.yml`, `bun-types.yml`이 있다.
+- **테스트:** `test/` 아래 `*.test.ts`가 4,597개(블로그의 "약 6만 개 테스트"는 파일이 아니라 케이스 수이므로 직접 비교 못 함). TypeScript 테스트가 오라클이라는 구조는 디렉터리로 확인된다.
+- **빌드:** 빌드는 `scripts/build/rust.ts`를 거친다(툴체인 파일 주석). Cargo 직접 빌드가 아니라 **bun 스크립트가 cargo를 감싼다**. 돌려보지 않았다.
+
+### 7.4 kov/curl ✔(코드)
+
+- **구성:** `crates/` 28개, `.rs` 615개, 약 466,800줄(README는 "테스트 포함 약 430,000줄", C는 약 200,000줄이라 주장). unsafe 블록 3,997 + `unsafe fn` 800 + impl 68. unsafe 0 크레이트 4개/28.
+- **격리 장치가 실제로 있다:** 루트 `Cargo.toml:14` `unsafe_code = "deny"`(워크스페이스 린트)이고 `crates/curl-core/src/lib.rs:6`에 `#![forbid(unsafe_code)]`. 허용은 `#![allow(unsafe_code)]`로 모듈 단위로 이름을 걸어 연다(`Cargo.toml:13` 주석, `DESIGN.md:48-49`). 이 장치는 **Mullvad에는 없는 것**이다.
+- **unsafe 분포:** `curl-sys-abi` 1,767블록(+549 fn, 41,703줄), `curl-openssl` 564, `curl-os` 362, `curl-ngtcp2` 220. 즉 **C ABI 층과 TLS/QUIC 백엔드 바인딩**이 전부이고 `curl-core`는 0이다. 설계 문서(`DESIGN.md:9` 표)에 크레이트별 unsafe 사유를 적는다.
+- **오라클과 차이 기록:** `inventory/`(C 트리에서 생성), `SCOPE.md`, `MILESTONES.md`, `DIVERGENCE.md`(1,551줄, 차이마다 고정 테스트 이름). README의 호환 주장은 "C 스위트에서 C 빌드가 통과하는 테스트는 모두 통과, 예외는 96·558번". 성능 표는 "Linux x86_64 0.86–1.11" 등 **저자 측정**이며 우리가 재현하지 않았다.
+- **작성 방식:** README가 "Claude가 Claude Code에서, 메인테이너의 지시·리뷰 하에 약 2,300 커밋, 2026-10-20 시작"이라고 밝힌다(저자 주장). `crates/curl-tool`의 호환 검증은 실행하지 않았다.
+
+### 7.5 Zed ✔(일부)
+
+- **gpui는 저장소 밖으로 나갔다:** 루트 `Cargo.toml:507`이 `gpui = { git = "https://github.com/zed-industries/gpui", rev = "ae352876787d0f3ec39592b7ba8fc6186eb4700e" ...}`로 **별도 저장소를 git 의존**한다. `zed/crates/gpui/`는 없다(`crates/gpui_tokio`만 있음). 따라서 1차의 "gpui 0.3.0 40블록"은 게시본이고 이번 HEAD의 gpui 본체는 **이 clone에 없어 미확인**이다. 글에서 GPUI를 "Zed 저장소의 crates/gpui"라고 쓰면 오류다.
+- **규모:** 크레이트 253개(`.rs` 1,772개, 약 1,711,000줄이나 `[package]`가 없는 곳의 파일은 제외), unsafe 블록 491, unsafe 0 크레이트 210개. `sandbox_linux` 131블록(11,144줄, `seccomp.rs`·`broker.rs`·`supervisor.rs`), `sandbox` 45, `sqlez` 39, `util` 37. `sandbox_linux`는 1차 문서에 없던 **Linux 샌드박스 브로커 설계**(프로세스 감독자 + seccomp)로, 에이전트 실행 격리 사례다. 내용은 파일 목록만 확인했고 **설계는 읽지 않았다**.
+- **async 모델:** 워크스페이스에 `smol`·`async-task`·`futures`·`tokio`가 모두 있다. `gpui_tokio`가 tokio를 별도 크레이트로 연결한다. 오류는 `anyhow` 사용 소스 696개 vs `thiserror` 30개로 **`anyhow`가 압도적**이다(애플리케이션 성격).
+- **원격 편집:** `remote_server`(설명 "Daemon used for remote editing", `src/server.rs` 라이브러리 + `src/main.rs` 바이너리), `remote`, `rpc`, `collab`. 상주 데몬 사례로 쓸 수 있으나 내부는 읽지 않았다(미확인).
+
+### 7.6 Helix ✔(일부)
+
+- 크레이트 14개, `.rs` 247개, 약 108,900줄. unsafe 블록 44 + fn 7. unsafe 0 크레이트 7개/14, `helix-lsp-types`만 `forbid`. unsafe는 `helix-stdx`(20블록: `env.rs`의 `from_encoded_bytes_unchecked`, `faccess.rs`의 Windows ACL 호출), `helix-core` 10, `helix-event` 6(+6 fn, 4 impl).
+- 의존성: `thiserror = "2.0"`(워크스페이스), `anyhow`(core·dap·event·loader·lsp), tokio는 `helix-dap`·`helix-event`·`helix-lsp`에 있다. 즉 **tokio는 LSP/DAP/이벤트에만 한정**되고 편집 코어(`helix-core`)는 동기 코드다. 정확한 호출 구조는 읽지 않았다.
+- CI: `.github/workflows/`에 `build.yml`, `cachix.yml`, `gh-pages.yml`, `release.yml`뿐이다. 1차에서 crates.io는 0.0.0 자리표시라 미확인이던 것을 소스로 확인했다.
+
+### 7.7 Servo ✔(일부)
+
+- 크레이트 92개, 약 602,800줄. unsafe 블록 1,810 + fn 431 + impl 112, **`forbid(unsafe_code)` 크레이트 30개**, unsafe 0 크레이트 62/92. `servo-script` 640블록(약 296,000줄, forbid=1로 잡혔으나 640블록이 있어 Bun과 같은 이유로 **재확인 필요**), `servo-script-bindings` 443(+167 fn), `servo-webgl` 273, `servo-capi`(`ffi/capi`) 120(+85 fn), `servo-fonts` 88, `servoshell` 41, **`servo-media-ohos` 36**(OpenHarmony 미디어 백엔드).
+- 프로세스 간 통신은 `ipc-channel = "0.23"`, 스레드 간은 `crossbeam-channel`(`Cargo.toml:144,71`), HTTP는 hyper+tokio-rustls. `components/constellation`, `components/background_hang_monitor`, `components/paint`가 있다.
+- 툴체인 `rust-toolchain.toml` `channel = "1.99.1"`(stable 고정). CI는 `android.yml`, `ohos.yml`, `linux-arm64.yml`, `windows.yml`, `macos.yml`, WPT(`linux-wpt.yml` 등) 워크플로를 가진다. **Android·OpenHarmony 타깃 CI가 있다**는 점은 모바일 중심 시리즈에 쓸모가 있다. 내용은 파일명만 확인.
+
+### 7.8 Redox ✔(일부)
+
+- `redox-os/redox`(GitHub)는 **빌드 시스템**이다(`README.md`: "This repository is the Build System for Redox OS"). Rust `.rs`는 26개뿐이고 `recipes/`·`config/`가 본체다. **커널 분석에는 쓸 수 없어** gitlab의 `redox-os/kernel`을 따로 clone했다.
+- 커널: 크레이트 3개(`kernel`, `redox_syscall`, `rmm`), 약 51,300줄, unsafe 블록 951 + fn 371. `kernel` 764블록(44,061줄), `syscall` 113, `rmm`(메모리 관리) 74(+54 fn). **unsafe 0 크레이트가 없다**(커널이라 당연). 툴체인 `nightly-2026-05-24`. `src/`에 `scheme/`, `context/`, `memory/`, `sync/`, `arch/` 등. 마이크로커널 구조에서 "스킴(scheme)" 기반 IPC가 `src/scheme/`에 있다는 것까지만 확인(내용 미확인).
+
+### 7.9 Pumpkin ✔(일부)
+
+- 크레이트 29개. `.rs` 2,948개, 약 2,274,000줄이지만 **`pumpkin-data`가 약 1,524,000줄(생성 코드 추정)** 이라 실제 수작업 규모는 훨씬 작다. unsafe 블록 140 + fn 32. 상위: `pumpkin-native-wit-macro` 35, `pumpkin-core` 17, `pumpkin-wasm-host` 17, `pumpkin-data` 16, `pumpkin-worldgen-api` 14.
+- **문서와 다른 점:** 제3자 문서(○)는 "Tokio+Rayon 혼합"이었다. `Cargo.toml:162,181`에 tokio와 rayon이 모두 있어 맞다. 추가로 **`wasmtime = 51.0.1` + `wasmtime-wasi(-http)`** 가 있고 `pumpkin-wasm-host`, `pumpkin-plugin-api/-runtime/-wit` 크레이트가 있다. **플러그인을 Wasm 컴포넌트(WIT)로 로드하는 구조**가 코드에 있으나 제3자 문서에는 없던 내용이다. 내부는 읽지 않았다.
+
+### 7.10 Uzu ✔(일부)
+
+- 크레이트 22개, 약 143,400줄. unsafe 블록 532 + fn 42. **`uzu-engine`이 432블록(74,694줄)** 으로 대부분이고 `legacy/keisoku` 59. 의존성: `uniffi = "0.33.0"`(`tokio` 기능), `napi = "3.16.3"`(`tokio_rt`), `mtl-rs`(Metal), `tokio = "1.53.3"`(`Cargo.toml:133,179-185`). 파이썬(pyo3)은 이 `Cargo.toml` 줄에서는 안 보였다(`legacy/` 크레이트에 있을 수 있으나 미확인).
+- **문서와 다른 점:** README(○)가 말한 바인딩 3종 중 **uniffi·napi는 확인, pyo3는 이 확인에서 못 찾음**. `legacy/` 디렉터리가 있어 구조가 개편되는 중이다. 모바일 시리즈에서 "uniffi로 Swift/Kotlin 바인딩"이라 쓰려면 `uzu-engine` 쪽 사용 코드를 따로 읽어야 한다.
+
+## 8. 1차 문서와 달랐던 점 (2차 추가분)
+
+1. **Mullvad는 `forbid(unsafe_code)`를 쓰지 않는다.** "unsafe를 크레이트 경계로 격리"하는 원칙의 예로는 ntpd-rs·sudo-rs·kov/curl이 적합하고 Mullvad는 "경계에 몰려 있다" 정도.
+2. **Mullvad Error 상태의 차단은 완전하지 않다**(`allow_lan`, `allowed_endpoint` 예외, Android는 다른 경로).
+3. **Binder 전체가 Rust가 된 것이 아니다**(binderfs·이벤트 glue는 C 884줄). Binder의 unsafe 최다 파일은 `page_range.rs`이고 binderfs가 아니다.
+4. **Bun**: `PORTING.md`·`LIFETIMES.tsv`가 HEAD에 없다. 블로그 수치(unsafe 4%, 약 100 크레이트)와 우리 집계(0.28% 줄, 153 크레이트)는 정의·시점이 달라 병기만 해야 한다.
+5. **Zed**: gpui가 별도 저장소로 분리됨. 새 `sandbox_linux`(seccomp 브로커)가 있음.
+6. **Redox 저장소는 커널이 아니다**(빌드 시스템). 커널은 gitlab.
+7. **Pumpkin**: Wasm 플러그인 호스트(wasmtime)가 있음. **Uzu**: pyo3는 미확인.
+8. **kov/curl의 격리 장치(워크스페이스 deny + 모듈 opt-in + core forbid)는 문서화된 설계이고 코드로 확인됨**: 시리즈 2에서 "unsafe 예산" 설계 사례로 가장 강하다.
+
+## 9. 빌드·테스트 결과
+
+**실행하지 못했다.** 이유: 이 PC에 Rust 툴체인이 없다. 필요한 툴체인은 저장소마다 다르다(Bun `nightly-2026-11-14`, Redox 커널 `nightly-2026-05-24`, Servo `1.99.1`). Linux 커널은 `make LLVM=1 rust/…` 계열이 필요하고 Binder는 `CONFIG_ANDROID_BINDER_IPC_RUST`·커널 .config가 있어야 한다. Zed·Servo·Bun은 시스템 라이브러리·대용량 의존성(Bun은 JavaScriptCore, C++ 의존 포함) 때문에 전체 빌드가 현실적이지 않을 수 있다. 가능성이 높은 후보는 **Helix(`cargo test -p helix-core`), kov/curl의 `curl-core` 단위 테스트, Mullvad의 일부 크레이트(`cargo test -p talpid-types`)** 이고, `rustup` 설치(외부 다운로드)를 승인받은 뒤 시도한다. 그때까지 **"빌드 확인"·"테스트 통과"로 표기하면 안 된다.**
+
+## 10. 목차 영향 제안 (큰 변경은 반영 전 확인 필요)
+
+본문 목차 파일은 **수정하지 않았다.** 아래는 근거와 함께한 제안이다.
+
+| 제안 | 근거 | 영향 편 | 크기 |
+|---|---|---|---|
+| Mullvad를 "unsafe 격리 모범"으로 쓴 부분을 "상태 기계 + 경계 집중, 강제 장치 없음"으로 정정 | §7.1 | S1 52편, `rust-architect-lessons.md` 원칙 3 | 작음(문구) |
+| Binder 서술 정정: Rust 모듈 + C glue 884줄, unsafe 최다는 `page_range.rs` | §7.2 | S1 24편, S2 20·29편 | 작음 |
+| Bun 수치는 "저자 주장 / 우리 집계"를 병기, `PORTING.md` 직접 열람 불가 표시 | §7.3 | S2 16·17·22편 | 작음 |
+| kov/curl의 unsafe 예산 장치(workspace deny, 모듈 opt-in, core forbid)를 S2 설계 편의 대표 예제로 승격 | §7.4 | S2 07·08편 또는 설계 편 | 중간(편 내용 재배치) |
+| GPUI 서술에서 "Zed 저장소 내 crates/gpui" 표현 제거, 별도 저장소 `zed-industries/gpui` 링크 | §7.5 | S1 해당 편 | 작음 |
+| Zed `sandbox_linux`(seccomp 브로커)를 에이전트/플러그인 격리 사례로 추가 | §7.5 | S1 37–44 중 보안 편 | 작음, 내용을 읽은 뒤 결정 |
+| Servo의 Android·OpenHarmony CI를 "모바일/TV 플랫폼 이식" 사례로 추가 | §7.7 | S1 모바일 Part | 작음 |
+| **(큰 변경 후보) 커널 Rust 편에 "비 async 동시성(스핀락·침습적 리스트)" 절 추가** | §7.2 | S1 24편 | **중간 — 사용자 확인 필요** |
+
+범위 밖으로 남은 항목: Binder 성능, Zed `sandbox_linux`·`remote_server` 내부, Redox 스킴 IPC 내부, Uzu의 pyo3, Pumpkin Wasm 호스트 내부, Mullvad 방화벽 구현, 그리고 §9의 모든 빌드·테스트.
