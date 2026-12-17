@@ -42,6 +42,7 @@
 - **연결:** 37~44편의 총론, 시리즈 2 14편.
 
 ## Part 7. 플랫폼 서비스 설계 심화
+- **추가 소절 "읽기 틀 7항목"(2026-12-17, 근거 architecture-matrix.md):** 공개 프로젝트를 읽는 고정 틀로 (A) 계층·의존 방향 (B) 상태 소유·경계 타입 (C) 오류 전파 (D) 동시성·취소 (E) 영속화·호환성·버전 (F) 테스트 (G) 설계의 대가를 쓴다. 의존 방향은 Cargo.toml을 파싱해 직접 확인한다(예: Mullvad는 `talpid-*` → `mullvad-*` 의존이 `tunnel-obfuscation` 한 곳뿐, Servo는 `layout → script`).
 
 ### 37. 프로세스·스레드·async 모델 (`process-thread-async-model`)
 - **다룰 내용:** 서비스를 프로세스로 분리할지, 스레드 vs async, tokio `current_thread`와 멀티스레드 선택, 블로킹 호출 격리, 저사양 단말에서의 런타임 비용.
@@ -171,6 +172,7 @@
 - **예제·사례:** 순수 코어 크레이트 + 환경 포트(trait) + 얇은 바이너리로 나눈 작은 서비스를 직접 구현해 `cargo test`로 코어를 하네스 없이 검증. 사례 분석은 [rust-architect-lessons.md](rust-architect-lessons.md)·[case-design-analysis.md](case-design-analysis.md)에서 가져오되 읽지 못한 부분은 "읽지 못함"으로 표기.
 - **검증:** 사례 수치는 출처의 주장으로 표기, 직접 빌드하지 않은 프로젝트는 명시. 예제는 CI.
 - **연결:** 16편, 36편, 37~44편(관점 심화와 중복하지 않고 "코드 구조 읽는 법"에 한정), 48편, 시리즈 2 11·22편.
+- **추가(2026-12-17, 근거 architecture-matrix.md §9):** 8개 저장소 비교표(계층·상태·오류·동시성·영속화·테스트·결정 기록·문서 불일치)를 본문의 중심 자료로 쓴다. 표의 "—"(미확인 칸)는 지우지 않고 남긴다. 문서-코드 불일치 4건(Mullvad, Servo, matrix, app-services)을 "문서도 가설로 읽는다" 사례로 쓴다.
 
 ### 53. 캡스톤: 플랫폼 서비스와 SDK (`capstone-platform-service-and-sdk`) — [유지 확정]
 - **다룰 내용(현재 안):** Rust 플랫폼 서비스(호스트·QEMU에서 실행 가능) + 공유 코어 SDK(UniFFI) + 미디어 요소를 D1–D10으로 설계·구현·검증.

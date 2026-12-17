@@ -197,7 +197,7 @@
 - **예제·사례:** 공개 소스의 작은 부분(예: 프로세스별 상태 소유권, 오류 경로 정리)을 읽는 분석과 유사 구조의 미니 예제(C의 `goto` 정리 체인 → Rust의 `Drop`). 코드 전체 재현은 범위 밖.
 - **검증:** 인용 수치(천 줄당 약 3.1건 취약점, 7.4 병합 등)는 집필 시 원문(LWN 기사 2건, 병합 보도) 재확인. 미니 예제는 호스트 테스트.
 - **연결:** 시리즈 2 20·29편에서 전환·컷오버 관점으로 재해석(특히 "알고리즘이 같아도 락·지연 특성이 달라져 회귀가 난다").
-- **추가(2026-12-17, 근거 rust-architect-lessons.md §8.7):** 락 순서 대조: Redox 커널은 락 레벨을 타입으로 검사(`sync/ordered.rs`)하지만 Linux `rust/kernel`에 같은 장치가 있는지는 `sync` 디렉터리를 읽지 않아 **미확인**(추정 "없음")이다. 대조는 "확인된 Redox" 대 "미확인 Linux"로 쓰고 단정하지 않는다. Redox의 `State::Waiting{canceling}`(`scheme/user.rs:52-62`)처럼 취소를 요청 상태에 넣는 설계도 비교 소재다.
+- **추가(2026-12-17, 근거 rust-architect-lessons.md §8.7):** 락 순서 대조: Redox 커널은 락 레벨을 타입으로 검사(`sync/ordered.rs`)하지만 Linux `rust/kernel/sync`에는 파일 목록 기준으로 컴파일 시간 락 레벨 타입이 보이지 않고(`lockdep.rs`·`locked_by.rs`·`LockClassKey`만 확인, 내용은 미확인) Binder는 락 순서를 주석 규약(`page_range.rs:8-12`: mmap 락 → 스핀락 → LRU 스핀락, shrinker는 trylock)으로 두고 런타임 lockdep에 맡긴다. 노드 데이터는 소유 프로세스의 락으로 보호하는 `LockedBy<NodeInner, ProcessInner>`(`node.rs:207`)다. 대조는 "Redox: 타입으로 강제" 대 "Binder: 주석 + 런타임 lockdep"로 쓴다(근거 architecture-matrix.md §3). Redox의 `State::Waiting{canceling}`(`scheme/user.rs:52-62`)처럼 취소를 요청 상태에 넣는 설계도 비교 소재다.
 
 ### 25. DRM GPU 드라이버 (`drm-gpu-drivers-tyr-nova`)
 - **다룰 내용:** Rust GPU 드라이버 동향: Arm Mali용 Tyr(Collabora 주도, 초기 실험 단계, C Panthor와 같은 GPU 지원 목표) [K4], NVIDIA Nova [K5]. 모바일/TV SoC GPU와의 연결(Mali 계열이라는 사실 관계만).

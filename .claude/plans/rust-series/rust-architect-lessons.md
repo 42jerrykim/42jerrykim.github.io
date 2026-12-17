@@ -387,3 +387,7 @@ Actix, Rocket, Leptos, AppFlowy, ArtCraft, iced, slint, Ribir, freya(웹·GUI �
 5. **미디어 재작성에서 어셈블리는 남는다.** rav1d는 91개의 `.S`/`.asm`을 유지하고 `asm` 기능을 기본으로 켠다. "C 코덱을 순수 Rust로 대체"로 쓰면 틀린다. 안전한 병렬 접근은 `DisjointMut`가 디버그 검증 + 릴리스 비검사로 처리한다.
 6. **미디어 파이프라인의 스레드 모델은 직접 만든 실행기가 될 수 있다.** gst `threadshare`는 `Context`마다 전용 스레드 루프를 두고 reactor·scheduler·timer를 자체 구현한다. 효과(스레드 수·지연)는 미측정.
 7. **원칙 8("속도는 설계에서 나온다")은 여전히 미검증이다.** rav1d·gst는 구조만 읽었고 성능 측정이 없다.
+
+## 10. 대표 8개 저장소 심층 읽기 결과 (2026-12-17)
+
+[architecture-matrix.md](architecture-matrix.md) §9 참조. 요약: 원칙 1은 "확인(조건부)"로 올렸고(코어가 포트 trait을 정의하고 구현을 별도 크레이트에 두는 사례 4개), 원칙 5·8·9는 미검증으로 남는다. 새 후보 원칙 12–14는 저장소 2–4개 근거의 "관찰된 패턴"이며 §5에는 넣지 않았다.

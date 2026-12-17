@@ -380,3 +380,13 @@
 
 - 6개 모두 빌드·테스트 미실행. `rav1d`의 이력(전체 clone)은 없다.
 - matrix의 `unsafe` 안전 근거, sdk-internal `bitwarden-access-connector`의 역할, application-services `megazords` 내부, gst `threadshare`의 throttling 동작은 읽지 않았다.
+
+## 18. 6차 확인 (2026-12-17): 대표 8개 저장소 심층 읽기
+
+방법과 결과는 [architecture-matrix.md](architecture-matrix.md)에 있다. 이 절은 정정 사항만 적는다.
+
+- **Binder:** §7.2(24편)에서 "Linux `rust/kernel` 락 순서 타입 미확인"이던 것을 "컴파일 시간 레벨 타입은 파일 목록 기준으로 없음, 런타임 lockdep `LockClassKey`와 `LockedBy`가 있음"으로 갱신했다(`lockdep.rs` 내용은 미확인).
+- **Servo:** 앞선 "Servo 샌드박스 격차"(§8.6)는 유지하되, 계층 확인에서 `servo-layout → servo-script` Cargo 의존(`layout/Cargo.toml:55-56`)을 새로 확인했다.
+- **matrix-rust-sdk:** `ARCHITECTURE.md`의 `matrix-sdk-crypto-ffi` 서술("wasm-bindgen")이 `Cargo.toml`(`cdylib`·`staticlib`, `uniffi`)과 맞지 않는다.
+- **application-services:** ADR 0010(Accepted, 2026-10-14)의 `TaskRunner`가 `components` 코드에 없다(검색 0건).
+- **새 clone 없음.** 모두 기존 `rust-verify-src*` 디렉터리를 읽었다. 빌드·테스트 미실행.
