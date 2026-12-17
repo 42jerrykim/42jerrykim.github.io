@@ -250,3 +250,44 @@
 | 커널 Rust 편에 "비 async 동시성(스핀락·침습적 리스트)" 절 추가 | §7.2 | S1 24편 | 중간. **사용자 승인 후 `detail-s1-part-0-5.md`·`series-1-rust-programming.md`에 반영함** |
 
 범위 밖으로 남은 항목: Binder 성능, Zed `sandbox_linux`·`remote_server` 내부, Redox 스킴 IPC 내부, Uzu의 pyo3, Pumpkin Wasm 호스트 내부, Mullvad 방화벽 구현, 그리고 §9의 모든 빌드·테스트.
+
+---
+
+# 3차 확인: `unsafe`를 쓰지 않는 소규모 프로젝트와 의존성의 `unsafe` (2026-12-17)
+
+> 질문: "`unsafe` 없이 개발된 프로젝트가 있는가". 소규모 CLI 6개를 `--depth 1`로 clone(`core.autocrlf=false`)해 자체 코드의 `unsafe`와 `unsafe_code` 린트를 확인하고, 그중 0인 2개는 `cargo metadata`(필터 `x86_64-pc-windows-msvc`)로 의존성 그래프를 뽑아 의존 크레이트의 `unsafe`까지 세었다. 빌드·테스트는 하지 않았다. 집계는 정규식 근사치이며 §6의 방식과 같다(`unsafe {`, `unsafe fn`, `unsafe impl`, `unsafe trait`, `//` 주석 제거).
+> 의존성 집계 방식: 일반·빌드 의존(dev 제외)으로 닿는 패키지의 소스 전체를 센다. **활성화되지 않은 `cfg`·기능 플래그의 코드도 포함하므로 상한에 가깝고**, `windows`·`windows-sys`는 자동 생성 바인딩이라 숫자가 부풀려진다.
+
+## 12. 자체 코드
+
+| 프로젝트(커밋, 날짜) | `.rs` 파일 / 줄 | `unsafe` 블록·fn·impl·trait | `unsafe_code` 린트 |
+|---|---|---|---|
+| sharkdp/bat (`b6818f5`, 2026-12-16) | 68 / 22,453 | **0** | **`#![deny(unsafe_code)]`** (`src/lib.rs:22`, `src/bin/bat/main.rs:1`) |
+| XAMPPRocky/tokei (`c14f744`, 2026-09-06) | 25 / 5,025 | **0** | 없음 |
+| sharkdp/fd (`d5e5384`, 2026-12-07) | 25 / 9,545 | 1블록(`src/exit_codes.rs`) | 없음 |
+| casey/just (`856a2d5`, 2026-12-16) | 281 / 67,615 | 3블록(`src/signals.rs`) | 없음 |
+| ajeetdsouza/zoxide (`155acd3`, 2026-12-03) | 25 / 2,874 | 2블록(`src/main.rs`) | 없음 |
+| sharkdp/hyperfine (`c516152`, 2026-10-09) | 45 / 8,802 | 18블록 + fn 2(`src/timer/*`: Windows·Linux·macOS 카운터) | 없음 |
+
+- **프로젝트 전체에서 `unsafe`가 0이고 린트로 막은 사례: bat.** 린트는 `deny`라서 항목에 `#[allow(unsafe_code)]`를 달면 풀 수 있다(`forbid`보다 약함). 이번에는 `#[allow(unsafe_code)]`를 따로 grep하지 않았다.
+- **0이지만 린트는 없는 사례: tokei.** 지금 0일 뿐 강제 장치는 없다.
+- 나머지 4개는 **시그널·종료 코드·플랫폼 타이머** 같은 OS 접점에 1–18블록이다. 앞 절의 "`unsafe`는 OS 접점에 몰린다"와 같은 모양이다.
+- 위 6개는 내가 고른 소규모 CLI이며 **대표 표본이 아니다.** "작은 프로젝트는 `unsafe`가 없는 경우가 흔하다"는 추정의 근거로는 6개 중 2개(bat, tokei)가 0이었다는 것뿐이다.
+
+## 13. 의존성까지 포함하면 (bat·tokei)
+
+| 대상 | 의존 패키지 수 | `unsafe`가 있는 패키지 | 의존성의 `unsafe` 합계(상한) | 의존성 총 줄 수 |
+|---|---|---|---|---|
+| bat 0.27.0 | 253 | 144 | 494,798 | 약 6,506,000 |
+| tokei 15.0.0 | 141 | 81 | 13,613 | 약 2,322,000 |
+
+- bat은 합계의 대부분이 `windows` 0.56·0.57(각 약 23만)과 `windows-sys` 0.61.2(약 1.25만)로, **생성된 OS 바인딩이다.** 그 밖의 큰 항목은 `libc` 791, `hashbrown` 454, `zlib-rs` 453, `sysinfo` 353, `memchr` 333, `bytemuck` 312.
+- tokei도 `windows-sys` 3개 버전(각 약 2,500–3,600)이 최상위이고 `hashbrown` 454, `memchr` 325, `lock_api` 291, `encoding_rs` 264, `aho-corasick` 227 순이다.
+- 필터는 Windows MSVC 타깃이라 `windows*` 크레이트가 포함되고 Linux·macOS 타깃에서는 다른 크레이트(`libc` 등)가 잡힌다. **타깃을 바꾸면 숫자가 달라진다.** 같은 바이너리라도 실제로 컴파일되는 `unsafe`는 위 상한보다 훨씬 적다.
+- 결론: **"내 코드에는 `unsafe`가 0"과 "빌드 결과물에 `unsafe`가 0"은 전혀 다른 말이다.** 표준 라이브러리와 `memchr`·`hashbrown`·`libc`·OS 바인딩이 `unsafe`를 떠맡는 구조다.
+
+## 14. 글에서 쓸 때
+
+- 쓸 수 있는 문장: "bat은 2026-12-16 커밋 기준 자체 코드 22,453줄에 `unsafe`가 0이고 `deny(unsafe_code)`로 막는다. 의존성 253개 중 144개에는 `unsafe`가 있다(우리 집계, Windows MSVC 타깃 그래프)."
+- 쓰면 안 되는 문장: "bat은 `unsafe` 없이 만들어졌다"(의존성 포함이면 거짓), "작은 Rust 프로젝트는 대개 `unsafe`가 없다"(표본 6개, 내가 고름).
+- 미확인: bat·tokei의 `#[allow(unsafe_code)]` 유무, 의존성 중 실제 컴파일되는 `unsafe` 수(`cargo-geiger` 등은 설치·실행하지 않았다), Linux·macOS 타깃 그래프.
