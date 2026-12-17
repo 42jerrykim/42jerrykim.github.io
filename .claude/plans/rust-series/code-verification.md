@@ -291,3 +291,22 @@
 - 쓸 수 있는 문장: "bat은 2026-12-16 커밋 기준 자체 코드 22,453줄에 `unsafe`가 0이고 `deny(unsafe_code)`로 막는다. 의존성 253개 중 144개에는 `unsafe`가 있다(우리 집계, Windows MSVC 타깃 그래프)."
 - 쓰면 안 되는 문장: "bat은 `unsafe` 없이 만들어졌다"(의존성 포함이면 거짓), "작은 Rust 프로젝트는 대개 `unsafe`가 없다"(표본 6개, 내가 고름).
 - 미확인: 의존성 중 실제 컴파일되는 `unsafe` 수(`cargo-geiger` 등은 설치·실행하지 않았다), Linux·macOS 타깃 그래프.
+
+## 15. `cargo-geiger` 재집계 (2026-12-17)
+
+> §13의 정규식 집계를 `cargo-geiger` 0.14.0(`cargo install cargo-geiger --locked`, rustc/cargo 1.100.1)으로 다시 했다. 명령: `cargo geiger --target <타깃> --output-format Json`, 대상은 §12와 같은 커밋(bat `b6818f5`, tokei `c14f744`). 빌드·테스트는 하지 않았다.
+> **지표가 다르다:** geiger의 "used"는 컴파일러가 실제로 쓰는 파일의 `unsafe` 함수·식(expr)·impl·trait·메서드 수를 합친 값이고(`unsafety.used.*.unsafe_`), §13의 "소스 전체의 `unsafe` 블록·fn·impl·trait" 정규식 값과 **단위가 같지 않다**(식과 함수를 함께 센다). 두 값을 서로 빼거나 같은 표에 섞지 않는다. "all-incl-unused"는 used+unused 합이다.
+> **파싱 실패:** geiger가 `syn` 오류로 읽지 못한 파일이 있다. bat Windows·Linux 모두 3건(예: `signal-hook-registry-1.4.8/src/lib.rs`는 `expected ;`), tokei 2건(예: `syn-2.0.87/tests/test_item.rs`는 `inherent impls cannot be negative`). 이 파일들의 `unsafe`는 **집계에서 빠졌다**(수와 영향은 확인하지 못함).
+
+| 대상 | 타깃 | 의존 패키지(geiger) | used `unsafe`가 있는 패키지 | used 합계 | used+unused 합계 | 자체 코드 used | 자체 크레이트 `forbid` |
+|---|---|---|---|---|---|---|---|
+| bat | x86_64-pc-windows-msvc | 226 | 117 | 137,208 | 2,988,347 | **0** | False |
+| bat | x86_64-unknown-linux-gnu | 208 | 105 | 45,322 | 85,001 | **0** | False |
+| tokei | x86_64-pc-windows-msvc | 91 | 52 | 13,969 | 16,611 | **0** | False |
+| tokei | x86_64-unknown-linux-gnu | 86 | 49 | 13,760 | 29,062 | **0** | False |
+
+- **`forbid`가 False인 이유:** bat은 `deny(unsafe_code)`라서 geiger의 `forbids_unsafe`(= `forbid` 속성 기준)에 잡히지 않는다. §12의 "deny, forbid가 아님"과 일치한다.
+- **의존성 중 `forbid(unsafe_code)`를 거는 패키지:** bat 39개, tokei 10개(타깃 무관).
+- **타깃에 따라 크게 달라진다:** bat은 Windows에서 `windows` 0.57.0 하나가 used 81,060이고(생성 바인딩) Linux에서는 빠져 합계가 137,208 → 45,322로 줄어든다. 상위 항목(Linux): `unsafe-libyaml` 0.2.11(14,705), `zlib-rs` 0.6.8(2,932), `memchr` 2.8.3(2,138), `sysinfo` 0.33.1(2,114), `hashbrown`(버전별 약 1,500), `aho-corasick` 1.1.5(1,097). tokei는 두 타깃이 거의 같다(상위: `memchr` 2,111, `hashbrown` 0.14.5 1,502, `aho-corasick` 1,097, `parking_lot_core` 1,054, `encoding_rs` 844). tokei Windows used 13,969는 §13의 정규식 소스 전체 합 13,613(상한)과 우연히 비슷할 뿐 같은 지표가 아니다.
+- **§13과 달라진 점:** 의존 패키지 수가 253/141(`cargo metadata`)에서 226/91(geiger, Windows)로 줄었다. geiger는 대상 타깃·기능에 실제로 연결된 패키지만 센다(정확한 차이 원인은 확인하지 않음).
+- **글에서 쓰는 방법:** 자체 코드 0은 그대로. 의존성은 "geiger가 센 used 값(타깃 명시)"으로 쓰고 §13의 상한 수치는 "정규식 상한"으로만 인용한다. 예: "bat(2026-12-16 커밋)은 Linux x86_64 타깃에서 의존 208개 중 105개가 `unsafe`를 쓰고(cargo-geiger 0.14.0 used 합계 45,322), 자체 코드는 0이다. geiger가 파싱하지 못한 파일 3개는 빠져 있다."

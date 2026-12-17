@@ -128,10 +128,10 @@
 - **예제·사례:** C 포인터 산술 → unsafe → 안전 API로 감싸기. pVM 펌웨어의 MMIO·공유 메모리 `unsafe` 필요성 인용 [A5]. 참고: *Learn Rust the Dangerous Way* [L2].
 - **추가 절 "`unsafe`가 없는 프로젝트는 있는가, 있다면 어디까지가 0인가"(2026-12-17, 근거 code-verification.md §12–14):**
   - **자체 코드 0:** bat(22,453줄, `#![deny(unsafe_code)]`가 `src/lib.rs:22`·`src/bin/bat/main.rs:1`에 있고 `allow(unsafe_code)`로 푼 곳 없음)과 tokei(5,025줄, 린트 없음). 나머지 소규모 CLI 4개(fd 1블록, just 3, zoxide 2, hyperfine 18)는 시그널·종료 코드·플랫폼 타이머 같은 OS 접점에 `unsafe`가 있다.
-  - **의존성까지 포함하면 0이 아니다:** Windows MSVC 타깃 그래프에서 bat은 의존 253개 중 144개, tokei는 141개 중 81개가 `unsafe`를 가진다(상한 집계, 자동 생성 `windows*` 바인딩이 대부분. `libc`·`hashbrown`·`memchr`가 뒤를 잇는다). "내 코드가 0"과 "결과물이 0"을 구분하는 것이 이 절의 핵심이다.
+  - **의존성까지 포함하면 0이 아니다(`cargo-geiger` 0.14.0 재집계, code-verification.md §15):** Linux x86_64 타깃에서 bat은 의존 208개 중 105개가 `unsafe`를 쓰고(used 합계 45,322, `unsafe-libyaml`·`zlib-rs`·`memchr`·`sysinfo`·`hashbrown` 순), tokei는 86개 중 49개(used 13,760)다. Windows MSVC 타깃에서는 bat이 226개 중 117개·137,208로 늘어난다(생성된 `windows` 바인딩 하나가 81,060). **타깃을 밝혀야 하는 수치다.** geiger가 파싱하지 못한 파일(bat 3, tokei 2)은 빠져 있다. "내 코드가 0"과 "결과물이 0"을 구분하는 것이 이 절의 핵심이다.
   - **강도 비교:** `deny`(bat)는 항목별 `allow`로 풀 수 있고 `forbid`(ntpd-rs `ntp-proto`, kov/curl `curl-core`)는 풀 수 없다. 큰 프로젝트의 크레이트 단위 0(Zed 210/253, Mullvad 37/60)과 프로젝트 전체 0은 다른 주장이다.
   - **쓰지 않을 문장:** "`unsafe` 없이 만들어졌다", "작은 프로젝트는 대개 `unsafe`가 없다"(표본 6개, 필자가 고름).
-  - **예제:** 작은 크레이트에 `#![forbid(unsafe_code)]`를 걸고 `unsafe`를 넣어 컴파일 오류를 확인한 뒤 `deny`+`#[allow]`와 비교한다(호스트 `cargo build`, CI). 집계 스크립트는 정규식 근사치이므로 본문은 `cargo-geiger`로 재집계한 값을 쓰거나 "근사치"로 표기한다.
+  - **예제:** 작은 크레이트에 `#![forbid(unsafe_code)]`를 걸고 `unsafe`를 넣어 컴파일 오류를 확인한 뒤 `deny`+`#[allow]`와 비교한다(호스트 `cargo build`, CI). 본문 수치는 `cargo-geiger` 값(타깃 명시)을 쓰고, 정규식 집계는 "근사치"로만 인용하며 두 지표를 한 표에 섞지 않는다.
 - **검증:** Miri 실행 CI. 위 사례 수치는 집필 시 최신 커밋에서 다시 센다.
 - **연결:** 19(MMIO), 23(커널 안전 추상화), 시리즈 2 13편(unsafe 예산), 51편(의존성의 `unsafe`는 공급망 문제).
 
