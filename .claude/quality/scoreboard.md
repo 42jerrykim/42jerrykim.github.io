@@ -530,7 +530,7 @@
 | content/collection/Algorithm/2024/2024-12-31-BOJ-10266/index.md | 92 | 2026-12-16 | 1 | 통과 | 1.3 | eeb8aae | 학습 목표 절 없음, 문제 설명·결론에 해법 재진술 일부, 무관 태그 일부·image가 index.png |
 | content/collection/Algorithm/2024/2024-12-31-BOJ-10999/index.md | 91.3 | 2026-12-17 | 1 | 통과 | 1.3 | 3d40cf8 | 없음(경미: sqrt 분할 시간 단정·"레벨당 4개 부분겹침" 서술 부정확, 제한조건·입출력 예제 블록 부재, lastmod<date, image≠wordcloud.png, title "번 :" 표기) |
 | content/collection/Algorithm/2024/2024-12-31-BOJ-2673/index.md | 91.3 | 2026-12-18 | 1 | 통과 | 1.3 | 7f36844 | 없음(경미: 항목1 실측 조건 미기재, 항목2 학습 목표 절·입출력 예제 부재, 항목7 image가 index.png)
-| content/collection/Algorithm/2025/2025-01-10-BOJ-2166/index.md | - | - | 0 | 미채점 | - | - | - |
+| content/collection/Algorithm/2025/2025-01-10-BOJ-2166/index.md | 95.5 | 2026-12-19 | 2 | 통과 | 1.3 | 420e03a | 없음(경미: 판단 기준 표 분리 여지, 1차 문헌 병기 여지) |
 | content/collection/Algorithm/2025/2025-01-28-BOJ-11375/index.md | - | - | 0 | 미채점 | - | - | - |
 | content/collection/Algorithm/2025/2025-01-28-BOJ-3408/index.md | - | - | 0 | 미채점 | - | - | - |
 | content/collection/Algorithm/2025/2025-02-03-BOJ-2336/index.md | - | - | 0 | 미채점 | - | - | - |
@@ -2041,3 +2041,4 @@
 | content/post/2026/2026-12-16-ibm-programmatic-inference-proginf-self-verifying-programs/index.md | - | - | - | 미채점 | - | - | - |
 | content/post/2026/2026-12-17-failover-often-use-it-or-lose-it-routine-operation/index.md | - | - | - | 미채점 | - | - | - |
 | content/post/2026/2026-12-18-sjq-simdjson-jq-compatible-cli-20gbs/index.md | - | - | - | 미채점 | - | - | - |
+| content/post/2026/2026-12-19-nist-p256-cube-root-attack-rumor-nonuniform-cracks/index.md | - | - | - | 미채점 | - | - | - |
