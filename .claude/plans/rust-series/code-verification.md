@@ -404,3 +404,7 @@
 ## 21. 9차 확인 (2026-12-19): 원칙 10·7 추가 탐색
 
 새 clone 없음. architecture-matrix.md §12. 읽은 범위는 워크플로·`Cargo.toml` 프로파일·`clippy.toml`·주석 검색이며 빌드·테스트는 실행하지 않았다.
+
+## 22. 10차 확인 (2026-12-19): 원칙 2·8·10 재탐색
+
+새 clone 없음. architecture-matrix.md §13. kov/curl `inventory/perf.md`는 저장소 생성물을 읽은 것이며 수치를 재현하지 않았다.

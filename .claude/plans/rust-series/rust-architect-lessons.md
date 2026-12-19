@@ -403,3 +403,7 @@ Actix, Rocket, Leptos, AppFlowy, ArtCraft, iced, slint, Ribir, freya(웹·GUI �
 ## 13. 원칙 7·10 추가 탐색 (2026-12-19)
 
 [architecture-matrix.md](architecture-matrix.md) §12. 7은 방식 3가지(린트·런타임 감시·오프로드 관습), 10은 rav1d·Servo·bat이 확인이고 나머지는 부분이다.
+
+## 14. 원칙 2·8·10 재탐색 (2026-12-19)
+
+[architecture-matrix.md](architecture-matrix.md) §13. 8은 kov/curl 측정 표(동급, 일부 빠름·일부 느림)를 얻었고, 10은 새 사례가 없으며, 2는 경계 3층위 표로 정리했다.
