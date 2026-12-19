@@ -450,10 +450,10 @@ rav1d(Rust)와 dav1d(C) 비교, 출처 [Optimizing rav1d](https://memorysafety.o
 ### 13.3 cbindgen (S2 24) — 코드·이력
 
 - **방식:** Rust 소스를 `syn`으로 파싱하고(`parser.rs` 1,044줄), 한 크레이트 안에서는 `mod`·`extern crate`를 따라가고 외부 크레이트는 `cargo metadata`로 찾는다. **컴파일하지 않는다.** 내보내는 대상은 `extern "C"`(또는 생략·`cmse`)이면서 `#[no_mangle]`/`export_name`이 있는 함수뿐이고 그렇지 않으면 "Skipping … (not `no_mangle`)" 경고로 건너뛴다(`parser.rs:731-754`, `:904`).
-- **처리 순서(`library.rs:63-`):** `transfer_annotations` → `simplify_standard_types` → 정렬 → (**C일 때만**) `instantiate_monomorphs`(제네릭 단형화; C++는 템플릿을 쓰므로 생략) → `remove_excluded` → (C일 때) `resolve_declaration_types` → `rename_items` → 내보낼 함수·전역·상수에서 **도달 가능한 항목만 의존성으로 수집**(`export.include`로 추가). 출력되는 타입은 "내보낸 함수에서 참조되는 것"으로 정해진다.
+- **처리 순서(`library.rs:63-`):** `transfer_annotations` → `simplify_standard_types` → 정렬 → (**C++가 아닐 때**, 즉 C·Cython) `instantiate_monomorphs`(제네릭 단형화; C++는 템플릿을 쓰므로 생략) → `remove_excluded` → (C일 때) `resolve_declaration_types` → `rename_items` → 내보낼 함수·전역·상수에서 **도달 가능한 항목만 의존성으로 수집**(`export.include`로 추가). 출력되는 타입은 "내보낸 함수에서 참조되는 것"으로 정해진다.
 - **매크로:** 소스 파싱은 매크로가 만든 항목을 보지 못하므로 `rustc -Zunpretty=expanded`로 전개해 파싱하는 옵션이 있다(`ParseExpandConfig`, nightly 필요). 이력: `e40c79c`(2017-05-24) "Use `rustc --pretty=expanded` for parsing crates", `3f8229e`(같은 날) "Use a whitelist for deciding when to use…". 즉 **프로젝트 시작 3개월 만에 전개 방식을 넣고 곧바로 화이트리스트로 제한**했다.
 - **ABI 지원 이력:** `d8355da`(2023-08-02) "Support C-unwind ABI", `77d17a0`(2025-07-16) "Check for CMSE ABI's as well". 첫 커밋 2017-03-02, 마지막 커밋 2026-08-22.
-- **본문 사용:** S2 24에 "컴파일 없이 소스를 파싱하므로 타입 해석 한계가 있고 매크로는 전개 옵션(nightly)이 필요", "C는 단형화·C++는 템플릿", "`#[no_mangle] extern "C"`만 내보냄"을 쓴다. 단 `-Zunpretty=expanded`가 현재도 nightly 전용인지는 집필 시 확인한다.
+- **본문 사용:** S2 24에 "컴파일 없이 소스를 파싱하므로 타입 해석 한계가 있고 매크로는 전개 옵션(nightly)이 필요", "C·Cython은 단형화·C++는 템플릿", "`#[no_mangle] extern "C"`만 내보냄"을 쓴다. 단 `-Zunpretty=expanded`가 현재도 nightly 전용인지는 집필 시 확인한다.
 
 ### 13.4 crubit (S2 25, S2 23) — 문서·이력
 
@@ -463,14 +463,15 @@ rav1d(Rust)와 dav1d(C) 비교, 출처 [Optimizing rav1d](https://memorysafety.o
 - **이력:** 첫 커밋 2021-07-28 `e8f1c4e3` "Add a walking skeleton for rs_bindings_from_cc generator". 최종 사용자용 문서 디렉터리 개편 2024-03-08 `19fa4935`. 6,558커밋, 최근까지 활발(2026-10 문서 수정).
 - **본문 사용:** S2 25에서 cxx(명시적 규칙·작은 표면)와 crubit(높은 충실도·컴파일러 직접 사용)의 철학 차이를 문서 근거로 쓴다. crubit의 `unsafe` 가정 2개와 "체크인 금지" 규칙은 S2 23(FFI 경계)·S2 26(빌드 통합)에도 연결한다. 문서에 구글 내부 버그 링크(`b/…`)가 있어 외부 독자는 확인할 수 없으므로 인용하지 않는다.
 
-### 13.5 등급 갱신
+### 13.5 등급 갱신 (정정)
 
-| 저장소 | 이전 | 이후 | 읽은 범위 |
+처음에는 Tock·Embassy·cbindgen을 A−, crubit을 B+로 적었으나 읽은 양에 비해 과했다. 아래로 낮춘다. §13.1–13.4의 "코드"는 상당 부분 **모듈 문서·주석·커밋 메시지·grep 결과**이며 구현 본문을 따라 읽은 것이 아니다.
+
+| 저장소 | 이전 | 이후 | 실제로 읽은 것 |
 |---|---|---|---|
-| Tock | B | **A−** | capabilities·grant 코드, 능력 도입 이력, UnsafeCode 문서 이력. 스케줄러·프로세스 로딩·MPU 코드는 안 읽음 |
-| Embassy | B | **A−** | 실행기 `raw/`와 이력. 타이머 큐·HAL·`embassy-time`은 안 읽음 |
-| cbindgen | C | **B+→A−** | 파서·라이브러리 파이프라인과 이력 일부. `ir/`·`language_backend/` 상세는 안 읽음 |
-| crubit | C | **B+** | 설계·안전·패닉 문서와 이력. `rs_bindings_from_cc`/`cc_bindings_from_rs` 코드는 거의 안 읽음 |
+| Tock | B | **B+** | `capabilities.rs`(181줄)와 `grant.rs`(1,847줄)의 **모듈 문서**, trait 이름·`alloc::`·`static_init!` grep, 관련 커밋 메시지. 구현 본문·캡슐·스케줄러·MPU는 안 읽음 |
+| Embassy | B | **B+** | `raw/run_queue.rs` 주석, 상태 파일 앞부분, `mod.rs` grep, 커밋 메시지. 실행기 poll 경로·waker 구현·타이머·HAL은 안 읽음. 배치 공정성은 **주석의 주장**, 2026-12 경쟁 수정은 **커밋 메시지의 설명**이며 diff를 검토하지 않음 |
+| cbindgen | C | **B** | `library.rs`의 `generate` 일부, `parser.rs`·`config.rs` grep, 커밋 제목. `ir/`·`language_backend/`·단형화 구현은 안 읽음 |
+| crubit | C | **B** | 설계·안전·패닉 문서의 앞부분과 커밋 제목. **생성기 소스 코드는 한 줄도 읽지 않음** |
 
-A−는 코드와 이력의 핵심 지점을 읽은 것이다. 크고 오래된 저장소(Tock 17,717·Embassy 19,647 커밋)는 아주 일부만 보았다.
-
+§13의 내용을 본문에 쓰려면 해당 구현을 그때 다시 읽고 확인한다.
