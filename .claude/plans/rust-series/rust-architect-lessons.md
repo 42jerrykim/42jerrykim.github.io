@@ -395,3 +395,7 @@ Actix, Rocket, Leptos, AppFlowy, ArtCraft, iced, slint, Ribir, freya(웹·GUI �
 ## 11. 원칙 5·8·9 추가 검증 (2026-12-18)
 
 [architecture-matrix.md](architecture-matrix.md) §10 참조. 원칙 5는 확인(두 순서 공존), 8은 부분(구조 확인·기여도 미측정), 9는 확인(구조·이력, 동기는 저자 서술). 최종 11개 판정 표는 §10.4.
+
+## 12. 원칙 2·7·10 보강 (2026-12-19)
+
+[architecture-matrix.md](architecture-matrix.md) §11 참조. 2는 3건(형태가 다름), 7은 Zed 도구 강제 + 반례 3곳, 10은 rav1d 1건이 확인이고 Polars·uv는 부분이다.

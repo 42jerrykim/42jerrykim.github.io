@@ -249,3 +249,45 @@ InfluxDB 3 현재 워크스페이스는 외부 `datafusion 52.5.0`·`arrow 57.3.
 | 11 | 범위를 줄이는 것도 설계 | 확인 |
 
 **남은 미검증:** 원칙 2·7은 단일 사례, 원칙 10은 kov/curl과 rav1d에서만, 원칙 8은 측정 없음. 이번 라운드도 빌드·테스트·벤치마크를 실행하지 않았다.
+
+## 11. 원칙 2·7·10 사례 보강 (2026-12-19)
+
+새 clone 없이 이미 받은 저장소(linux, curl, gpui, zed, rav1d, polars, uv, matrix-rust-sdk)를 읽었다. 빌드·테스트는 실행하지 않았다.
+
+### 11.1 원칙 2 "신뢰 경계는 한 곳" — 사례 3개, 경계 형태는 다르다
+
+| 사례 | 경계의 형태 | 코드 근거 | 한계 |
+|---|---|---|---|
+| Mullvad 관리 소켓 | OS 파일 권한 | §8.1(앞선 라운드): 그룹 환경 변수로 `0o760`, 기본 `0o766`, `connect_info` `None` | 호출자별 인가 없음, 권고 이력 |
+| Linux Binder → 사용자 메모리 | 타입 `UserSlice`/`UserSliceReader` | `drivers/android/binder`에서 `UserSlice*` 참조 46곳, `bindings::copy_*_user` 직접 호출 0곳(`copy_from_user_slice`라는 이름의 자체 래퍼 함수 4줄만 있고 이는 `page_range.rs:535`의 `unsafe fn`). 문서: `rust/kernel/uaccess.rs`가 `UserSlice::new`를 같은 주소에 여러 번 부르면 TOCTOU가 된다는 예제를 싣는다(`:110-145`) | 타입은 접근 경로를 하나로 모을 뿐 같은 주소를 두 번 읽는 이중 가져오기(double fetch)는 호출자가 피해야 한다고 문서가 인정 |
+| kov/curl 자격 증명 | 타입 `ForOrigin<T>` + 토큰 `OriginTrusted` | `crates/curl-core/src/auth/gate.rs:165` `pub struct ForOrigin<T>(T)`, 읽기는 `get(&self, _: OriginTrusted)`만(`HARDENING.md:80-93`, 사용 `auth/creds.rs:83,197`). "애플리케이션 핸들러에 닿는 문은 `deliver` 하나"(`HARDENING.md:263-268`) | 규칙은 문서이고 `deliver::rtp`처럼 예외가 문서에 남아 있다("upstream fix pending") |
+
+추가로 kov/curl `CLAUDE.md:200-212`는 경계 규칙을 문장으로 고정한다: "신뢰 경계에서는 입력이 우리를 죽이면 안 된다. 내부 불변식 위반은 `assert`, 악의적·비정상 입력은 오류로 거부한다. 경계에서 검증하고 그 뒤에서는 단언한다". `HARDENING.md`는 소제목 패턴 약 25개이며(`### The peer does not choose how long we work`, `### Lengths come from the thing they measure` 등) 입력 크기 상한 상수 `MAX_*`가 `curl-core/src`에 74곳 있다(`grep`). **판정: 확인(3건)**. 단 "한 곳"의 의미가 소켓 권한, 타입, 타입+문서 규칙으로 다르고, 세 곳 모두 경계가 완전하다는 보증은 아니다.
+
+### 11.2 원칙 7 "UI·이벤트 스레드는 기다리지 않는다" — 도구로 강제하는 곳과 어기는 곳
+
+- **Zed — 강제:** `clippy.toml`의 `disallowed-methods`가 `std::process::Command::{spawn, output, status}`를 막고 사유를 "현재 스레드를 알 수 없는 시간 동안 막을 수 있다"로 적으며 `smol::process`로 대체하게 한다. `smol::Timer::after`도 "테스트에서 비결정성"이라는 사유로 막는다(`zed/clippy.toml`). 비동기 `block_on`은 `gpui` 실행기에서 "`block_with_timeout`을 고려하라"는 문서와 함께 노출된다(`gpui/crates/gpui/src/executor.rs:428-443`).
+- **Zed — 반례:** 같은 저장소의 비테스트 UI 코드가 `block_on`을 쓴다: `crates/agent_ui/src/profile_selector.rs:473` `self.foreground.block_on(match_strings(…))`, `threads_archive_view.rs:1365,1390` `gpui::block_on(match_siblings(…))`·`fuzzy::match_strings`(두 파일 모두 `#[cfg(test)]` 모듈보다 앞쪽 줄). 후보 문자열 매칭을 백그라운드 실행기에 넘기고 포그라운드에서 완료를 기다리는 형태로 읽히나 소요 시간·상한은 확인하지 못했다. 전체 `block_on` 호출은 77개 파일에 걸쳐 있다(`grep`, 테스트 포함).
+- **matrix-rust-sdk — FFI에서 `block_on` 부재:** `bindings/matrix-sdk-ffi/src`의 `block_on`은 wasm용 더미 핸들 정의(`runtime.rs:81-85`) 하나뿐이고 나머지 FFI는 `spawn`+`TaskHandle`로 호스트에 돌려준다. 호스트가 메인 스레드에서 부르는 호출이 어떤 것이 동기인지는 `uniffi::export` 함수별로 읽지 않았다.
+- **sdk-internal(Bitwarden):** `bitwarden-uniffi`·`bitwarden-ffi`에서 `block_on`·`spawn_blocking` 검색 0건(`grep`). `async_runtime = "tokio"` 46곳(앞선 §17.2).
+- **Helix(앞선 §7.1):** 용량 128 bounded 채널 + `try_send` 실패 시 10ms 대기 후 드롭.
+
+**판정: 확인(Helix·Zed 도구 강제·matrix), 단 Zed에 반례 3곳**. "기다리지 않는다"가 원칙이지만 도구가 막는 것은 프로세스 생성 같은 특정 호출이고 `block_on`은 막지 않는다.
+
+### 11.3 원칙 10 "릴리스/디버그 의미 차이를 테스트" — rav1d만 양쪽을 돌린다
+
+- **rav1d(확인):** `Cargo.toml:53-56`은 `opt-dev` 프로파일을 "디버그 빌드는 테스트가 느리니 디버그 어서션을 유지하면서 `opt-level = 1`로 최적화한다"는 주석과 함께 둔다. CI 매트릭스가 같은 `meson test` 스위트를 `release`, `release-no-asm`, `opt-dev`(x86, `timeout_multiplier` 3)와 macOS aarch64의 `release`·`release-no-asm`·`debug`(`timeout_multiplier` 3)로 돌린다(`.github/workflows/build-and-test-x86.yml:17-19,55-61`, `build-and-test-aarch64-darwin.yml:11-14`). 즉 `DisjointMut`의 디버그 전용 겹침 검사(§17.4)가 켜진 빌드와 꺼진 빌드가 같은 입력으로 돈다. `cfg(debug_assertions)` 77곳, `debug_assert*` 108곳.
+- **Polars·uv(부분):** 읽은 워크플로(`test-rust.yml`의 `cargo test --all-features`, uv `test.yml`의 `cargo nextest run --locked`)는 기본(dev) 프로파일로 돌고 릴리스 프로파일 테스트 실행은 이 파일들에서 확인하지 못했다. 둘 다 디버그 전용 검사가 많다: Polars `debug_assert*` 804곳(`cfg(debug_assertions)` 117), uv `debug_assert*` 63곳(`uv-resolver/src/resolution/output.rs:246`의 `#[cfg(debug_assertions)]` 블록 등). 릴리스에서 같은 입력의 결과가 같은지는 이 CI만으로는 알 수 없다(다른 워크플로·Python 테스트 경로는 읽지 않음).
+- **kov/curl(미확인):** `debug-hooks`·`test-util` 기능이 있으나(`curl-core/Cargo.toml:23-26`) 저장소 `.github/workflows`는 업스트림 C용 16개뿐이라 Rust 빌드의 CI 프로파일 구성은 확인하지 못했다.
+
+**판정: 확인(rav1d 1건), 부분(Polars·uv는 디버그만)**. 관찰된 흔한 형태는 "디버그 검사를 많이 두되 CI는 dev 프로파일만 돈다"이고, 양쪽을 도는 프로젝트는 이번에 읽은 범위에서 rav1d뿐이다.
+
+### 11.4 최종 판정 갱신
+
+| # | 원칙 | 직전 | 갱신 |
+|---|---|---|---|
+| 2 | 신뢰 경계는 한 곳 | 확인(1건) | **확인(3건: 형태가 소켓 권한·타입·타입+문서로 다름)** |
+| 7 | UI 스레드는 기다리지 않는다 | 확인(1건) | **확인(Helix·Zed 도구·matrix), Zed 반례 3곳 병기** |
+| 10 | 릴리스/디버그 의미 차이를 테스트 | 부분 | **확인(rav1d 1건), 부분(Polars·uv)** |
+
+나머지 8개(1·3·4·5·6·8·9·11)는 §10.4와 같다. **여전히 약한 곳:** 원칙 10은 양쪽 프로파일 CI를 가진 사례가 1개이고, 원칙 7은 "도구로 강제"가 Zed 한 곳이며, 원칙 2의 세 사례는 서로 다른 형태다.

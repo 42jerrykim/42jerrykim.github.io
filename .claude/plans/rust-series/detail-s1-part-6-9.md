@@ -68,6 +68,7 @@
 - **추가 소절 "로컬 IPC의 신뢰 경계는 무엇이 강제하는가"(2026-12-17, 근거 rust-architect-lessons.md §8.1·8.7):** Mullvad 관리 인터페이스는 Unix 소켓 권한이 경계다. `MULLVAD_MANAGEMENT_SOCKET_GROUP`이 있으면 `0o600`으로 만든 뒤 그룹에 `0o760`으로 풀고(`mullvad-management-interface/src/lib.rs:187-193,216-219`), 없으면 `allow_everyone_create()` + `0o766`(`lib.rs:226`)이며 gRPC 서버 스트림의 `connect_info`는 `None`이라(`lib.rs:237-239`) **호출자별 인가는 없다.** 권한이 느슨하게 생성되던 경쟁이 권고 `GHSA-p9rr-wc9m-qmwg`로 수정됐다(`CHANGELOG.md:246-248`). 대조: Redox는 커널 `trait KernelScheme`(`scheme/mod.rs:579`)이 기본 `EOPNOTSUPP`이고 유저공간 서버 요청을 `UserInner`의 `WaitQueue`·상태 슬랩으로 중개한다(`scheme/user.rs:42-62`, 나머지 경로는 미확인). 예제는 소켓을 `0o600` → `0o760`으로 푸는 순서와 `SO_PEERCRED` 호출자 확인을 호스트에서 비교한다(Unix 한정).
 - **검증:** 호환성 테스트 CI.
 - **연결:** 27편, 시리즈 2 12편.
+- **추가 소절 "경계를 타입으로 모으기"(2026-12-19, 근거 architecture-matrix.md §11.1):** Linux `UserSlice`(사용자 메모리 접근의 단일 입구, 이중 가져오기는 호출자 책임이라는 문서 예제), kov/curl `ForOrigin<T>`+`OriginTrusted`(읽기는 토큰이 있어야 컴파일). 예제는 호스트에서 같은 모양의 타입(토큰 없이는 읽을 수 없는 래퍼)을 만들어 컴파일 오류를 확인하는 것으로 제한하고, 커널 안에서 실행한 것이 아니라고 쓴다.
 
 ### 40. 오류 복구와 감독 (`error-recovery-supervision`)
 - **다룰 내용:** 복구 가능/불가능 오류 분류, 컨텍스트별 panic 정책(커널·시스템 서비스·앱 SDK), 감독 트리·재시작 백오프·크래시 루프 방지.
@@ -109,6 +110,7 @@
 - **연결:** 21·49편.
 
 ## Part 8. 모바일 앱·SDK
+- **추가(2026-12-19, 근거 architecture-matrix.md §11.3):** CI 프로파일 구성: rav1d는 같은 스위트를 release·release-no-asm·opt-dev(디버그 어서션 유지, `opt-level = 1`)로 돌린다(`build-and-test-x86.yml`). Polars·uv는 읽은 워크플로가 dev 프로파일 위주였다. 독자 과제: 자기 프로젝트의 `debug_assert` 개수와 CI가 릴리스 프로파일을 도는지 점검.
 
 ### 45. 공유 코어 아키텍처와 UniFFI (`shared-core-architecture-uniffi`)
 - **다룰 내용:** Rust 공유 코어 + Swift/Kotlin 얇은 래퍼 구조, UniFFI의 매크로 방식, 플랫폼 기능(UI·네트워크 등)은 네이티브에 두는 경계.
@@ -136,6 +138,7 @@
 
 ## Part 9. 심화·검증·생태계
 - **추가 소절 "호스트 스레드와 코어 런타임의 연결"(2026-12-17, 근거 code-verification.md §17.3):** matrix는 `TaskHandle`로 spawn 결과를 호스트에 돌려주고(`client.rs:997,1027,1053`), wasm에서는 더미 `Handle`로 같은 코드를 컴파일한다(`runtime.rs`). Bitwarden은 Android에서 `JavaVM::from_raw`와 심볼 조회로 JVM을 얻는다(`android_support.rs:22,73-88`). 예제는 호스트에서 가능한 범위로 제한하고 "JVM·Android에서 실행한 것이 아님"이라고 쓴다.
+- **추가(2026-12-19, 근거 architecture-matrix.md §11.2):** "메인 스레드에서 기다리지 않는다"를 도구로 강제하는 예: Zed `clippy.toml`의 `disallowed-methods`(프로세스 생성 계열). 반례: Zed의 비테스트 UI 코드 `block_on` 3곳. matrix FFI는 `block_on`이 wasm 더미뿐이다. 글에서는 "도구가 막는 호출 목록"과 "막지 못하는 호출"을 나눠 쓴다.
 
 ### 48. FFI와 ABI (`ffi-abi`)
 - **다룰 내용:** C ABI·`extern "C"`·`#[no_mangle]`, 소유권 규칙(할당한 쪽이 해제), 패닉이 경계를 넘지 않게, 바인딩 생성 개요.

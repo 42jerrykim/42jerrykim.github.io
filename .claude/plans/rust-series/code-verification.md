@@ -396,3 +396,7 @@
 - **새 clone(`--depth 1`):** uv `ca3944db…`, polars `2421d95d…`, influxdb `185688a5…`(`C:\Jerry05\GitHub\rust-verify-src4\`). influxdb는 Windows에서 일부 파일명 때문에 체크아웃 실패(`git config core.longpaths true`로도 해결되지 않음, 파일명에 `:` 포함)해 `git show`·`git grep`으로 읽었다.
 - **이력 확장(`--unshallow --filter=blob:none`):** rav1d 8,334 커밋, kov/curl 43,783 커밋, influxdb 49,928 커밋.
 - 상세와 수치는 architecture-matrix.md §10. 빌드·테스트·벤치마크는 실행하지 않았다.
+
+## 20. 8차 확인 (2026-12-19): 원칙 2·7·10 보강
+
+새 clone 없음. linux·curl·gpui·zed·rav1d·polars·uv·matrix-rust-sdk의 기존 사본을 읽었다. 상세는 architecture-matrix.md §11. 빌드·테스트 미실행.
