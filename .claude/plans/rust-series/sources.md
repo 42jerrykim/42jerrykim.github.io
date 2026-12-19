@@ -222,3 +222,11 @@
 | N31 | [Uzu README](https://raw.githubusercontent.com/trymirai/uzu/main/README.md) | Rust 코어 + uniffi-rs/pyo3/napi-rs, Metal·Vulkan·CPU | ✔ |
 | N32 | [NVIDIA OpenShell 개요](https://docs.nvidia.com/openshell/latest/about/overview.html), [MXC README](https://raw.githubusercontent.com/microsoft/mxc/main/README.md), [Monty README](https://raw.githubusercontent.com/pydantic/monty/main/README.md) | 샌드박스 3종: Landlock/seccomp 정책, 교체 가능한 격리 백엔드, 인터프리터 격리 | ✔(개요) |
 | N33 | [Pumpkin 아키텍처(제3자 문서)](https://www.mintlify.com/Pumpkin-MC/Pumpkin/development/architecture) | 크레이트 분할, Tokio+Rayon 혼합 | ✔ |
+
+## O. 테스트 자산이 부족할 때의 전환 기법 (2026-12-20)
+
+| 번호 | 자료 | 확인한 내용 | 상태 |
+|---|---|---|---|
+| O1 | [Michael Feathers, Characterization Testing (2016-08-08)](https://michaelfeathers.silvrback.com/characterization-testing) | 특성화 테스트는 바라는 동작이 아니라 실제 동작을 기록한다. 버그로 판정하기 전까지는 테스트를 남기는 편이 낫다. 리팩터링·재작성 때 동작 변화를 바로 알 수 있다 | ✔ |
+| O2 | [Martin Fowler, Strangler Fig (2024-08-22)](https://martinfowler.com/bliki/StranglerFigApplication.html) | 일괄 교체는 대부분 실패하는 것을 봤고 기존 동작의 세부를 알아내기 어렵다. 이음새(seam)를 찾아 작은 조각씩 옮기고, 공존을 위한 과도기 코드의 비용을 감수한다 | ✔ |
+| O3 | [GitHub Scientist README](https://github.com/github/scientist) | 원본(control) 결과를 반환하면서 후보(candidate)를 함께 돌려 비교한다. 데이터를 바꾸는 메서드를 감싸기에는 안전하지 않다. 양쪽에 원본을 넣어 잡음을 먼저 재고 후보를 넣는다. 라이브러리는 Ruby이며 여기서는 개념만 쓴다 | ✔ |
