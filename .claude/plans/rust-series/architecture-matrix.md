@@ -412,3 +412,41 @@ PR 본문에 측정 수치를 적은 커밋을 읽었다(작성자가 적은 값
 | 8 | 속도는 설계 | 확인(구조)+측정 표 1건 | **확인(구조), 기여도는 PR 수치로 "한 자릿수~십수 %, 회귀 병기"까지** |
 | 2 | 신뢰 경계 | 확인(3건) | 확인(3건) + 반례 1(Pumpkin) |
 | 7 | UI 스레드 | 확인(3방식) | 변화 없음, 실효성 미검증 명시 |
+
+## 16. 원칙 7 실효성 — Zed 전체 이력 확인 (2026-12-19)
+
+Zed 사본을 `git fetch --unshallow --filter=blob:none`으로 41,322 커밋 이력까지 받았다(`.git` 112MB, 파일 내용 없이 `git log`·`git grep`·`git show`로 읽음). 빌드·테스트 미실행.
+
+### 16.1 시점 확인
+
+| 사건 | 커밋 | 날짜 |
+|---|---|---|
+| 프로세스 생성 금지 린트 + `smol` 대체 | `c69912c76a` "Forbid `std::process::Command` spawning, replace with `smol` where appropriate"(31파일, +220/−141). 본문: "std 명령은 임의 시간 동안 막힐 수 있어 태스크를 너무 오래 막을 위험이 있다" | 2025-09-26 |
+| GPUI 포그라운드 hang 감시·보고 | `1861e58f98` "gpui: Journal foreground work between frames and report hang incidents" | 2026-08-19 |
+| `hang_telemetry` 크레이트 분리 | `1b572a2bd0` | 2026-09-28 |
+| `profile_selector.rs`의 `block_on` | `73d935330e` "Integrate scheduler crate into GPUI"(2026-01-10)가 이 파일의 `block_on` 변경에 처음 잡히고, 되돌림(`8b4ab260e6`)과 재적용(`4aa3cd07c3`)이 이어졌다. **린트 도입(2025-09) 뒤에 들어온 `block_on`이다** | 2026-01 |
+
+### 16.2 "hang·freeze·메인 스레드 차단 수정" 커밋 비율
+
+제목·본문 정규식 `(fix|avoid|prevent).*(hang|freeze|frozen|block(ing)? the (main|ui) thread|jank|unresponsive)`의 매치 수 / 전체 커밋 수(`git log --grep -E -i`):
+
+| 구간 | 매치 / 전체 | 비율 |
+|---|---|---|
+| 2023 | 42 / 9,006 | 0.47% |
+| 2024 | 64 / 7,835 | 0.82% |
+| 2025 상반기 | 60 / 5,102 | 1.18% |
+| 2025 하반기(린트 2025-09-26 포함) | 67 / 4,666 | 1.44% |
+| 2026 상반기 | 90 / 4,858 | 1.85% |
+| 2026 하반기(감시 2026-08 포함, 12월 중순까지) | 75 / 2,578 | 2.91% |
+
+비율은 **감소하지 않고 증가**한다. 이 지표는 규칙의 효과를 재지 못한다: 정규식이 "수정 커밋을 얼마나 적었는가"를 세므로 감시·텔레메트리가 늘면 발견·수정도 늘고, 코드베이스·팀도 커졌다. 또 정규식이 거칠어 오탐·누락이 있다(수동 검토 안 함).
+
+### 16.3 린트의 예외
+
+- 린트 도입 전(`c69912c76a~1`)엔 `disallowed_methods` 허용 표기가 0건, HEAD엔 64곳(`#[allow(clippy::disallowed_methods)]` 등). 이 64곳은 프로세스 생성 외에 `smol::Timer::after`·`serde_json::from_reader` 금지도 포함하므로 프로세스 생성 예외 수가 아니다. 사유 문구 예: "doesn't run in the main binary"(`auto_update_helper/src/updater.rs:232,252`), "build scripts are exempt"(`cli/build.rs:1`), 테스트·eval 코드(`agent/src/tools/evals/*.rs`).
+- `std::process::Command::new` 직접 호출은 HEAD에 43곳(`git grep`) 남아 있고 `crates/agent_servers/src/acp/*.rs` 등이 포함된다(허용 표기와의 대응은 하나씩 맞추지 않음).
+
+### 16.4 결론
+
+- **원칙 7의 "규칙이 위반을 줄였는가": 근거가 규칙의 효과를 보이지 못한다.** 린트는 도입 후에도 예외 64곳 이상(프로세스 생성 한정 수는 미확인)이 필요했고, 린트가 막지 않는 `block_on`은 린트 도입 뒤에 신규 UI 코드에 들어왔다(§11.2 반례와 연결). 감시(2026-08)는 도입 4개월이라 효과를 평가하기 이르다.
+- 판정: **원칙 7 "확인(방식 3가지)" 유지, "실효성"은 "측정 불가, 린트는 예외·우회 존재, 감시는 도입 초기"로 명시.** 글에서는 "규칙은 탐지 도구와 같이 둔다, 예외는 사유와 함께 남긴다"로 쓰고 "규칙이 문제를 없앤다"고 쓰지 않는다.

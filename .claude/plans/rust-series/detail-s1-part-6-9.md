@@ -53,6 +53,7 @@
 - **검증:** 직접 측정, 수치는 환경 명시.
 - **연결:** 13·15편 선행, 시리즈 2 10편.
 - **추가 소절 "기다리지 않는다를 지키는 세 방식"(2026-12-19, 근거 architecture-matrix.md §12.2):** (1) 린트 금지(Zed `disallowed-methods`, sdk-internal `await-holding-invalid-types`), (2) 런타임 감시(GPUI hang monitor → Zed `hang_telemetry`, Servo `background_hang_monitor`의 transient/permanent 타임아웃), (3) 오프로드 관습(Zed `SyntaxSnapshot::drop` 전용 스레드, Helix job). 예제는 호스트에서 메인 루프의 정지를 재는 작은 감시 스레드이며 임계값은 측정 후 정한다고 쓴다.
+- **추가(2026-12-19, 근거 architecture-matrix.md §16):** 규칙의 한계 소절: Zed는 2025-09 프로세스 생성 금지 린트를 도입했으나 예외 표기(`allow(disallowed_methods)` 64곳, 사유 문구 필수)가 필요했고 린트가 막지 않는 `block_on`이 이후에 들어왔다. hang 수정 커밋 비율은 감소하지 않았다(탐지 증가와 구분 불가). 글은 "규칙+탐지+예외 사유 기록" 세트로 쓴다.
 
 ### 38. 수명 주기·init·워치독 (`lifecycle-init-and-watchdog`)
 - **다룰 내용:** 시작 순서·의존성(Android init·systemd), 정상 종료, 재시작 정책, 워치독, 부팅 시간에 미치는 영향.

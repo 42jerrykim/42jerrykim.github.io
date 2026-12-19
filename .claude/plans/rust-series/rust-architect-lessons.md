@@ -415,3 +415,7 @@ Actix, Rocket, Leptos, AppFlowy, ArtCraft, iced, slint, Ribir, freya(웹·GUI �
 ## 16. 원칙 8·2·7 보강 3차 (2026-12-19)
 
 [architecture-matrix.md](architecture-matrix.md) §15. 8은 PR 본문 수치(한 자릿수~십수 %, 회귀 병기), 2는 Pumpkin 반례, 7의 실효성은 미검증.
+
+## 17. 원칙 7 실효성 (2026-12-19)
+
+[architecture-matrix.md](architecture-matrix.md) §16. Zed 전체 이력 확인: 린트 도입 뒤에도 예외와 `block_on`이 생겼고 hang 수정 비율은 줄지 않았다. 효과는 측정 불가로 명시.

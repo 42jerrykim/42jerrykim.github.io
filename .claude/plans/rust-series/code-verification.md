@@ -416,3 +416,7 @@
 ## 24. 12차 확인 (2026-12-19): 원칙 8·2·7 3차
 
 uv·Polars 커밋 이력만 `--unshallow --filter=blob:none`으로 받음(파일 내용 없음). 상세 architecture-matrix.md §15. 수치는 PR 작성자 기재값이며 재현하지 않았다.
+
+## 25. 13차 확인 (2026-12-19): 원칙 7 실효성
+
+Zed `--unshallow --filter=blob:none`(41,322 커밋). 상세 architecture-matrix.md §16. 정규식 기반 집계이며 수동 검토 없음.
