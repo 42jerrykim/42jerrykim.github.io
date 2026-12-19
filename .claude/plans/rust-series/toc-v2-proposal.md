@@ -146,7 +146,7 @@
 | 웹 근거(원문 대조 완료, survey-v2 §9) | S2: 34(Comprehensive Rust ✔), 35(Chromium 정책 ✔ 정정 반영), 36(CISA 시한 정정 ✔·CSI 언어 목록 ○ 미확인·Ferrocene SIL 불일치 ✔), 21·22(Ladybird ✔) |
 | C등급만 있음 | S1: 26(librustutils), 29(jni-rs 도구 쪽), 32(Slint, 선택). S2: 24(bindgen), 28·31(CrabbyAvif·fish 현황), 12(prost) |
 | 보강됨(4차, survey-v2 §10) | S2 18(rav1d 격차 추이 3.8%→11%→5~6%·원인 분해 ✔), S2 27(Linux sanitizer ABI 주석·AOSP `rust_fuzz` 트리아지·교차 언어 CFI 문서 ✔), S2 36(CISA 2023 로드맵 PDF 직접 읽음) |
-| **여전히 근거가 약함** | S2 14·15(일부), S2 27의 혼합 sanitizer 직접 재현(미실시), CISA 2025 CSI 본문(403). S1 01–15·17은 사례가 필수가 아님(공식 문서·직접 예제) |
+| **여전히 근거가 약함** | S2 14·15(일부), S2 27의 혼합 sanitizer 직접 재현(미실시, 이론 검토만: survey-v2 §10.5), CISA 2025 CSI 본문(403). S1 01–15·17은 사례가 필수가 아님(공식 문서·직접 예제) |
 
 ## 아직 하지 않은 것
 

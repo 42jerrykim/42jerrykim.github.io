@@ -316,3 +316,19 @@ rav1d(Rust)와 dav1d(C) 비교, 출처 [Optimizing rav1d](https://memorysafety.o
 - CISA 2025 CSI 본문(403), Business Wire 보도자료(403).
 - Rust sanitizer 혼합 실행의 실제 재현(문서만 읽음). 필요하면 직접 재현해 본문 예제로 쓴다.
 - cxx·crosvm 등 프로젝트의 sanitizer 사용 여부는 파일명 grep 수준으로, CI 정의 전체를 읽지 않았다.
+
+### 10.5 혼합 sanitizer 이론 검토 (직접 재현하지 않음, 2026-12-19)
+
+환경에 C 컴파일러(clang)가 없고 설치하지 않기로 해서 **실행하지 않았다.** 아래는 §10.2에서 읽은 문서(unstable book·rustc-dev-guide·rust-lang/rust#114127·Linux `rust/Makefile` 주석)에서 추론한 **예상**이며 본문에는 실행 결과로 쓰지 않는다. (참고: WSL Ubuntu의 사용자 영역 `~/.rustup`에 nightly 1.103.0(2026-12-18)을 받아 두었다. clang만 설치하면 재현을 이어갈 수 있다.)
+
+- **전제:** Rust 실행 파일이 C 라이브러리의 함수를 FFI로 부르고, C 쪽에 힙 버퍼 오버플로(예: `malloc(8)`에 16바이트 쓰기)가 있다.
+- **예상 1 — 둘 다 sanitizer 없음:** 오류 없이 지나가거나 우연히 크래시한다. 기준선.
+- **예상 2 — Rust만 `-Zsanitizer=address`:** ASan은 계측된 코드의 메모리 접근과 인터셉트한 `malloc` 계열만 감시한다. 오버플로 쓰기가 계측되지 않은 C 코드에서 일어나면 **잡지 못할 수 있다.** 단 할당이 인터셉트되어 레드존이 생기면 이후 Rust 쪽 접근이나 해제에서 잡히는 경우가 있다. 이 비대칭이 "FFI에서 ASan이 안 울린다"는 포럼 보고(users.rust-lang.org)와 맞는 설명이나 이 문장은 가설이다.
+- **예상 3 — C만 `-fsanitize=address`:** C 쪽 쓰기에서 즉시 리포트가 나온다. 단 정적 링크된 Rust 실행 파일이 아니라 C 라이브러리가 ASan 런타임을 **동적**으로 가져오면 #114127의 "incompatible ASan runtimes"가 나올 수 있다(2024-08 #121207로 닫혔으나 재실행은 못 봤다).
+- **예상 4 — 양쪽 모두 켬:** 가장 확실하게 잡힌다. 런타임이 둘이 되지 않도록 한쪽 런타임만 링크해야 하며, 이를 위한 장치가 `-Zexternal-clangrt`(요약 부분, 미확인)와 C 쪽 `-static-libasan`이다.
+- **MemorySanitizer:** 모든 코드가 계측돼야 하므로(`-Zbuild-std` 필수, C 의존성도 `-fsanitize=memory`) 한쪽만 켜면 오탐이 난다. 혼합 환경에서 가장 설정 비용이 큰 sanitizer다.
+- **교차 언어 CFI:** 양쪽 LTO와 정수 정규화 플래그가 모두 필요하다. 한쪽이 빠지면 `usize`와 `uN` 시그니처가 불일치로 판정되어 정상 호출이 차단될 수 있다. CFI 위반은 UB가 아니라 크래시이므로 "Illegal instruction"으로 보인다고 문서가 설명한다.
+- **Linux 커널 주석과의 연결:** `rust/Makefile`이 `build_error`·`compiler_builtins`까지 kernel object로 취급하는 이유(sanitizer 플래그 불일치가 ABI 불일치 오류가 되므로)가 위 "양쪽이 맞아야 한다"의 실제 사례다. 이것만 1차 코드 근거(✔), 나머지 예상은 문서 기반 추론(○)이다.
+- **재현 시 확인할 표(미실행):** (Rust 플래그 × C 플래그) 4칸 + 정적/동적 런타임 2종, 각 칸에서 리포트 유무·종료 코드·런타임 중복 오류 문구.
+- **본문 사용 규칙:** S2 27에 "두 언어가 같은 sanitizer를 켜야 의미가 있다"는 설명과 위 4칸 구조의 **이론 설명**은 쓸 수 있으나, 구체 출력(리포트 문구·종료 코드)은 재현하기 전에는 싣지 않는다.
+
