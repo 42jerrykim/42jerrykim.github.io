@@ -28,10 +28,10 @@ examples/rust-series/
 | 2. 단위·문서 | `cargo test`, doctest(`compile_fail` 포함) | 개념 편(01–17) | GitHub Actions |
 | 3. UB·동시성 | Miri, `loom`, ASan/UBSan/TSan(C 쪽) | unsafe·원자·FFI 편(14, 16, 41, 42) | GitHub Actions(nightly 필요 시 고정 날짜) |
 | 4. 크로스·크기 | `cargo build --target thumbv7em-none-eabihf` 등, `cargo bloat`/`size` | 베어메탈 편(18–29) | GitHub Actions |
-| 5. 에뮬레이션 | QEMU(Cortex-M, aarch64 베어메탈), QEMU(arm64) + 최소 rootfs | 부팅·인터럽트(S1-19, 20, 21), 서비스 통합(S1-33, 37–44) | GitHub Actions(QEMU 설치) |
-| 5a. 커널 Rust | Rust 지원으로 빌드한 리눅스 커널 + QEMU, 샘플 모듈 로드 | S1-22, 23, S2-29 | GitHub Actions(빌드 시간·캐시 필요, 별도 워크플로) |
-| 5b. JVM 상호운용 | 호스트 JVM + JNI, UniFFI Kotlin 바인딩 | S1-29, 45–47, S2-30 | GitHub Actions(JDK) |
-| 5c. 미디어 | GStreamer 개발 패키지 + Rust 요소 빌드·파이프라인 실행 | S1-34, 35, S2-16 | GitHub Actions(apt) |
+| 5. 에뮬레이션 | QEMU(Cortex-M, aarch64 베어메탈), QEMU(arm64) + 최소 rootfs | 부팅·인터럽트(S1-20, 21, 22), 서비스 통합(S1-34, 38–45) | GitHub Actions(QEMU 설치) |
+| 5a. 커널 Rust | Rust 지원으로 빌드한 리눅스 커널 + QEMU, 샘플 모듈 로드 | S1-23, 24, S2-29 | GitHub Actions(빌드 시간·캐시 필요, 별도 워크플로) |
+| 5b. JVM 상호운용 | 호스트 JVM + JNI, UniFFI Kotlin 바인딩 | S1-30, 46–48, S2-30 | GitHub Actions(JDK) |
+| 5c. 미디어 | GStreamer 개발 패키지 + Rust 요소 빌드·파이프라인 실행 | S1-35, 36, S2-16 | GitHub Actions(apt) |
 | 6. 차분 | C 구현을 `cc` 크레이트로 링크한 하네스에서 같은 입력을 C와 Rust에 넣어 출력 비교 | 시리즈 2 Part B(06, 16, 17) | GitHub Actions |
 | 7. 성능 | `criterion` 또는 `hyperfine`, 임계값 회귀 검사(노이즈가 큰 공유 러너 한계를 명시) | 03, 17, 43 | 로컬 측정 + CI는 회귀 경고만 |
 | 8. 실보드(선택) | probe-rs, HIL | 실보드 필요한 일부 | 로컬만, 본문에 "실보드 측정" 표기 |
