@@ -357,3 +357,21 @@ InfluxDB 3 현재 워크스페이스는 외부 `datafusion 52.5.0`·`arrow 57.3.
 | 2 | 신뢰 경계 | 확인(3건) | 확인(3건, 층위 표 추가) |
 | 8 | 속도는 설계 | 부분 | **확인(구조) + 측정 표 1건(kov/curl 생성물 인용)**, 기여도 측정은 없음 |
 | 10 | 의미 차이 테스트 | 확인(rav1d·Servo·bat) | 변화 없음 |
+
+## 14. 원칙 10 새 저장소 탐색 (2026-12-19, "새 저장소로 더 찾기")
+
+`C:\Jerry05\GitHub\rust-verify-src5\`에 얕은 clone(`--depth 1`) 7개: tokio `acee732`, ripgrep `3e85c6c`, hashbrown `b904f42`, crossbeam `2a23da6`, rustls `8745f77`, crosvm `c6d318d`, firecracker `102366d`. 선정 이유는 동시성·메모리·보안처럼 디버그/릴리스 차이가 의미 있을 법한 라이브러리와 VMM이다. 워크플로·CI 스크립트·`Cargo.toml` 프로파일만 읽었고 빌드·테스트는 실행하지 않았다.
+
+| 저장소 | 구성 | 근거 | 판정 |
+|---|---|---|---|
+| crossbeam | 같은 스위트를 dev와 `--release` 둘 다 돌리고(호스트·교차 타깃 모두), 추가로 Miri와 sanitizer(`asan`·`msan`·`tsan`, 모두 `--release`)·loom(`--release`)을 돈다 | `ci/test.sh:9-10,16-17`, `ci/san.sh:18,30,35`, `ci/crossbeam-epoch-loom.sh:11`, `ci.yml:164-187`(miri 작업). `debug_assert` 24줄 | 확인 |
+| hashbrown | `ci/run.sh`가 build·test 모두 기본(dev) 프로파일과 `--release`를 각각, feature 조합별로 돈다 | `ci/run.sh:47-53`(`OP`는 `build` 또는 `test`, 34-37줄). `debug_assert` 47줄 | 확인 |
+| rustls | `cargo test --locked --release --all-features --all-targets`가 주 스위트이고 doc 테스트도 `--release`. dev 프로파일은 `rustls-provider-test`만 별도로 돈다. 주석: fips 기능 세트는 Windows 때문에 `--release`가 필요하다 | `.github/workflows/build.yml:85-101`. `debug_assert` 43줄 | 부분(주 스위트가 릴리스 위주, 디버그는 일부 패키지) |
+| Firecracker | 프로파일을 용도로 나눈다: `ci`(dev 상속, `panic = "unwind"`)는 clippy·단위 테스트·커버리지용, 통합 테스트는 `release` 바이너리(`panic = "abort"`, `lto`)로 돈다. 주석이 "통합 테스트는 `release` 바이너리를 돈다"고 명시 | `Cargo.toml:34-49`, `tests/integration_tests/build/test_clippy.py:25`. `debug_assert` 15줄 | 확인(같은 입력이 아니라 계층별로 프로파일이 다름) |
+| tokio | 주 테스트는 `cargo nextest run --features full`(dev). Miri 작업(`rust_miri_nightly` 핀)과 `--cfg tokio_unstable` 변형이 있다. 읽은 구간에서 릴리스 프로파일 테스트는 찾지 못했다 | `ci.yml:20-21,74-126,308-412`. `debug_assert*`·`cfg(debug_assertions)` 98줄 | 부분 |
+| ripgrep | `cargo +nightly test -p ignore --benches` 외에 릴리스 프로파일 테스트는 읽은 구간에서 확인 못함 | `ci.yml:266` | 부분 |
+| crosvm | `.github`에는 이슈 템플릿 2개뿐이고 CI는 저장소 밖 인프라(Chromium Luci 추정, 근거 없음)여서 확인 못함 | `.github/` 파일 목록 | 미확인 |
+
+**종합:** 이번 라운드에서 양쪽 프로파일을 같은 스위트로 도는 곳이 **crossbeam·hashbrown 2곳 추가**되어 rav1d·bat과 합쳐 4곳이다(Servo는 어서션을 켠 릴리스급 프로파일로 한 쪽). 공통점은 동시성 프리미티브·해시 테이블처럼 `debug_assert`와 최적화 의존 동작(메모리 모델, 인라인)의 차이가 의미 있는 저수준 라이브러리다. 애플리케이션 계층(tokio, ripgrep, uv, Polars)은 dev 위주였고, Firecracker는 "단위=dev(ci), 통합=release"로 계층에 따라 나눈다. 일반화 문장: **저수준 코어는 양쪽 프로파일, 애플리케이션 계층은 어서션을 켠 한 프로파일(또는 계층별 분리)**. 근거는 읽은 11곳 안의 경향이며 표본이 작다.
+
+**판정(원칙 10): 확인(crossbeam·hashbrown·rav1d·bat, Servo·Firecracker는 변형), 부분(rustls·tokio·Polars·uv 등)**. 미확인: crosvm CI.

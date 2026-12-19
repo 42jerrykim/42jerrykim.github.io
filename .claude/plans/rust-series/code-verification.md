@@ -408,3 +408,7 @@
 ## 22. 10차 확인 (2026-12-19): 원칙 2·8·10 재탐색
 
 새 clone 없음. architecture-matrix.md §13. kov/curl `inventory/perf.md`는 저장소 생성물을 읽은 것이며 수치를 재현하지 않았다.
+
+## 23. 11차 확인 (2026-12-19): 원칙 10, 새 저장소 7개
+
+`rust-verify-src5/`에 얕은 clone 7개(tokio·ripgrep·hashbrown·crossbeam·rustls·crosvm·firecracker). CI 설정만 읽었고 빌드·테스트 미실행. 상세는 architecture-matrix.md §14.

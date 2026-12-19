@@ -407,3 +407,7 @@ Actix, Rocket, Leptos, AppFlowy, ArtCraft, iced, slint, Ribir, freya(웹·GUI �
 ## 14. 원칙 2·8·10 재탐색 (2026-12-19)
 
 [architecture-matrix.md](architecture-matrix.md) §13. 8은 kov/curl 측정 표(동급, 일부 빠름·일부 느림)를 얻었고, 10은 새 사례가 없으며, 2는 경계 3층위 표로 정리했다.
+
+## 15. 원칙 10 새 저장소 탐색 (2026-12-19)
+
+[architecture-matrix.md](architecture-matrix.md) §14. crossbeam·hashbrown이 양쪽 프로파일 스위트를 돌린다. 저수준 코어는 양쪽, 애플리케이션 계층은 한 프로파일 또는 계층별 분리라는 경향(표본 작음).

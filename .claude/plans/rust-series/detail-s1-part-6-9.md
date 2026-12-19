@@ -114,6 +114,7 @@
 - **추가(2026-12-19, 근거 architecture-matrix.md §11.3):** CI 프로파일 구성: rav1d는 같은 스위트를 release·release-no-asm·opt-dev(디버그 어서션 유지, `opt-level = 1`)로 돌린다(`build-and-test-x86.yml`). Polars·uv는 읽은 워크플로가 dev 프로파일 위주였다. 독자 과제: 자기 프로젝트의 `debug_assert` 개수와 CI가 릴리스 프로파일을 도는지 점검.
 - **추가(2026-12-19, 근거 architecture-matrix.md §12.1):** 프로파일 구성 3종 비교: rav1d `opt-dev`, Servo `checked-release`(release + 어서션·오버플로 검사)와 `production`, bat의 debug+`--release` 양쪽. 기본 CI가 dev 프로파일뿐인 프로젝트가 많다는 관찰은 읽은 워크플로 범위로 한정한다.
 - **추가(2026-12-19, 근거 architecture-matrix.md §13.1):** 성능 비교는 측정 절차를 먼저 쓴다. kov/curl `perf.md`처럼 같은 조건·번갈아 실행·IQR·부하 평균을 기록하고 결과는 "동급, 일부 빠름·일부 느림"으로 한정한다. 독자 과제: 자기 코드에 `hyperfine`으로 같은 표 만들기.
+- **추가(2026-12-19, 근거 architecture-matrix.md §14):** 프로파일 전략 3유형: (1) 양쪽 같은 스위트(crossbeam `ci/test.sh`, hashbrown `ci/run.sh`), (2) 어서션 켠 릴리스급 프로파일(Servo `checked-release`, rav1d `opt-dev`), (3) 계층별 분리(Firecracker: 단위=`ci` dev, 통합=`release`). 저수준 코어일수록 (1)이라는 경향은 표본 11곳 안의 관찰로 한정한다.
 
 ### 45. 공유 코어 아키텍처와 UniFFI (`shared-core-architecture-uniffi`)
 - **다룰 내용:** Rust 공유 코어 + Swift/Kotlin 얇은 래퍼 구조, UniFFI의 매크로 방식, 플랫폼 기능(UI·네트워크 등)은 네이티브에 두는 경계.
