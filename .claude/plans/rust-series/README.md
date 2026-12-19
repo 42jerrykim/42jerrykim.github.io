@@ -8,12 +8,12 @@
 | 파일 | 내용 |
 |------|------|
 | [series-1-rust-programming.md](series-1-rust-programming.md) | 시리즈 1. Rust 단독 시리즈, 모바일·TV 플랫폼 중심 (55편: 00–54, 목차 v2 채택) |
-| [series-2-cpp-to-rust-migration.md](series-2-cpp-to-rust-migration.md) | 시리즈 2. C/C++→Rust 전환 지침서 (40편: 00–39) |
+| [series-2-cpp-to-rust-migration.md](series-2-cpp-to-rust-migration.md) | 시리즈 2. C/C++→Rust 전환 지침서 (41편: 00–39) |
 | [detail-s1-part-0-5.md](detail-s1-part-0-5.md), [detail-s1-part-6-9.md](detail-s1-part-6-9.md) | **시리즈 1 편별 상세 목차**(다룰 내용·설명 순서·예제·검증·연결). 52·54편은 **유지로 확정** |
 | [case-design-analysis.md](case-design-analysis.md) | **사례별 설계 분석**(경계·모델·순서·검증·교훈). Binder·pvmfw·Android 상호운용·모바일 SDK·rav1d·uutils·curl·sudo-rs·ntpd-rs·zlib-rs·편집기·rscode. 직접 빌드한 것은 없음 |
 | [code-verification.md](code-verification.md) | **게시 크레이트 소스를 직접 grep한 코드 확인 기록**(✔코드/○/코드 미확인, 문서와 코드가 다른 점) |
 | [rust-architect-lessons.md](rust-architect-lessons.md) | **공개 Rust 프로젝트 설계 분석과 원칙 11개**(Bun·Mullvad·Typst·Tauri 등), 나무위키 목록 사실 확인, **새 편 제안(미반영)** |
-| [detail-s2.md](detail-s2.md) | **시리즈 2 편별 상세 목차**(00–39편) |
+| [detail-s2.md](detail-s2.md) | **시리즈 2 편별 상세 목차**(00–40편) |
 | [design-perspectives.md](design-perspectives.md) | 플랫폼 서비스 설계 관점(D1–D10)과 두 시리즈 편의 대응표 |
 | [cross-links.md](cross-links.md) | 시리즈 간 교차 링크 지점 |
 | [ci-verification-plan.md](ci-verification-plan.md) | 예제 검증·CI 계획과 외부 사례 재현 계획 |
@@ -74,11 +74,11 @@
 - 성공한 대규모 사례들은 대개 "처음부터 다시 쓰기"가 아니라 **기존 구현을 동작 오라클로 삼은 재작성**이었다: Pingora([C1], 새 설계 + 운영 트래픽 이전), Dropbox([C3]), fish([C7], 구조를 유지한 채 구성요소 단위 포팅), rav1d([C10], c2rust 후 정리), Ladybird([C11], 바이트 동일 출력과 lockstep 검증). 시리즈 2 Part B는 이 공통 구조(명세 추출 → 설계 → 차분 검증 → 컷오버)를 따른다.
 - 비용 추정은 자주 틀린다: rav1d는 7인월 예상이 20인월 이상이 되었고, fish는 "두 번째 90%"를 언급했다([C10], [C7]). 일정·중단 조건 편(20)에 반영한다.
 - Rust로 옮겨도 설계는 그대로 옮겨지지 않는다: 포인터 그래프→인덱스, 공용체→태그 enum, 스레드 공유 모델 재설계가 필요했다([C10]). 07·08·10편의 근거다.
-- Android는 신규 코드부터 Rust를 쓰고 Cargo 대신 Soong으로 빌드하며 `build.rs`를 피한다([A1], [A2]). 시스템 서비스는 AIDL Rust 백엔드로 짠다. 시리즈 1 27–30편, 시리즈 2 26·28편의 근거다.
-- 커널에서는 Rust Binder가 mainline에 병합되고 C Binder가 제거됐다([K1], [K2]). "C 컴포넌트를 같은 역할의 Rust로 교체"의 대표 공개 사례라 시리즈 1 25편, 시리즈 2 20·29편에 쓴다.
-- 모바일 SDK에서는 Rust 공유 코어 + UniFFI 래퍼가 반복 등장하며(Mozilla, Ferrostar), 크기·외래 스레드·패키징이 함정이다([M1], [M3], [M4]). 시리즈 1 46–48편, 시리즈 2 30편의 근거다.
-- 펌웨어·베어메탈은 pVM 펌웨어처럼 플랫폼 하부에서 쓰이되 크기·비주류 아키텍처 지원이 한계다([A5], [C12], [C13]). Part 3(4편)과 시리즈 2 15·31편으로 축소 반영했다.
-- 의존성 폭증(ClickHouse: C++ 156 vs Rust 약 672)은 플랫폼 서비스·모바일 SDK에서 크기·공급망 문제로 직결된다([C9]). 시리즈 2 37편, 시리즈 1 52편의 근거다.
+- Android는 신규 코드부터 Rust를 쓰고 Cargo 대신 Soong으로 빌드하며 `build.rs`를 피한다([A1], [A2]). 시스템 서비스는 AIDL Rust 백엔드로 짠다. 시리즈 1 27–30편, 시리즈 2 27·29편의 근거다.
+- 커널에서는 Rust Binder가 mainline에 병합되고 C Binder가 제거됐다([K1], [K2]). "C 컴포넌트를 같은 역할의 Rust로 교체"의 대표 공개 사례라 시리즈 1 25편, 시리즈 2 21·30편에 쓴다.
+- 모바일 SDK에서는 Rust 공유 코어 + UniFFI 래퍼가 반복 등장하며(Mozilla, Ferrostar), 크기·외래 스레드·패키징이 함정이다([M1], [M3], [M4]). 시리즈 1 46–48편, 시리즈 2 31편의 근거다.
+- 펌웨어·베어메탈은 pVM 펌웨어처럼 플랫폼 하부에서 쓰이되 크기·비주류 아키텍처 지원이 한계다([A5], [C12], [C13]). Part 3(4편)과 시리즈 2 16·32편으로 축소 반영했다.
+- 의존성 폭증(ClickHouse: C++ 156 vs Rust 약 672)은 플랫폼 서비스·모바일 SDK에서 크기·공급망 문제로 직결된다([C9]). 시리즈 2 38편, 시리즈 1 52편의 근거다.
 
 ## 한계와 주의 (정직하게)
 
@@ -95,3 +95,5 @@
 ## 번호 체계 주의 (2026-12-19, 목차 v2 채택)
 
 시리즈 1 목차와 detail 문서, cross-links는 v2 번호(00–54)다. **survey-v2.md·architecture-matrix.md·code-verification.md·rust-architect-lessons.md·case-design-analysis.md·sources.md의 "S1 NN" 표기는 v1 번호**이므로 변환해서 읽는다: v1 번호가 17 이상이면 +1(예: v1 S1 37 = v2 S1 38). 시리즈 2 번호는 두 체계에서 같다. 전체 대응표는 [toc-v2-proposal.md](toc-v2-proposal.md).
+
+시리즈 2는 2026-12-20에 07편을 둘로 나눠 00–40이 되었다. 위 조사 근거 문서와 toc-v2-proposal.md의 시리즈 2 번호는 분할 전 번호이므로 **08 이상은 +1**로 읽는다.

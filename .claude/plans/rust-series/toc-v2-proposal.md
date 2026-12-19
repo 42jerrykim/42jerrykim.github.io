@@ -1,5 +1,7 @@
 # 목차 v2 (2026-12-19 채택, 번호 반영 완료)
 
+> 2026-12-20: 시리즈 2의 07편을 둘로 나눴다(41편). 이 문서의 시리즈 2 번호는 분할 전 번호이므로 08 이상은 +1로 읽는다.
+
 > **채택됨.** `series-1-rust-programming.md`·`series-2-cpp-to-rust-migration.md`·detail 문서·cross-links는 v2 번호로 갱신했다. 아래 S1 표는 "새 번호/구 번호" 대응표이며 근거 문서(survey-v2 등)의 v1 번호를 바꿔 읽는 데 쓴다(구 n≥17 → n+1). **선택 편 `ui-toolkits-for-tv-and-mobile`(Slint가 C등급)은 번호를 부여하지 않고 표에서 뺐다.** 근거가 확보되면 Part 6 끝(37번)에 넣고 뒤 번호를 다시 민다. 그 결과 S1은 55편(00–54)이다.
 
 `series-1-rust-programming.md`, `series-2-cpp-to-rust-migration.md`의 기존 목차(v1)는 그대로 두고, 추가 조사([survey-v2.md](survey-v2.md))를 반영한 **제안안**이다. 채택하면 두 시리즈 파일과 detail 문서의 번호를 이 안으로 바꾼다. 번호 변경은 상호 링크(`cross-links.md`)와 detail-*.md 헤더·참조에 모두 영향을 주므로 사용자 승인 후에만 적용한다.
