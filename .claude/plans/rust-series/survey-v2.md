@@ -185,3 +185,69 @@
 
 - S1: 01–15·17(언어 기초·동시성: 사례 필수는 아님), 22·23·25(커널: Documentation/rust 목록과 `rust/kernel` 수치만, 설계 읽기는 안 함), 33(임베디드 Linux 빌드: Yocto 레시피 미조사), 27·29(AIDL Rust·JNI: 도구 쪽만 봄, 서비스 코드 안 읽음).
 - S2: 14·15(저사양 단말 재설계는 §7.6 프로파일 비교뿐), 21, 27·28(혼합 CI·AOSP 점진: Chromium·AOSP 빌드 통합 미조사), 34·35·36(조직·인증: 저장소 근거 없음, 웹 문서 인용 필요), 18(성능 동등성: kov/curl `perf.md` 외 추가 없음).
+
+## 8. 3차 조사 (2026-12-19): 커널·AIDL·Yocto·혼합 CI·조직
+
+새 사본: `rust-verify-src7\aosp-binder`(`frameworks/native`의 `libs/binder/rust`만 sparse), `oe-core`(openembedded-core, `meta/recipes-devtools/rust`·`classes-recipe`만 sparse, `2351ed5`). 기존 Linux 사본에 `drivers/gpu/nova-core`·`drm/nova`·`drm/tyr`를 sparse로 추가했다(`db76e4b`, 2026-12-16). 웹 근거는 검색 결과 요약만 읽은 것이므로 **○**(원문 미확인)로 표시한다. 빌드·테스트 미실행.
+
+### 8.1 Linux Rust 설계 (S1 22·23·25) — B
+
+- **계층 정책:** `Documentation/rust/general-information.rst:67-82`는 "추상화(abstraction)"와 "바인딩(binding)"을 구분하고 "잎(leaf) 모듈(예: 드라이버)은 C 바인딩을 직접 쓰지 않고 서브시스템이 as-safe-as-possible 추상화를 제공해야 한다"고 적는다. `no_std`(`core`만 링크, `std` 불가), 문서는 `rustdoc`(`make LLVM=1 rustdoc`), `CLIPPY=1`로 추가 린트.
+- **규모:** `rust/kernel`은 83개 `.rs` 파일 62,930줄. 모듈 예: `sync/`(`lock`, `lockdep`, `locked_by`, `arc`, `aref`, `rcu`, `srcu`, `completion`, `condvar`, `set_once`, `atomic`), `device`, `driver`, `devres`, `io/register`, `dma`, `irq`, `drm/`, `gpu/`, `list/`, `maple_tree`, `pci` 등. `pin_init` 참조 파일이 62개.
+- **수명 주기를 타입 상태로:** `rust/kernel/device.rs:44-72,167`: `pub struct Device<Ctx: DeviceContext = Normal>(Opaque<bindings::device>, PhantomData<Ctx>)`. 문서가 "컨텍스트는 이 참조가 유효한 범위를 나타낸다. 예컨대 `Bound`는 `Device<Bound>` 참조가 존재하는 동안 장치가 드라이버에 바인딩되어 있음을 보장한다", 다른 컨텍스트는 `Normal`·`Core`·`CoreInternal`·`BoundInternal`. `Device::from_raw` 호출자가 올바른 컨텍스트를 고를 책임이 있고 `as_bound()`는 `unsafe`(`:185-191`). 즉 **"언제 이 참조를 써도 되는가"를 제네릭 인자로 나타낸다**(S1 03·13·23의 타입 상태 사례).
+- **레지스터 모델링:** `rust/kernel/io/register.rs`의 `register!` 매크로가 "직관적이고 읽기 쉬운 문법"으로 레지스터를 선언한다(`:5-21`). `devres.rs`는 커널 devres(장치 자원 관리)를 추상화한다.
+- **드라이버 규모와 `unsafe` 비율(정규식 근사, `unsafe ` 포함 줄 수 / 줄 수):**
+
+| 드라이버 | 줄 수 | `unsafe` 줄 | 비율 |
+|---|---|---|---|
+| nova-core(NVIDIA GPU) | 19,223 | 103 | 0.54% |
+| tyr(Arm Mali DRM) | 5,381 | 6 | 0.11% |
+| drm/nova | 327 | 2 | 0.6% |
+| binder | 10,476 | 209 | 2.0% |
+| samples/rust | 2,225 | 8 | 0.4% |
+
+  잎 드라이버(nova-core·tyr)는 `unsafe` 비율이 낮고, C 서브시스템과 맞닿은 Binder는 상대적으로 높다. 이는 위 "잎은 바인딩을 직접 쓰지 않는다" 정책과 방향이 일치하나 비율은 근사이며 `unsafe fn` 선언을 포함한다.
+- **nova-core 구조:** 모듈 `falcon`, `fb`, `firmware`, `fsp`, `gpu`, `gsp`, `irq`, `mctp`, `mm`; 칩 세대별로 HAL을 분리한다(`fb/hal/{tu102,ga100,ga102,gb100,gb202,gh100}.rs`, `falcon/hal/{tu102,ga102}.rs`, 트레이트 `FbHal`이 `read_sysmem_flush_page`·`write_sysmem_flush_page`(실패 가능, 주소가 레지스터에 안 맞을 때) 등을 정의, `fb/hal.rs`). 즉 **하드웨어 세대 차이를 트레이트로 격리**한다.
+- **Tyr:** `driver`, `file`, `fw`(+`parser`), `gem`, `gpu`, `mmu`(+`address_space`), `regs`, `slot`, `vm` 모듈(`tyr.rs`). 이름 유래 주석과 `kernel::module_platform_driver!` 사용.
+- **실험 종료:** 2025-12 `[PATCH] rust: conclude the Rust experiment`(Miguel Ojeda)가 "메인테이너 서밋이 실험 종료로 판단"한 것으로 보도된다 ○ [lkml](https://lkml.iu.edu/hypermail/linux/kernel/2512.1/06411.html), [LWN](https://lwn.net/Articles/1050174/). GCC/LLVM 혼합 등 일부 빌드 조합은 여전히 실험적이라는 언급이 있다 ○.
+
+### 8.2 AOSP Binder Rust 라이브러리와 AIDL (S1 27·29) — B
+
+- `libs/binder/rust`: `src/`(`binder.rs`, `binder_async.rs`, `error.rs`, `native.rs`, `parcel/`, `proxy.rs`, `service.rs`, `state.rs` 등) 6,135줄, `unsafe` 줄 247, `// SAFETY` 줄 65(근사). 별도 크레이트 `binder_tokio`, `rpcbinder`, `sys`(bindgen), `tests/`와 `parcel_fuzzer`.
+- **async와 Binder 스레드의 상호작용:** `binder_tokio/lib.rs`는 tokio의 `spawn_blocking` 풀을 AIDL 비동기 트레이트의 제네릭 인자 `Tokio`로 쓴다. `get_interface`/`check_interface`/`wait_for_interface`는 **Binder 트랜잭션을 처리하는 중이면(`binder::is_handling_transaction()`) 풀로 보내지 않고 직접 호출**한다(`:41,67,91`). 주석: "`is_panic` 분기는 Android가 `panic = abort`로 컴파일하므로 실제로는 도달 불가". 폴링 5초인 `get_interface`는 `#[deprecated]`.
+- **스레드 풀:** `start_thread_pool`을 부르지 않으면 콜백·`link_to_death`가 "조용히 동작하지 않는다(콜백은 큐에 쌓이나 호출할 스레드가 없다)", 풀 최대 스레드 기본 15, 추가 호출로는 늘리기만 가능(`src/state.rs`).
+- **AIDL Rust 백엔드:** `system/tools/aidl`의 `generate_rust.cpp`(1,553줄), `aidl_to_rust.cpp`, `build/aidl_rust_source_provider.go`; 생성 코드는 `getInterfaceVersion`·`getInterfaceHash`를 포함한다. 호환성 검사(`aidl_checkapi.cpp`)는 §7.4.
+- **JNI:** jni-rs(§7.5)는 로컬 참조 프레임을 사용한다. 안전 모델은 읽지 않았다(C).
+
+### 8.3 Yocto에서의 Rust 빌드 (S1 33) — B
+
+`openembedded-core`(`2351ed5`, 2026-12-17):
+- 레시피: `rust_1.100.1.bb`, `cargo_1.100.1.bb`, `libstd-rs_1.100.1.bb`(별도 레시피), `rust-source_1.100.1.bb`, `rust-cross-canadian`, `rust-snapshot.inc`(스냅샷 부트스트랩). 클래스: `cargo.bbclass`, `cargo_common.bbclass`, `cargo_c.bbclass`, `cargo-update-recipe-crates.bbclass`, `ptest-cargo.bbclass`, `rust-target-config.bbclass`, `kernel-yocto-rust.bbclass`, `module-rust.bbclass`.
+- **재현성:** `CARGO_BUILD_FLAGS = "-v --frozen --target ${RUST_HOST_SYS} --profile=${CARGO_PROFILE} --manifest-path=…"`(`cargo_common.bbclass:40`). `--frozen`은 네트워크 접근을 막고, 의존 크레이트는 bitbake가 가져와 로컬 미러로 vendoring한다(`:35,90`). `Cargo.lock`이 바뀌어야 하면 오류를 내므로 `cargo update --offline -p …`로 레시피 쪽에서 처리하는 경로가 있다(`:208-221`). `-sys` 크레이트가 C 코드를 vendoring하는 대신 시스템 라이브러리를 쓰게 환경을 설정(`:261`).
+- **README의 함정:** `TARGET_SYS`는 `BUILD_SYS`와 달라야 한다(Rust가 타깃별 설정을 추적하는 방식 때문, cargo 이슈 3349 인용). `-sys` 패키지는 호스트·타깃 모두 `RDEPENDS`가 필요.
+- **테스트:** `ptest-cargo.bbclass`가 테스트 바이너리를 별도로 빌드(`cargo build --tests --message-format json-render-diagnostics`)하고 목록을 만들어 설치한다. 주석: "생성된 테스트 바이너리 이름이 결정적이지 않다(cargo 이슈 1924)".
+
+### 8.4 혼합 빌드·CI (S2 26·27·28) — B/C
+
+- **cxx CI(`ci.yml`):** Windows MSVC(nightly)·`clang++` 조합, WASI(`wasi-sdk`) 빌드(`:167`), `--cfg compile_error_if_std`(std 없이)와 `--cfg compile_error_if_alloc --cfg cxx_experimental_no_alloc`(alloc 없이) 변형, UI 테스트(컴파일 오류 메시지)는 ubuntu에서만(`skip_ui_tests`), 별도 `buck2.yml`. **sanitizer로 C++와 Rust를 섞어 돌리는 구성은 읽지 못했다.**
+- **Corrosion CI(`test.yaml`):** Windows Ninja/MSVC에서 amd64·x86·arm64 교차, MinGW(GNU) 조합, 생성기(Ninja 등) 매트릭스, `linux.yaml`, `visual_studio.yaml`. 크로스 컴파일은 `Rust_TOOLCHAIN`과 CMake 프리셋으로 지정.
+- AOSP 빌드 규칙 ○ [source.android.com](https://source.android.com/docs/setup/build/rust/building-rust-modules/android-rust-modules): `rust_*`는 `cc_*`와 유사한 속성, `rust_ffi`(정적·공유)는 C 호환 라이브러리와 `export_include_dirs`, 의존은 `rustlibs` 권장, **Product·VNDK·Recovery 이미지는 미지원, Vendor는 제한적**.
+
+### 8.5 조직·교육·인증·규제 (S2 34·35·36) — ○(웹 검색 요약, 원문 미확인)
+
+- **교육:** Comprehensive Rust는 Android 팀이 만든 무료 다일 과정이며 C/C++/Java 경력자를 대상으로 한 교실 수업 중심이다. Google 보고: 500명 이상 수강, 96%가 "시간을 들일 가치가 있다"에 동의, 3개월 뒤 Rust 코드를 쓰고 리뷰할 수 있다고 응답. 2023년에 외부 업체(Immunant)가 대부분의 수업을 진행 ○ [Google Security Blog](https://security.googleblog.com/2023/09/scaling-rust-adoption-through-training.html), [과정 사이트](https://google.github.io/comprehensive-rust/).
+- **리뷰·반입 정책(Chromium):** 서드파티 크레이트는 서드파티 리뷰를 거치고 `//third_party/rust/chromium_crates_io`에 vendoring되며 `gnrt` 도구로 관리, `cargo vet` 감사가 모든 크레이트를 덮어야 하고 `PRESUBMIT.py`가 강제한다. 모든 unsafe Rust 코드는 `unsafe-rust-in-chrome` 그룹의 승인을 받아야 한다. 문서 스냅샷마다 정책 상태가 달라("프로덕션 불가" → "일부 서드파티에 한해 승인") 현재 상태는 확인하지 못했다 ○ [Chromium rust.md](https://chromium.googlesource.com/chromium/src/+/0d234deefb158366fbfc524baf6774d1765a133d/docs/rust.md), [rust-unsafe.md](https://chromium.googlesource.com/chromium/src/+/d2cb1597bd90e35e299008379bb6724c3c55e657/docs/rust-unsafe.md).
+- **규제:** CISA·NSA가 2025-06-24 "Memory Safe Languages" CSI를 냈고 C#·Go·Java·Python·Rust·Swift를 안전한 선택으로 예시한다. 로드맵은 단계·날짜·결과, 새 시스템의 안전 언어 도입 시점, 내부 개발자 교육을 포함해야 한다고 한다. "Rust로의 일괄 이전을 요구하지 않는다"는 해설이 있다. 또 FFI를 통해 안전하지 않은 C/C++ 라이브러리를 부르는 경우를 CSI가 인정한다 ○ [CISA](https://www.cisa.gov/news-events/alerts/2025/06/24/new-guidance-released-reducing-memory-related-vulnerabilities), [The Register](https://www.theregister.com/2025/06/27/cisa_nsa_call_formemory_safe_languages/). 2025년 로드맵 제출 시한(2026-01-01로 적은 2차 출처 있음)은 1차 문서로 확인하지 못했다.
+- **인증:** Ferrocene(Ferrous Systems)은 TÜV SÜD가 ISO 26262·IEC 61508로 인증한 Rust 툴체인이다. 2025-12에는 Rust core 라이브러리 일부가 IEC 61508 SIL 2, Ferrocene 26.02.0에서 ISO 26262 ASIL B로 확장됐다고 보도된다. **SIL 등급(SIL 3 vs SIL 4)이 출처마다 달라 확정하지 못했다.** 인증은 툴체인과 인증된 타깃 조합에 한한다 ○ [Ferrocene](https://www.github.com/ferrocene/ferrocene), [Register](https://www.theregister.com/2025/12/04/rust_core_library_partly_polished/), [Ferrous 블로그](https://ferrous-systems.com/blog/officially-qualified-ferrocene/).
+
+### 8.6 AI 보조 이식의 검증 (S2 21·22·17) — ○
+
+- Ladybird는 LibJS의 렉서·파서·AST·바이트코드 생성기를 약 2주에 C++에서 Rust로 이식했고(약 25,000줄), 이식 후 바이트코드 출력이 test262 52,898개와 Ladybird 자체 테스트 12,461개에서 C++ 구현과 일치해 회귀가 없었다고 보고한다. 사람이 무엇을·어떤 순서로·Rust 코드가 어떤 모양이어야 하는지를 정했고 수백 개의 작은 프롬프트로 에이전트를 조종했으며 Claude Code와 Codex를 썼다. C++를 버리는 것은 아니며 주 개발 언어는 C++로 남는다 ○ [Ladybird 공지](https://ladybird.org/posts/adopting-rust/), [The Register](https://www.theregister.com/2026/02/23/ladybird_goes_rusty/). 수치는 검색 요약에서 가져왔고 공지 원문을 읽어 확인하지 않았다.
+- 이 사례의 검증 방식(공개 테스트 스위트 + 출력 일치)은 uutils(§7.3)와 같은 오라클 형태다.
+
+### 8.7 남은 빈틈(3차 후)
+
+- S1 01–15·17(언어 기초): 오픈소스 프로젝트 사례가 필수가 아니며 공식 문서와 직접 실행한 예제가 근거다.
+- S2 18(성능 동등성): kov/curl `perf.md`·rav1d `benchmark.py`·uv의 PR 측정 외 추가 없음.
+- S2 14·15: 서비스·저사양 재설계는 keystore2·프로파일 비교·Embassy로 부분 충족.
+- 웹 근거(§8.5·8.6)는 모두 ○이며 원문 대조 전에는 본문에 단정하지 않는다.

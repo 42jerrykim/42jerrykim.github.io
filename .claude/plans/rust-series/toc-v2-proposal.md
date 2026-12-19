@@ -134,19 +134,21 @@
 | 38 | `case-studies-synthesis` | 사례 종합: Binder·rav1d/CrabbyAVIF·Pingora·fish·ClickHouse·Ladybird·Mozilla 공유 코어·Ferrostar 등, 공통 패턴·실패 요인 |  |
 | 39 | `roadmap-template` | 전환 로드맵·체크리스트 템플릿(판단 → 설계 → 검증 → 컷오버 → 운영) |  |
 
-## 근거 현황 (2차 조사까지 반영)
+## 근거 현황 (3차 조사까지 반영)
 
-조사 전 "근거 표기가 없던 편"을 기준으로 한 근사다. S1 Part 0–5 중 언어 기초 01–12는 사례가 필수가 아닐 수 있다. 자세한 내용은 survey-v2.md §4와 §7.
+조사 전 "근거 표기가 없던 편"을 기준으로 한 근사다. 상세는 survey-v2.md §4·§7·§8. 웹 근거는 ○(검색 요약, 원문 미확인).
 
 | 구분 | 편(v1 번호) |
 |---|---|
-| B등급 근거가 생김(1차) | S1: 16·18–21(Tock·Embassy), 28·30(keystore2·AVF), 38·41(워치독), 45–47(UniFFI ADR), 신규 unsafe 정책 편. S2: 11(vm-memory), 13, 23(cxx), 24(cbindgen), 25(crubit) |
-| B등급 근거가 생김(2차) | S1: 49(Miri·loom·cargo-fuzz의 한계 명시), 51(cargo-vet·deny·Tock 의존성 정책·sudo-rs), 42(릴리스 프로파일 비교), 02(release의 overflow-checks 사례), 신규 unsafe 정책 편(린트·커널 SAFETY). S2: 17(uutils GNU 테스트·제외 목록·TOCTOU 검증), 37(공급망 도구), 12(postcard 안정성 정책, AIDL 호환 검사), 15(프로파일 비교) |
-| C등급만 있음 | S1: 26(librustutils), 29(jni-rs 도구 쪽), 32(Slint, 선택). S2: 24(bindgen), 26(corrosion), 28·31(CrabbyAvif·fish 현황), 12(prost) |
-| **여전히 근거 없음** | S1: 22·23·25(커널 설계 읽기 안 함), 27(AIDL 서비스 코드), 33(Yocto). S2: 14·21·27·28·34·35·36·18(추가분 없음) |
+| B등급 근거가 생김(1·2차) | S1: 16·18–21(Tock·Embassy), 28·30(keystore2·AVF), 38·41(워치독), 45–47(UniFFI ADR), 49(Miri·loom·퍼징), 51(cargo-vet·deny·Tock·sudo-rs), 42(프로파일 비교), 신규 unsafe 정책 편. S2: 11(vm-memory), 12(postcard·AIDL 호환 검사), 13, 15, 17(uutils), 23(cxx), 24(cbindgen), 25(crubit), 37(공급망 도구) |
+| B등급 근거가 생김(3차) | S1: 22·23·25(커널 추상화 정책·`Device<Ctx>` 타입 상태·nova-core HAL·`unsafe` 비율), 27(AOSP binder Rust·`binder_tokio`·AIDL 생성), 33(Yocto `cargo.bbclass`·`--frozen`·ptest). S2: 26·27(cxx·Corrosion CI), 28(AOSP 빌드 규칙 ○) |
+| ○(웹 근거만) | S2: 34(Comprehensive Rust ○), 35(Chromium 리뷰 정책 ○), 36(CISA·Ferrocene ○), 21·22(Ladybird LibJS 이식 ○) |
+| C등급만 있음 | S1: 26(librustutils), 29(jni-rs 도구 쪽), 32(Slint, 선택). S2: 24(bindgen), 28·31(CrabbyAvif·fish 현황), 12(prost) |
+| **여전히 근거가 약함** | S2 18(성능 동등성), 14·15(일부), S2 27의 sanitizer 혼용(미확인). S1 01–15·17은 사례가 필수가 아님(공식 문서·직접 예제) |
 
 ## 아직 하지 않은 것
 
-- 위 "여전히 근거 없음" 편을 위한 조사. 후보: S1 22·23·25는 `rust/kernel` 설계 읽기와 Nova/Tyr, S1 27은 AOSP binder Rust 라이브러리와 AIDL 생성 코드, S1 33은 Yocto 레시피, S2 27·28은 혼합 CI(Chromium·AOSP), S2 34–36은 조직 사례(웹 문서 인용 필요).
-- detail-*.md와 두 시리즈 파일의 번호 변경(채택 시).
+- 웹 근거(○)의 원문 대조(Ladybird 공지, CISA CSI, Chromium 최신 정책, Ferrocene 인증 등급).
+- S2 18·27의 보강, 그리고 B/C등급 사례의 코드 수준 정독(A등급 승격).
+- 채택 시 detail-*.md와 두 시리즈 파일의 번호 변경.
 - 본문 작성.
