@@ -355,7 +355,7 @@ rav1d(Rust)와 dav1d(C) 비교, 출처 [Optimizing rav1d](https://memorysafety.o
 
 ### 11.2 AVF pvmfw (S1 31) — A−
 
-- **실패는 이름 있는 재부팅:** 모든 단계 실패가 `RebootReason`(InvalidDiceHandover·InvalidConfig·InternalError·InvalidFdt·InvalidPayload·InvalidRamdisk·PayloadVerificationError·SecretDerivationError, `entry.rs:35-52`)로 수렴하고 `PVM_FIRMWARE_*` 문자열을 콘솔에 쓴 뒤 `reboot()`한다(`:55-102`). 복구하거나 계속 진행하지 않는다. `irq_current`·`fiq_current`·`serr_current`는 `panic!`이고 `sync_exception_current`는 번역·권한 오류만 처리하고 나머지는 출력 후 재부팅(`exceptions.rs`). 힙 128KB(`configure_heap!`), 스택 12×4KB(`limit_stack_size!`)로 고정.
+- **실패는 이름 있는 재부팅(정정, §12: 일부 실패는 `panic!`):** 단계 실패 대부분이 `RebootReason`(InvalidDiceHandover·InvalidConfig·InternalError·InvalidFdt·InvalidPayload·InvalidRamdisk·PayloadVerificationError·SecretDerivationError, `entry.rs:35-52`)로 수렴하고 `PVM_FIRMWARE_*` 문자열을 콘솔에 쓴 뒤 `reboot()`한다(`:55-102`). 복구하거나 계속 진행하지 않는다. `irq_current`·`fiq_current`·`serr_current`는 `panic!`이고 `sync_exception_current`는 번역·권한 오류만 처리하고 나머지는 출력 후 재부팅(`exceptions.rs`). 힙 128KB(`configure_heap!`), 스택 12×4KB(`limit_stack_size!`)로 고정.
 - **부팅 단계 순서(`main.rs`):** DICE 핸드오버 파싱(`parse_dice_handover`) → 디버그 정책 일관성 검사 → 검증된 부팅(`perform_verified_boot`) → **호스트가 준 FDT를 정제(`sanitize_device_tree`)한 뒤에야 신뢰**(코드 주석 "DT has now been sanitized") → 롤백 방지(`perform_rollback_protection`) → DICE 파생(`perform_dice_derivation`). 입력 비신뢰 → 검증 → 정제 → 파생의 순서가 코드에 그대로 있다.
 - **규모와 `unsafe`:** `src` 6,388줄, `unsafe`가 있는 파일은 `device_assignment.rs` 17, `fdt.rs` 4, `memory.rs` 3 등. 줄 수가 큰 파일은 `device_assignment.rs`(1,908)·`fdt.rs`(1,584)로 호스트 입력 해석이 코드의 큰 부분이다.
 - **롤백 방지:** 고정 인덱스 방식(잘 알려진 이미지 사칭 방지)과 `instance.img` 레거시 방식의 두 경로, 재부팅 정책을 외부(`defer_rollback_protection`)가 정한다(`rollback.rs:30-`).
@@ -371,11 +371,60 @@ rav1d(Rust)와 dav1d(C) 비교, 출처 [Optimizing rav1d](https://memorysafety.o
 ### 11.4 cxx와 vm-memory — B+
 
 - **cxx:** FFI 호출을 `prevent_unwind(label, f)`로 감싸 **언와인드가 외부 호출을 빠져나가려 하면 결정적으로 abort**시킨다(`src/unwind.rs:5-37`). 주석: `panic=abort` 빌드에서는 이 가드가 컴파일되지 않고, `panic=unwind`에서는 가드 객체의 `Drop`이 "panic in ffi function {label}, aborting."으로 이중 패닉을 일으켜 abort한다. 매크로 생성 코드가 이를 호출한다(`macro/src/expand.rs:260-266`). UniFFI는 "잡아서 오류로 변환", cxx는 "경계를 넘으면 abort"로 **같은 문제의 반대 선택**이다(S2 23·25 비교의 코드 근거). C++ 예외는 `RUST_CXX_NO_EXCEPTIONS` 정의 여부로 분기(`cxx.cc:15-25`). `unsafe`가 많은 파일은 `cxx_vector.rs` 57, `shared_ptr.rs` 42, `cxx_string.rs` 39.
-- **vm-memory:** `DESIGN.md`는 "소비자 쪽 인터페이스만 정의하고 제공자 쪽은 정의하지 않는다"고 하나 현재 코드는 `GuestMemoryBackend`(**불변** 영역 컬렉션, 내부 가변성 금지로 일관된 메모리 맵을 보장, `guest_memory.rs:272-279`)와 `GuestMemory`(IOMMU를 거친 IOVA 공간, 접근 모드 검사·변환 결과가 시간에 따라 바뀔 수 있음, `:800-815`)로 나뉜다. 즉 **문서와 구조가 달라졌다**(DESIGN.md 갱신 지연). `src` 11,979줄, `unsafe` 164줄·`SAFETY` 72줄(근사), 원시 포인터 때문에 `MmapRegion`에 `unsafe impl Send/Sync`(`mmap/unix.rs:226-232`, `// SAFETY` 설명 있음). S2 11의 "소비자/제공자 분리" 사례에는 "문서는 소비자 쪽만 말하지만 코드는 물리 메모리와 IOVA를 별도 트레이트로 분리"라는 사실을 함께 쓴다.
+- **vm-memory:** `DESIGN.md`는 "소비자 쪽 인터페이스만 정의하고 제공자 쪽은 정의하지 않는다"고 하나 현재 코드는 `GuestMemoryBackend`(**불변** 영역 컬렉션, 내부 가변성 금지로 일관된 메모리 맵을 보장, `guest_memory.rs:272-279`)와 `GuestMemory`(IOMMU를 거친 IOVA 공간, 접근 모드 검사·변환 결과가 시간에 따라 바뀔 수 있음, `:800-815`)로 나뉜다. (**정정, §12:** 이 줄은 `DESIGN.md` 앞부분만 읽고 쓴 잘못된 판단이다. `DESIGN.md`는 이미 `GuestMemoryBackend`와 "I/O Virtual Address Space" 절(`GuestMemory`)을 설명하도록 갱신돼 있다. 문서와 구조가 달라지지 않았다.) `src` 11,979줄, `unsafe` 164줄·`SAFETY` 72줄(근사), 원시 포인터 때문에 `MmapRegion`에 `unsafe impl Send/Sync`(`mmap/unix.rs:226-232`, `// SAFETY` 설명 있음). S2 11의 "소비자/제공자 분리" 사례에는 "소비자 쪽만 정의한다는 원칙 위에 물리 메모리(`GuestMemoryBackend`)와 IOVA 공간(`GuestMemory`)을 별도 트레이트로 분리"라는 구조를 쓴다.
 
 ### 11.5 승격하지 못한 것과 이력
 
 - **이력 미확인:** 위 6곳은 얕은 clone이라 설계 변경의 이유(예: vm-memory가 왜 `GuestMemoryBackend`로 쪼갰는지, keystore2 프루닝 공식이 언제 바뀌었는지)를 읽지 못했다. 그래서 A가 아니라 A−다.
 - **읽지 못한 것:** keystore2의 `enforcements.rs`·`super_key.rs`·`legacy_importer.rs`(약 3,000줄), pvmfw의 `device_assignment.rs`·`fdt.rs` 본체, UniFFI의 코드 생성기(`uniffi_bindgen`)와 callback interface, Tock 커널(grant·프로세스 격리), Embassy 실행기, cbindgen·crubit 코드.
 - **본문 사용 규칙:** A− 항목은 코드 근거(파일·라인)를 쓰되 "왜 그렇게 됐는가"는 단정하지 않는다. 라인 번호는 집필 시 최신 커밋에서 다시 확인한다.
+
+## 12. 이력 확인 (2026-12-19, §11 후속)
+
+사용자 승인 후 5개 저장소를 `git fetch --unshallow --filter=blob:none`으로 받았다(vm-memory 454커밋 638K, cxx 4,471커밋 6.7M, uniffi-rs 2,368커밋 6.1M, aosp-security 9,831커밋 7.3M, aosp-Virtualization 23,128커밋 382M). treeless라 `git log -S`가 블롭을 지연 다운로드해 느리고, 중간에 github.com 접속 실패가 한 번 있었다. **핵심 지점만 읽었고 전 커밋을 읽은 것은 아니다.** 인용한 해시와 날짜는 로컬 `git log` 출력이다.
+
+### 12.1 vm-memory — 이력으로 설계 동기 확인
+
+- 2025-05-12 `7348605` "Add Iommu trait and Iotlb struct": IOMMU가 가상 주소를 하위 주소 공간으로 변환하는 인터페이스를 정의하고 내부에 `Iotlb`를 두어 필요 시(능동 무효화, 접근 실패) 갱신한다. 예로 vhost-user IOMMU는 프런트엔드에 요청해 데이터를 받는다. 커밋 메시지는 vhost-user 명세가 페이지 크기를 말하지 않아 **바이트 단위 범위**로 매핑한다고 적는다(Hanna Czenczek).
+- 2025-05-12 `40e9fca` `IommuMemory`, 2025-05-30 `44cd446` "DESIGN: Document I/O virtual memory", 2025-07-29 IOVA 공간 비트맵.
+- 2025-11-07 `7e7cad2` "The great rename"(Paolo Bonzini): **`GuestMemory`→`GuestMemoryBackend`, `IoMemory`→`GuestMemory`**. 이유: 사용자가 메모리의 **접근 권한을 인식하게** 하되 `Bytes` 인터페이스만 쓰는 호출자는 바뀌지 않게 하려는 것. 이어 `3e868f1` "Emphasize GuestMemory more in the documentation", 2025-11-25 `f5c882e` iterators 이름 변경.
+- 결론: 현재 구조(물리 `Backend` + IOVA `GuestMemory`)는 IOMMU 지원 추가(2025-05)와 권한 인식을 위한 대대적 개명(2025-11)의 결과다. 이는 **공개 트레이트 이름을 호환 없이 바꾼 사례**이기도 해서 S2 11·12(공개 API·호환)에 함께 쓸 수 있다. §11.4의 "문서와 구조가 다르다"는 정정했다.
+
+### 12.2 cxx — abort-on-unwind의 연원
+
+- `src/unwind.rs`는 첫 커밋 `7db73697`(2019-10-20, "Safe FFI between Rust and C++")부터 있었다. 즉 **경계를 넘는 언와인드는 abort한다는 설계가 처음부터** 있었다. 2020-04-08 `57a1eaa5`는 abort 메시지를 stderr로 옮겼다.
+- 2021-12-07 `cbfefb86` "Implement a no_std catch_unwind mechanism", 다음 날 `67b91438` "Rename catch_unwind -> prevent_unwind". 이름이 `catch_unwind`에서 `prevent_unwind`로 바뀐 것은 이 함수가 **패닉을 잡는 것이 아니라 막는 것**임을 드러내기 위한 것으로 읽힌다(커밋 본문은 비어 있어 이유는 추론).
+- 본문 사용: S2 23·25에 "cxx는 초기부터 경계 abort, UniFFI는 잡아서 변환"의 대비를 이력까지 포함해 쓸 수 있다.
+
+### 12.3 UniFFI — panic=abort 소비자 때문에 바뀐 경계
+
+- `2024-07-13 cf594980` "Don't panic for try_lift errors": **"panic=abort를 설정한 소비자(Firefox)가 크래시하지 않게"** 하려는 변경이다. 이전에는 내부 오류를 알리는 유일한 방법이 `panic!`이었고, 변경 후 `rust_call`의 클로저가 내부 오류(`RustCallError::InternalError`)를 직접 반환한다. `LowerReturn` 트레이트와 future 코드도 이에 맞춰 바뀌었고 인자 lift 오류 전용 타입이 생겼다. **§11.3의 "`panic=abort`와 충돌" 우려를 1차 근거로 확인**했다. 결론적으로 UniFFI는 패닉에 의존하던 오류 신호를 값으로 옮겨 `panic=abort` 소비자를 수용했다.
+- `2024-07-02 8bc192e3`: `RustCallStatus::error_buf`를 `MaybeUninit`에서 `ManuallyDrop`으로(소유권이 외부 언어 쪽이고 초기화됐다고 가정하므로, unsafe 제거). `2024-08-08 74c065a6` 패닉 로깅 제거.
+- 최근: **2026-12-02** `aba8ff34` "Catch panics when dropping the panic payload in `rust_call`", `74db9d79` "Catch panics when dropping async futures". §11.3에서 읽은 이중 `catch_unwind` 코드는 이번 달에 들어온 것이므로 라인 번호와 구조는 집필 시 다시 확인해야 한다.
+- 2023: `6bd31ad5`(rustcall/rustfuture 리팩터링, 03-16), `884403dd`(future 처리 재작업, 04-08), `20d4d8cc`(Future FFI 갱신, 09-05), `496ed732`(FfiConverter 분리, 09-25), `26a2fef2`(콜백 인터페이스에 VTable, 10-27), `fbc66319`(rustfuture 모듈 분리, 10-30). async와 콜백 설계는 2023년 하반기에 몰려 바뀌었다.
+
+### 12.4 keystore2 — 프루닝의 사연
+
+- `2020-08-10 1af9126a` "Add Keystore 2.0 service"에서 시작해 `45c5c976`(2020-10-26) "Revisited pruning strategy": **종료됐으나 GC 대기 중인 연산을 프루닝 후보로 계속 고려해 무한 루프**에 빠질 수 있던 버그를 고쳤고(결과를 확인해 확정된 종료 연산은 후보에서 제외), **클라이언트가 다른 슬롯을 못 찾으면 자기 연산을 잡아먹을 수 있게** 조정했다. 이유는 Java Keystore SPI에 연산을 동기적으로 중단할 방법이 없기 때문이며 CTS 테스트가 끝내지 않을 연산을 다수 만들고 암호 객체만 버려 GC가 정리할 때까지 남는다. 테스트는 "backend busy 예외 없이 CTS 통과". §11.1의 "점수에 호출자 연산이 포함되는 이유"가 이것이다.
+- 모듈 도입 시점: `9d90b811` 안전한 crypto 래퍼(2020-11-25), `93927dd3` 키 가비지 컬렉션(2020-12-23), `7e13aa04` 워치독 라이브러리(2021-05-04). operation.rs는 42개 커밋.
+- 설계 교훈: 정책(프루닝 공식)은 **외부 클라이언트의 객체 수명 관례(Java GC)에 맞춰** 바뀌었다.
+
+### 12.5 pvmfw — 이력
+
+- `68a8c165c`(2022-03-07) "Start on pVM firmware in Rust". `5bbfca53e`(2022-10-21) "entry: Introduce start() & main_wrapper()": **오류를 한 곳에서 받아 재부팅 사유로 바꾸는 구조는 시작 후 7개월째 도입**됐다. 2024-07-22 `239b87785` pvmfw를 `guest/` 아래로 이동.
+- `10bea6f7e`(2024-11-26) "Move RBP into crate::rollback": 롤백 방지 코드가 `main.rs`의 대부분을 차지할 만큼 커져서 분리했다(기능 변경 없음). `495c67a44`(2024-11-27) `perform_rollback_protection()` 분리.
+- `f89759c4d`(2024-11-19) "Don't abort boot for missing /avf/untrusted": 레거시 `instance.img` 방식은 이 노드가 필요 없으므로 부팅을 중단하지 않게 했다. 메시지가 **`<instance-id>`가 필요한 방식은 여전히 없으면 panic한다**고 적는다. 즉 **실패 정책이 방식별로 세분화**됐고 일부 실패는 `RebootReason`이 아니라 `panic!`이다. 그 panic도 `libvmbase`의 `#[panic_handler]`가 비상 UART에 메시지를 쓰고 `reboot()`해(`libs/libvmbase/src/console.rs:55-64`) 결과는 같다. `pvmfw/src`의 `unwrap()`/`expect(`/`panic!`는 248줄(테스트 포함 근사).
+- 본문 사용: S1 31·19–22에 "오류 값 수렴 + panic도 재부팅"의 두 층을 쓰고, "RBP 코드가 커져 모듈을 분리한 이력"은 모듈 경계 설계(S2 11)에도 쓸 수 있다.
+
+### 12.6 등급 갱신
+
+| 저장소 | §11 | §12 후 | 이력 범위 |
+|---|---|---|---|
+| vm-memory | B+ | **A** | IOMMU 도입·개명 커밋 전체 흐름 |
+| cxx | B+ | **A−** | `unwind.rs` 파일 이력(`-S` 검색은 네트워크 오류로 일부 실패) |
+| UniFFI | A− | **A−** | `rustcalls.rs`·future·패닉 관련 커밋 핵심 |
+| keystore2 | A− | **A−** | operation.rs 파일 이력과 프루닝 커밋 1건 |
+| pvmfw | A− | **A−** | entry·rollback 이력 일부 |
+
+"A"는 코드·설계 문서·이력 모두 읽음, "A−"는 이력을 핵심 지점만 읽음이다. 읽지 않은 범위는 §11.5와 같다.
 
