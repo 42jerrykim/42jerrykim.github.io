@@ -52,6 +52,7 @@
 - **추가 소절 "조정자 + 프로세스/스레드 이중 모드"(2026-12-17, 근거 rust-architect-lessons.md §8.5–8.6):** Servo의 `Constellation`(`constellation.rs:313`)은 파이프라인과 IPC로 통신하며 멀티프로세스를 기능 플래그(`multiprocess`)와 런타임 옵션(`constellation.rs:683`)의 이중 스위치로 둔다. `GenericSender<T>`(`components/shared/base/generic_channel/mod.rs:90`)는 `IpcSender`와 `crossbeam` 변형을 **비공개 enum**으로 감싸 프로세스 모드에서 스레드용 채널을 만들 수 없게 막는다(`mod.rs:94-96`). GPUI는 UI 스레드 규칙을 `Send` 경계가 다른 두 실행기로 구현한다. 예제는 같은 코어를 스레드 모드·프로세스 모드로 돌리는 작은 서비스(호스트)이며 성능 비교는 측정해서 환경과 함께 기록한다.
 - **검증:** 직접 측정, 수치는 환경 명시.
 - **연결:** 13·15편 선행, 시리즈 2 10편.
+- **추가 소절 "기다리지 않는다를 지키는 세 방식"(2026-12-19, 근거 architecture-matrix.md §12.2):** (1) 린트 금지(Zed `disallowed-methods`, sdk-internal `await-holding-invalid-types`), (2) 런타임 감시(GPUI hang monitor → Zed `hang_telemetry`, Servo `background_hang_monitor`의 transient/permanent 타임아웃), (3) 오프로드 관습(Zed `SyntaxSnapshot::drop` 전용 스레드, Helix job). 예제는 호스트에서 메인 루프의 정지를 재는 작은 감시 스레드이며 임계값은 측정 후 정한다고 쓴다.
 
 ### 38. 수명 주기·init·워치독 (`lifecycle-init-and-watchdog`)
 - **다룰 내용:** 시작 순서·의존성(Android init·systemd), 정상 종료, 재시작 정책, 워치독, 부팅 시간에 미치는 영향.
@@ -111,6 +112,7 @@
 
 ## Part 8. 모바일 앱·SDK
 - **추가(2026-12-19, 근거 architecture-matrix.md §11.3):** CI 프로파일 구성: rav1d는 같은 스위트를 release·release-no-asm·opt-dev(디버그 어서션 유지, `opt-level = 1`)로 돌린다(`build-and-test-x86.yml`). Polars·uv는 읽은 워크플로가 dev 프로파일 위주였다. 독자 과제: 자기 프로젝트의 `debug_assert` 개수와 CI가 릴리스 프로파일을 도는지 점검.
+- **추가(2026-12-19, 근거 architecture-matrix.md §12.1):** 프로파일 구성 3종 비교: rav1d `opt-dev`, Servo `checked-release`(release + 어서션·오버플로 검사)와 `production`, bat의 debug+`--release` 양쪽. 기본 CI가 dev 프로파일뿐인 프로젝트가 많다는 관찰은 읽은 워크플로 범위로 한정한다.
 
 ### 45. 공유 코어 아키텍처와 UniFFI (`shared-core-architecture-uniffi`)
 - **다룰 내용:** Rust 공유 코어 + Swift/Kotlin 얇은 래퍼 구조, UniFFI의 매크로 방식, 플랫폼 기능(UI·네트워크 등)은 네이티브에 두는 경계.

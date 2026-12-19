@@ -291,3 +291,35 @@ InfluxDB 3 현재 워크스페이스는 외부 `datafusion 52.5.0`·`arrow 57.3.
 | 10 | 릴리스/디버그 의미 차이를 테스트 | 부분 | **확인(rav1d 1건), 부분(Polars·uv)** |
 
 나머지 8개(1·3·4·5·6·8·9·11)는 §10.4와 같다. **여전히 약한 곳:** 원칙 10은 양쪽 프로파일 CI를 가진 사례가 1개이고, 원칙 7은 "도구로 강제"가 Zed 한 곳이며, 원칙 2의 세 사례는 서로 다른 형태다.
+
+## 12. 원칙 10·7 사례 추가 탐색 (2026-12-19, 사용자 요청 "사례 더 찾기")
+
+이미 받은 저장소 전체(20여 개)를 같은 방법으로 훑었다: 워크플로의 `cargo test`·`nextest` 줄과 프로파일 인자, 모든 `Cargo.toml`의 `debug-assertions`·`overflow-checks`, 모든 `clippy.toml`의 금지 목록, 그리고 "블로킹 금지"를 말하는 주석·문서 검색(`must never block` 등). 새 clone·빌드·실행 없음.
+
+### 12.1 원칙 10 — 프로파일 구성 사례 3건 추가
+
+| 저장소 | 구성 | 근거 | CI에서 양쪽을 도는가 |
+|---|---|---|---|
+| Servo | `checked-release`(release 상속 + `debug-assertions = true` + `overflow-checks = true`, 주석: "CI용 최적화 빌드, 단 디버그 어서션 켬")와 `production`(release 상속 + `debug-assertions = false` + `lto = true` + `codegen-units = 1`) | `Cargo.toml:433-437,454-458` | 워크플로 입력의 기본 프로파일이 `checked-release`이고 선택지는 `checked-release`·`release`·`debug`·`production`(`linux.yml:11,65-67`), `mach test-unit --profile ${{ inputs.profile }}`(`linux-common.yml:179`). `production` 프로파일에서 테스트를 돌리는지는 확인하지 못함 |
+| bat | MSRV 작업은 `cargo test --locked`(dev), 별도 단계가 `cargo test --locked --release`와 `--release --test assets -- --ignored` | `.github/workflows/CICD.yml:91,123,125` | 예(양쪽 프로파일). 단 bat은 `unsafe` 0이라 디버그 전용 검사 대조 의미는 약함 |
+| Bun | `[profile.shim]`이 `debug-assertions = false`, `overflow-checks = false`를 명시 고정하고 주석이 이유를 적는다: "bun 자신의 프로파일과 무관하게 shim PE가 바이트 단위로 동일하도록, `rust.ts`가 환경변수로 `release`에 덮어쓰기 때문" | `Cargo.toml:205-226`. 또 `bun_asan`·`bun_debug`·`bun_fuzzilli`·`bun_hardened` 같은 cfg를 RUSTFLAGS로 켜고 `Cargo.toml`에 `check-cfg`로 등록 | CI 구성은 읽지 않음(`.github/workflows`에서 `cargo test` 5줄, release 인자 0) |
+| uzu | `[profile.dev]`·`[profile.test]`에 `overflow-checks = true`, `[profile.release]`는 `lto = "thin"`만 | `Cargo.toml:262-278` | 릴리스에서 오버플로 검사가 꺼진 채 테스트를 도는 구성은 확인 못함 |
+
+종합: 이번에 읽은 범위에서 **"릴리스급 최적화 + 어서션 켠 프로파일"을 이름 붙여 CI 기본으로 둔 곳은 Servo(`checked-release`)와 rav1d(`opt-dev`)**, 양쪽 프로파일을 모두 돌리는 곳은 rav1d·bat이다. Polars·uv·Zed·Helix 등 나머지는 읽은 워크플로가 dev 프로파일 위주다.
+
+### 12.2 원칙 7 — 세 가지 방식으로 나뉜다
+
+1. **정적 금지(린트):** Zed `clippy.toml`의 프로세스 생성 금지(§11.2). 추가로 sdk-internal `clippy.toml`의 `await-holding-invalid-types`: `bitwarden_crypto::KeyStoreContext`는 "`RwLock` 가드를 담고 있어 `await` 지점을 걸쳐 들고 있으면 동시성이 떨어지고 교착할 수 있다", `tracing::span::EnteredSpan`은 "`await`을 걸쳐 들면 트레이스가 틀린다"(둘 다 사유 문구 그대로 요약). UI 스레드 규칙이 아니라 **실행기를 막는 패턴**의 금지다. 또 Bun(115항목)·kov/curl(72)·Zed(13)·uv·gpui가 `disallowed-methods`로 표준 API를 프로젝트 래퍼로 돌려보내는 같은 장치를 쓴다(사유가 "블로킹"인 것은 Zed의 프로세스 생성뿐이고 Bun의 `std::fs::*` 금지는 "use bun_sys::file"만 적는다).
+2. **런타임 감시:** GPUI는 포그라운드 정지를 감지하는 `hang monitor`를 두고(`gpui::App::start_hang_monitor`, `profiler/hang.rs`), Zed `crates/hang_telemetry`가 이를 소비해 "Hang Incidents" 텔레메트리로 보낸다(보고 사건 수 상한 10, 기여자 상한 8·20·512 등 상수, `hang_telemetry.rs:1-40`). Servo는 `components/background_hang_monitor`가 `transient_hang_timeout`·`permanent_hang_timeout`으로 스레드 정지를 구분하고 `HangAlert`를 구성 요소(`constellation`)에 보내며 OS별 샘플러(`sampler_linux/mac/windows.rs`)가 있다. 즉 "기다리지 않는다"를 규칙으로만 두지 않고 위반을 측정한다. 임계값(밀리초)은 읽지 않았다.
+3. **오프로드 관습(코드 주석으로 확인):** Zed `language/src/syntax_map.rs:46-59`는 tree-sitter 트리 해제가 느려 `SyntaxSnapshot::drop`에서 전용 스레드(`SyntaxSnapshot::drop`)로 보낸다. `project/src/lsp_store/semantic_tokens.rs:770`은 큰 파일에서 "수백 ms 메인 스레드 정지"를 피한다. Helix는 `commands.rs:1362` "language server를 기다리는 `goto_file_impl`이 UI를 막지 않게 job으로", `helix-lsp/src/client.rs:813` "느린 서버 때문에 종료가 막히지 않는다". gpui는 macOS·Windows `system_notifications`에서 "단일 워커가 센터를 소유해 대기가 UI를 막지 않는다"(`gpui_platform_macos/src/system_notifications.rs:9`, `gpui_platform_windows/…:5`). Mullvad는 `docs/architecture.md:42`에 "한 메시지의 처리가 다른 메시지를 막으면 안 된다"를 규칙으로 쓰고 `CHANGELOG.md:1516`에 "터널 모니터를 시작하는 동안 터널 상태 머신을 막지 않는다"는 수정 이력이 있다(코드 위치는 확인하지 않음).
+
+**판정:** 원칙 7은 **확인(복수)**: 도구 강제(Zed·sdk-internal), 런타임 감시(GPUI+Zed, Servo), 오프로드 관습(Zed·Helix·gpui·Mullvad) 세 방식이 있다. 단 §11.2의 Zed `block_on` 반례 3곳, 그리고 감시·규칙이 실제 위반을 얼마나 줄였는지는 측정하지 않았다.
+
+### 12.3 최종 판정 (원칙 7·10)
+
+| # | 원칙 | 직전 | 갱신 |
+|---|---|---|---|
+| 7 | UI 스레드는 기다리지 않는다 | 확인(Zed 반례 3곳) | **확인(방식 3가지·저장소 7곳 이상), Zed 반례 병기** |
+| 10 | 릴리스/디버그 의미 차이를 테스트 | 확인(rav1d)·부분(Polars·uv) | **확인(rav1d·Servo·bat), 부분(Bun·uzu·Polars·uv)** |
+
+**남은 약점:** 원칙 10의 "양쪽을 돈다"는 rav1d·bat뿐이고, 둘 중 디버그 전용 검사가 실제로 의미 있는 쪽은 rav1d 1곳이다. Servo는 `production` 프로파일 테스트 여부를 확인하지 못했고 Bun은 CI를 읽지 않았다.

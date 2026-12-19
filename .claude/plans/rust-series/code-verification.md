@@ -400,3 +400,7 @@
 ## 20. 8차 확인 (2026-12-19): 원칙 2·7·10 보강
 
 새 clone 없음. linux·curl·gpui·zed·rav1d·polars·uv·matrix-rust-sdk의 기존 사본을 읽었다. 상세는 architecture-matrix.md §11. 빌드·테스트 미실행.
+
+## 21. 9차 확인 (2026-12-19): 원칙 10·7 추가 탐색
+
+새 clone 없음. architecture-matrix.md §12. 읽은 범위는 워크플로·`Cargo.toml` 프로파일·`clippy.toml`·주석 검색이며 빌드·테스트는 실행하지 않았다.

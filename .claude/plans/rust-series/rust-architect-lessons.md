@@ -399,3 +399,7 @@ Actix, Rocket, Leptos, AppFlowy, ArtCraft, iced, slint, Ribir, freya(웹·GUI �
 ## 12. 원칙 2·7·10 보강 (2026-12-19)
 
 [architecture-matrix.md](architecture-matrix.md) §11 참조. 2는 3건(형태가 다름), 7은 Zed 도구 강제 + 반례 3곳, 10은 rav1d 1건이 확인이고 Polars·uv는 부분이다.
+
+## 13. 원칙 7·10 추가 탐색 (2026-12-19)
+
+[architecture-matrix.md](architecture-matrix.md) §12. 7은 방식 3가지(린트·런타임 감시·오프로드 관습), 10은 rav1d·Servo·bat이 확인이고 나머지는 부분이다.
