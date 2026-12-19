@@ -140,8 +140,8 @@
 - **다룰 내용:** 16편이 "`unsafe`가 무엇을 허용하는가"라면 이 편은 "팀·프로젝트가 `unsafe`를 어떻게 통제하는가"다. 공개 프로젝트에서 읽은 정책을 네 형태로 비교하고, 자기 팀의 정책(허용 위치, `SAFETY` 주석 형식, 리뷰 규칙, 린트, `unsafe` 예산)을 쓰는 법을 다룬다.
 - **설명 순서:** 정책이 필요한 이유(16편의 불변식 문서화는 개인 습관이라 팀 규칙이 필요) → 네 형태 → 린트·리뷰로 집행하는 법 → 정책 문서 템플릿 → 한계(정책은 `unsafe`의 정확성을 보장하지 않는다).
 - **근거 사례(survey-v2.md §4, §7.7, §9; 수치는 정규식 근사이므로 본문에서는 집필 시 재집계):**
-  - **문서로 의무화:** Tock `doc/UnsafeCode.md`는 모든 `unsafe`에 Safety 주석을 요구(MUST)하고 선언·트레이트 구현·블록별 템플릿을 준다. Linux `Documentation/rust/coding-guidelines.rst`는 `// SAFETY:` 주석 의무를 서술하고 `# Safety` 섹션(호출자·구현자 계약)과 구분하며, 최상위 `Makefile:509`가 `-Wclippy::undocumented_unsafe_blocks`를 켠다. `rust/kernel`은 `// SAFETY` 2,309줄 대 `unsafe {` 1,926줄(근사). Chromium HEAD `docs/rust/unsafe.md`는 `allow_unsafe = true` 옵트인과 `SAFETY:` 주석을 요구하고 안전 주석 강제 clippy 린트는 계획 단계로 적는다(별도 승인 그룹은 없음, 확인일 2026-12-19).
-  - **구조로 격리:** Tock 캡슐 크레이트(`core`, `extra` 등)는 `#![forbid(unsafe_code)]`이고 `unsafe`는 커널 쪽에 모은다.
+  - **문서로 의무화:** Tock의 Safety 주석 규칙(원래 `CodeReview.md`, 2026-12-09 `UnsafeCode.md`로 분리)은 모든 `unsafe`에 Safety 주석을 요구(MUST)하고 선언·트레이트 구현·블록별 템플릿을 준다. Linux `Documentation/rust/coding-guidelines.rst`는 `// SAFETY:` 주석 의무를 서술하고 `# Safety` 섹션(호출자·구현자 계약)과 구분하며, 최상위 `Makefile:509`가 `-Wclippy::undocumented_unsafe_blocks`를 켠다. `rust/kernel`은 `// SAFETY` 2,309줄 대 `unsafe {` 1,926줄(근사). Chromium HEAD `docs/rust/unsafe.md`는 `allow_unsafe = true` 옵트인과 `SAFETY:` 주석을 요구하고 안전 주석 강제 clippy 린트는 계획 단계로 적는다(별도 승인 그룹은 없음, 확인일 2026-12-19).
+  - **구조로 격리:** Tock 캡슐 크레이트(`core`, `extra` 등)는 `#![forbid(unsafe_code)]`이고 `unsafe`는 커널 쪽에 모은다. 민감 연산은 `unsafe trait` 능력 토큰(12종, 2018-06 `unsafe fn`을 대체)을 인자로 받게 해 "권한"을 타입으로 표현한다(survey-v2 §13.1).
   - **전면 배제:** linkerd2-proxy는 93k줄에 `forbid(unsafe_code)` 파일 70개. (16편의 bat·tokei는 "자체 코드 0"의 소규모 사례이며 의존성의 `unsafe`는 별개다.)
   - **경계 문서화와 미완 인정:** wasmtime은 `wasmtime` 크레이트를 "거의 100% 안전한 API"로 설명하면서 내부 크레이트 간 안전/비안전 경계는 "잘 정의되지 않았다"고 문서가 인정한다(`docs/contributing-architecture.md`).
   - **주석 준수의 실제:** keystore2는 `// SAFETY` 19줄 대 `unsafe {` 140줄, AVF는 396 대 394(근사). 정책이 있어도 준수율은 프로젝트마다 다르다는 관찰로만 쓰고 우열 비교는 하지 않는다.

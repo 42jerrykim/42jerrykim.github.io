@@ -428,3 +428,49 @@ rav1d(Rust)와 dav1d(C) 비교, 출처 [Optimizing rav1d](https://memorysafety.o
 
 "A"는 코드·설계 문서·이력 모두 읽음, "A−"는 이력을 핵심 지점만 읽음이다. 읽지 않은 범위는 §11.5와 같다.
 
+## 13. Tock·Embassy·cbindgen·crubit 코드·이력 (2026-12-19)
+
+사용자 승인("같은 방식으로")으로 4개 저장소의 이력을 `git fetch --unshallow --filter=blob:none`으로 받았다(cbindgen 1,210커밋 2.3M, tock 17,717커밋 43M, embassy 19,647커밋 32M, crubit 6,558커밋 16M). §12처럼 **핵심 지점만** 읽었고 빌드·실행은 하지 않았다. 라인 번호·해시는 로컬 사본(2026-12 기준) 값이다.
+
+### 13.1 Tock (S1 19–22, 신규 17) — 코드·이력
+
+- **능력(capability) = `unsafe trait`:** `kernel/src/capabilities.rs`(181줄)는 "`unsafe`는 전부 아니면 전무라 세밀하지 않다"는 문제를 풀려고, 격리를 깨뜨릴 수 있는 민감한 연산을 **`unsafe trait`을 구현한 객체를 인자로 받는 함수**로 만든다. 객체는 `unsafe`를 쓸 수 있는 신뢰 코드만 만들 수 있고, 캡슐(비신뢰 코드)은 신뢰 코드가 넘겨준 토큰만 쓴다. 현재 12종(`ProcessManagementCapability`, `ProcessStartCapability`, `MainLoopCapability`, `MemoryAllocationCapability`, `ExternalProcessCapability`, `KerneluserStorageCapability`, `ApplicationStorageCapability`, `UdpDriverCapability`, `CreatePortTableCapability`, `NetworkCapabilityCreationCapability`, `SetDebugWriterCapability`, `CpuStateControlCapability`).
+- **이력:** `0aed07fd5`(2018-06-06) "kernel: add capabilities", `c3a82b00f`(2018-06-19) "kernel: change unsafe to capabilities"의 메시지는 "함수를 `unsafe`로 표시해 신뢰 코드만 부르게 해 왔는데, 이 제한을 더 명시적으로 만드는 능력으로 바꾼다"이다. 즉 **`unsafe fn`을 능력 토큰으로 대체**한 설계 변경이다. 이후 네트워크 능력 초안(2018-11), 드라이버 send 함수에 능력 요구(2019-05).
+- **그랜트(grant):** `kernel/src/grant.rs`(1,847줄)는 캡슐이 **프로세스 자신의 할당 영역 안**(커널이 접근 가능한 "grant region")에서 상태를 동적으로 할당하게 한다. 커널 힙이 아니라 프로세스 메모리를 쓰므로 프로세스가 죽으면 그 상태도 같이 정리된다. 업콜과 허용 버퍼 참조는 캡슐의 `T` 밖에 두어 커널이 관리한다. `Grant`는 부팅 때 만들고 `enter(ProcessId)`할 때 처음 할당한다. 이름은 `f014baee0`(2017-09-25) "Rename Container -> Grant".
+- **정적 할당:** `kernel/src`에 `alloc::` 사용이 없고(grep 0건) 보드 코드는 `static_init!`를 982곳에서 쓴다(근사). 커널은 힙 없이 부팅 시 정적으로 할당한다.
+- **문서 이력(정정):** §4·§7.7에서 인용한 `doc/UnsafeCode.md`는 **2026-12-09** `c0385dc78`에서 `CodeReview.md`의 해당 절을 **옮겨 만든 새 문서**다(내용 변경 없음, `CodeReview.md`는 "모든 `unsafe`에 Safety 주석 필수"를 유지, `Style.md`에 요약 복사). 즉 `SAFETY` 주석 규칙 자체는 더 오래된 `CodeReview.md`(2018-01-28 `6ea637937` "Add CodeReview doc")에 있었고, `UnsafeCode.md`라는 파일은 이번 달에 생겼다. 신규 17편에서 "Tock `UnsafeCode.md`"로만 쓰지 말고 "Tock의 Safety 주석 규칙(2026-12 `UnsafeCode.md`로 분리)"으로 쓴다.
+- **본문 사용:** 신규 17편과 S1 19–22에서 "능력 토큰으로 `unsafe` 대신 권한을 타입으로 표현"을 쓸 수 있고(Linux의 `Device<Bound>` 타입 상태와 비교 가능), S1 24의 커널 추상화와 연결한다.
+
+### 13.2 Embassy (S1 22, 베어메탈 실행기) — 코드·이력
+
+- **구조:** `embassy-executor/src/raw/`는 태스크를 `TaskStorage<F>`(정적 저장, `'static`)로 두고 퓨처 타입을 지운 `TaskRef`로 다룬다(`mod.rs:121-220`). 상태 구현이 3종: 원자 연산(`state_atomics.rs`, 32비트 `AtomicU32`/그 외 `AtomicU8`), ARM 전용(`state_atomics_arm.rs`), `critical_section`(`state_critical_section.rs`). 실행 큐는 **락 없는 단순 연결 리스트**(`run_queue.rs:45-55`): 넣을 때 `task.next`를 옛 head로 두고 head를 원자 교체, 꺼낼 때는 head를 null로 바꿔 **배치 전체를 가져온다**. 배치는 역순으로 돌지만 다음 배치는 현재 배치가 끝나야 시작하므로 **스스로 깨우는 태스크가 다른 태스크를 굶기지 못한다**(주석의 공정성 논거). 원자 지원 없는 환경은 같은 스택을 CS 뮤텍스로 감싼다(`:176-192`). 큐 자료구조는 `cordyceps`의 `TransferStack`을 쓴다.
+- **이력:** 저장소 첫 커밋 2020-09-22 `9a57deef9`, 실행기 파일 분리 2020-12-26 `3df66c44e`. 2023-11-14 `bef9b7a85` "remove atomic-polyfill", 2023-11-15 `27e6634c9` "add faster ARM-specific impl." 메시지는 "nrf52840에서 wake+poll이 79사이클"(커밋 메시지 자체 보고, 측정 조건 미확인). 2025-08-29~09-11: 메타데이터 기반 데드라인과 EDF 스케줄러, 우선순위 스케줄러(`6ec9bcb1c`). 2026-07-28 `b87d2dff0` 큐가 비었으면 `take_all` 건너뛰기(성능), **2026-12-11 `e45bc9fac`** "read poll_fn before clearing RUN_QUEUED": RUN_QUEUED를 지운 뒤에는 종료된 태스크가 풀려 **다른 컨텍스트가 태스크를 가져가 `poll_fn`과 퓨처를 덮어쓸 수 있는데 실행기가 아직 `poll_fn`을 읽고 있던 경쟁 조건**을 고쳤다. 이 파일의 `unsafe`·원자 연산 코드가 이번 달에도 동시성 수정을 받고 있다는 증거이므로 **집필 시 최신 커밋으로 확인**하고 본문에서 코드를 인용할 때 날짜를 적는다.
+- **본문 사용:** S1 22(베어메탈 동시성)에서 "태스크=정적 저장 + 타입 소거 + 락 없는 큐 + 배치 공정성", "원자 연산 유무에 따른 상태 구현 분기"를 코드 근거로 쓰고, 불변식 위반이 실제로 나온 사례로 2026-12 수정을 인용한다(검증: 라인·메시지는 집필 시 재확인).
+
+### 13.3 cbindgen (S2 24) — 코드·이력
+
+- **방식:** Rust 소스를 `syn`으로 파싱하고(`parser.rs` 1,044줄), 한 크레이트 안에서는 `mod`·`extern crate`를 따라가고 외부 크레이트는 `cargo metadata`로 찾는다. **컴파일하지 않는다.** 내보내는 대상은 `extern "C"`(또는 생략·`cmse`)이면서 `#[no_mangle]`/`export_name`이 있는 함수뿐이고 그렇지 않으면 "Skipping … (not `no_mangle`)" 경고로 건너뛴다(`parser.rs:731-754`, `:904`).
+- **처리 순서(`library.rs:63-`):** `transfer_annotations` → `simplify_standard_types` → 정렬 → (**C일 때만**) `instantiate_monomorphs`(제네릭 단형화; C++는 템플릿을 쓰므로 생략) → `remove_excluded` → (C일 때) `resolve_declaration_types` → `rename_items` → 내보낼 함수·전역·상수에서 **도달 가능한 항목만 의존성으로 수집**(`export.include`로 추가). 출력되는 타입은 "내보낸 함수에서 참조되는 것"으로 정해진다.
+- **매크로:** 소스 파싱은 매크로가 만든 항목을 보지 못하므로 `rustc -Zunpretty=expanded`로 전개해 파싱하는 옵션이 있다(`ParseExpandConfig`, nightly 필요). 이력: `e40c79c`(2017-05-24) "Use `rustc --pretty=expanded` for parsing crates", `3f8229e`(같은 날) "Use a whitelist for deciding when to use…". 즉 **프로젝트 시작 3개월 만에 전개 방식을 넣고 곧바로 화이트리스트로 제한**했다.
+- **ABI 지원 이력:** `d8355da`(2023-08-02) "Support C-unwind ABI", `77d17a0`(2025-07-16) "Check for CMSE ABI's as well". 첫 커밋 2017-03-02, 마지막 커밋 2026-08-22.
+- **본문 사용:** S2 24에 "컴파일 없이 소스를 파싱하므로 타입 해석 한계가 있고 매크로는 전개 옵션(nightly)이 필요", "C는 단형화·C++는 템플릿", "`#[no_mangle] extern "C"`만 내보냄"을 쓴다. 단 `-Zunpretty=expanded`가 현재도 nightly 전용인지는 집필 시 확인한다.
+
+### 13.4 crubit (S2 25, S2 23) — 문서·이력
+
+- **설계 목표:** `docs/design/design.md`: "대규모 기존 코드베이스에서 Rust를 C++와 나란히 쓰는 것"이 1순위이고 요구 사항 첫째가 **높은 충실도(fidelity)**, 즉 Rust에서 관용적·안전하지 않더라도 C++ API를 Rust에서 쓸 수 있게 한다. **의미가 가깝게 맞을 때만 구성 요소를 연결**한다(예: Rust의 파괴적 move와 C++의 비파괴 move는 연결하지 않고 C++ move 생성자·대입을 노출, 템플릿↔제네릭도 기본으로는 연결하지 않음). 성능·충실도가 인체공학·안전보다 우선이고, C++ API 소유자가 속성이나 수동 오버레이로 Rust 투영을 통제할 수 있어야 한다. C++→Rust 사용이 Rust→C++보다 우선순위가 높다.
+- **패닉·예외(`overview/panics_and_exceptions.md`):** **`-fno-exceptions`가 필요**하고 "언와인딩 패닉을 abort로 바꾼다". Rust 쪽은 `-Cpanic=abort`/`unwind` 둘 다 지원, FFI 경계를 넘는 패닉은 프로세스 종료(`extern "C-unwind"` 함수만 예외이고 호출 측 책임). C++ 쪽은 예외가 경계를 넘으면 **미정의 동작**이며 컴파일 타임 검출은 TODO(`b/200067087`). §11.4의 cxx(경계 abort)와 같은 방향이다.
+- **안전성(`overview/safety.md`, 2025-02-26 `a1fcad39`로 추가):** 안전한 Rust 시그니처가 기대는 가정 둘: (1) 함수는 매개변수 유효성 외의 안전 사전 조건이 없다, (2) Rust-movable로 취급한 타입은 Rust가 옮겨도 C++ 불변식이 깨지지 않는다. 안 맞으면 `CRUBIT_UNSAFE`로 표시해 Rust 쪽에서 `unsafe`를 요구한다. 래핑 대상 라이브러리는 **Crubit과 같은 컴파일러 버전·플래그**로 빌드해야 하고 **결과물을 소스에 체크인하지 말고 빌드 때 생성**해야 한다(어긋나면 ABI가 달라짐). `-Zrandomize-layout`은 고정 시드 없이 못 쓴다.
+- **이력:** 첫 커밋 2021-07-28 `e8f1c4e3` "Add a walking skeleton for rs_bindings_from_cc generator". 최종 사용자용 문서 디렉터리 개편 2024-03-08 `19fa4935`. 6,558커밋, 최근까지 활발(2026-10 문서 수정).
+- **본문 사용:** S2 25에서 cxx(명시적 규칙·작은 표면)와 crubit(높은 충실도·컴파일러 직접 사용)의 철학 차이를 문서 근거로 쓴다. crubit의 `unsafe` 가정 2개와 "체크인 금지" 규칙은 S2 23(FFI 경계)·S2 26(빌드 통합)에도 연결한다. 문서에 구글 내부 버그 링크(`b/…`)가 있어 외부 독자는 확인할 수 없으므로 인용하지 않는다.
+
+### 13.5 등급 갱신
+
+| 저장소 | 이전 | 이후 | 읽은 범위 |
+|---|---|---|---|
+| Tock | B | **A−** | capabilities·grant 코드, 능력 도입 이력, UnsafeCode 문서 이력. 스케줄러·프로세스 로딩·MPU 코드는 안 읽음 |
+| Embassy | B | **A−** | 실행기 `raw/`와 이력. 타이머 큐·HAL·`embassy-time`은 안 읽음 |
+| cbindgen | C | **B+→A−** | 파서·라이브러리 파이프라인과 이력 일부. `ir/`·`language_backend/` 상세는 안 읽음 |
+| crubit | C | **B+** | 설계·안전·패닉 문서와 이력. `rs_bindings_from_cc`/`cc_bindings_from_rs` 코드는 거의 안 읽음 |
+
+A−는 코드와 이력의 핵심 지점을 읽은 것이다. 크고 오래된 저장소(Tock 17,717·Embassy 19,647 커밋)는 아주 일부만 보았다.
+
