@@ -475,3 +475,60 @@ rav1d(Rust)와 dav1d(C) 비교, 출처 [Optimizing rav1d](https://memorysafety.o
 | crubit | C | **B** | 설계·안전·패닉 문서의 앞부분과 커밋 제목. **생성기 소스 코드는 한 줄도 읽지 않음** |
 
 §13의 내용을 본문에 쓰려면 해당 구현을 그때 다시 읽고 확인한다.
+
+## 14. 구현 본문 정독과 재대조 (2026-12-20)
+
+§13은 문서·주석·커밋 제목 위주였다. 여기서는 시리즈가 인용할 하위 시스템의 **구현 본문**을 읽고 앞선 주장을 다시 대조했다. 저장소 전체를 읽은 것이 아니다. "코드"는 읽어서 확인, "실행"은 컴파일로 확인한 것이다.
+
+### 14.1 Embassy 실행기 (`raw/mod.rs`, `run_queue.rs`, 상태 3종, `waker.rs`, `util.rs`)
+
+- **태스크 수명(코드):** 빈 슬롯은 상태 0. `spawn`은 0→`SPAWNED|RUN_QUEUED` CAS 한 번으로 선점한다. `run_enqueue`는 `fetch_or(RUN_QUEUED)`의 이전 값이 0일 때만 큐에 넣으므로 침입형 연결 리스트에 같은 노드가 두 번 들어가지 않는다. 종료 시 `poll_fn`을 `poll_exited`로 바꾼 **뒤** 퓨처를 drop하고(drop이 패닉해도 다시 poll·drop하지 않고 누수), 마지막에 `despawn`한다.
+- **타입 소거:** `TaskStorage<F>`는 `repr(C)`로 `TaskHeader`가 오프셋 0이라 포인터 캐스트가 성립한다. `poll_fn` 함수 포인터가 `F`를 기억한다. waker는 태스크 포인터 그 자체이고 drop은 no-op, vtable 주소 비교로 Embassy waker인지 판별한다.
+- **언어가 보장하지 않는 동작에 기댄 `unsafe`(코드 주석):** `__initialize_async_fn`은 "처음 poll 전의 `async fn` 퓨처는 인자만 담는다"에 기대 `!Send` 퓨처의 send-spawn을 허용한다. 주석이 "공식 보장은 아직 아니다"라고 직접 적는다. S1 신규 17편의 좋은 반례·토론 거리다.
+- **ARM 구현:** 인라인 어셈블리(`ldrex`/`strex`, ARMv8-M은 `ldaex`/`stlexb`)로 상태 바이트를 다루며 리틀 엔디언을 컴파일 타임 assert한다.
+- **§13.2 정정 — 배치 공정성은 기본 스케줄러에만 해당:** `scheduler-priority`/`scheduler-deadline` 기능의 `dequeue_all`은 태스크 하나를 실행할 때마다 새로 깨운 항목을 정렬 목록에 다시 넣고 맨 앞을 꺼낸다. 스스로 깨우는 최우선 태스크는 계속 다시 뽑히므로 **다른 태스크가 굶을 수 있는 구조**다(코드 읽기로 판단, 실행 재현 안 함). 정렬 삽입 비용은 주석상 `O(n*m)`.
+- **`e45bc9fac` diff 확인:** 실행 루프에서 `poll_fn`을 먼저 읽고 `run_dequeue`를 하도록 순서를 바꿨다. §13.2의 설명과 일치.
+
+### 14.2 Tock grant·capability (`grant.rs` 비주석 코드, `process_standard.rs`의 enter/leave, `create_capability!`)
+
+- **메모리 배치:** `[카운터 usize | SavedUpcall[] | SavedAllowRo[] | SavedAllowRw[] | 패딩 | T]`를 손으로 계산한다. 개수는 카운터의 8비트 필드 셋(타입 수준 `const u8`).
+- **재진입은 타입이 아니라 런타임이 막는다:** grant 포인터의 **최하위 비트**를 "진입 중" 표시로 쓰고, 다시 `enter`하면 `panic!("Attempted to re-enter a grant region.")`(`try_enter`는 `None`). 주석은 대안 3가지를 비교해 패닉을 택한 이유를 적는다. 원칙 "불변식을 타입으로"의 한계 사례다.
+- **코드 비대화 대책:** `Grant::enter` 단형화가 커널당 50벌 이상이라 본체를 제네릭이 아닌 `new_inner`로 뺐다(주석).
+- **도구가 건전성을 깨지 않게:** `CustomGrant::enter(&mut self)`는 `&mut`가 필요 없어 보여 Clippy가 `&`로 바꾸면 unsound가 되므로 재빌림 sentinel을 둔다.
+- **능력의 강제 장치(실행으로 확인):** `create_capability!`는 `#[allow(unsafe_code)]`를 펼친다. 축소 재현(rustc 1.103.0-nightly 2026-12-18, `--emit=metadata`, 별도 크레이트 2개)에서 일반 크레이트는 통과, `#![forbid(unsafe_code)]` 크레이트는 **E0453**, 손으로 `unsafe impl`해도 `implementation of an unsafe trait` 오류. Tock 코드 자체를 빌드한 것은 아니다.
+
+### 14.3 cbindgen (`monomorph.rs`, `instantiate_monomorphs`, `parser.rs`의 함수·상수 로딩, `mangle.rs` 일부)
+
+- **§13.3 보충 — `#[no_mangle]` 함수만이 아니다:** `extern "C" { }` 블록의 **선언**(ABI가 C이거나 생략)도 함수 목록에 넣는다(`load_syn_foreign_mod`).
+- **단형화:** 구조체·union·enum·typedef·함수에서 인스턴스를 모아 삽입하고, 제네릭 원본을 제거한 뒤 참조 경로를 맹글링 이름으로 바꾼다. 이름은 밑줄 개수로 `<`, `,`, `>`를 구분해 이어 붙이고 끝의 `>`는 생략한다.
+- **이름 충돌(코드 읽기, 실행 안 함):** 삽입은 `try_insert`인데 같은 이름이 있으면 `false`를 돌려주고 `instantiate_monomorphs`는 반환값을 무시한다. 충돌하면 단형화 결과가 조용히 빠질 수 있다.
+- **버그로 보이는 것(코드 읽기, 실행 안 함):** `load_syn_assoc_consts`의 루프(`parser.rs:791-797`)는 `pub`이 아닌 상수를 만나면 `continue`가 아니라 `return`이라 **뒤따르는 `pub` 상수까지 빠진다**. 본문에 버그라고 쓰려면 실행 재현이 먼저다. 상류에 보고하지 않았다.
+
+### 14.4 crubit (`rs_bindings_from_cc`의 안전성·relocatability 판정)
+
+- **Rust-movable 판정(`importers/bitwise_relocatable.cc`):** (1) 절대 불가: 다형 타입, 가상 기반, 레지스터 전달 불가(`__weak`·`__ptrauth`), `std::basic_string`, `CRUBIT_NEVER_…` 주석. (2) std 템플릿 표(`unique_ptr`는 deleter 판정, `shared_ptr`는 가능, `optional`·`variant`는 원소 판정). (3) 기반·필드를 재귀 판정. (4) `CRUBIT_UNSAFE_BITWISE_RELOCATABLE`류 주석. (5) 특수 멤버 함수 검사. 결과는 `is_rust_movable` 하나로 IR에 실리고 Rust 쪽 `Unpin` 판단에 쓰인다.
+- **함수 `unsafe` 판정(`generate_function.rs` `api_func_shape_for_identifier`):** 주석이 없으면 매개변수 타입이 unsafe이거나 수명을 모를 때(매개변수·반환) `unsafe`. `Unsafe`/`DisableUnsafe` 주석이 우선한다. 원시 포인터는 unsafe, 참조는 대상에 따른다. 불완전 타입(전방 선언)은 **안전으로 취급**한다(TODO 주석).
+- **타입 안전성(`lib.rs` `record_safety`):** union이거나, **public** 필드 중 unsafe한 것이 있거나, 주석이 있으면 unsafe. **private 원시 포인터 필드는 타입을 unsafe로 만들지 않는다.** 생성 문서에 "지켜야 할 조건"을 적어 준다.
+
+### 14.5 A− 저장소 재대조
+
+| 항목 | 결과 |
+|---|---|
+| keystore2 pruning·malus·forced | 일치. 호출자 후보가 없으면 자기의 가장 오래된 operation을 고른다 |
+| keystore2 `with_transaction` 무한 재시도, 500µs | 일치. watchdog은 이름 있는 `Immediate` 트랜잭션에만 걸린다(정정) |
+| keystore2 `zvec` mlock·volatile 0·munlock | 일치 |
+| pvmfw `RebootReason` 8종, panic handler reboot | 일치 |
+| pvmfw 부팅 순서 | **누락 정정:** DICE handover가 **없으면** 검증 부팅·롤백 방지·DICE를 모두 건너뛰고 "Verified boot is disabled!"만 경고한다(`main.rs:84-92`, Qualcomm QTVM은 TrustZone에서 검증한다는 주석). 원칙 6(fail-closed) 사례로 쓸 때 이 fail-open 경로를 함께 적는다 |
+| UniFFI 상태 코드, 이중 `catch_unwind` | 일치. payload drop은 `drop_catching_panic`으로 한 번 더 감싼다 |
+| cxx `prevent_unwind` | 일치. 방식은 언와인딩 중 guard의 `Drop`이 다시 panic해 abort되는 이중 패닉이다 |
+| SAFETY·`unsafe` 개수 | 재대조하지 않음(정규식 근사) |
+
+### 14.6 등급
+
+| 저장소 | §13.5 | 지금 | 아직 안 읽은 것 |
+|---|---|---|---|
+| Embassy(실행기) | B+ | **A−** | spawner·deadline·trace·waker_turbo, 타이머, HAL |
+| Tock(grant·capability) | B+ | **A−** | 캡슐, 스케줄러, 프로세스 로딩, MPU, syscall 디스패치 |
+| cbindgen | B | **B+** | `ir/`, `language_backend/`, cargo 연동 |
+| crubit | B | **B+** | 코드 생성 본체, `cc_bindings_from_rs`, lifetime 분석 |
+

@@ -146,7 +146,7 @@
 | 웹 근거(원문 대조 완료, survey-v2 §9) | S2: 34(Comprehensive Rust ✔), 35(Chromium 정책 ✔ 정정 반영), 36(CISA 시한 정정 ✔·CSI 언어 목록 ○ 미확인·Ferrocene SIL 불일치 ✔), 21·22(Ladybird ✔) |
 | C등급만 있음 | S1: 26(librustutils), 29(jni-rs 도구 쪽), 32(Slint, 선택). S2: 24(bindgen), 28·31(CrabbyAvif·fish 현황), 12(prost) |
 | 보강됨(4차, survey-v2 §10) | S2 18(rav1d 격차 추이 3.8%→11%→5~6%·원인 분해 ✔), S2 27(Linux sanitizer ABI 주석·AOSP `rust_fuzz` 트리아지·교차 언어 CFI 문서 ✔), S2 36(CISA 2023 로드맵 PDF 직접 읽음) |
-| 승격(6차, survey-v2 §13: Tock·Embassy B+, cbindgen·crubit B. 문서·주석 위주라 집필 때 구현 재확인) | S1 19–22·신규 17(Tock 능력 토큰·그랜트·Embassy 실행기 큐), S2 24(cbindgen 파이프라인), S2 25·23(crubit 충실도·패닉 abort) |
+| 승격(6·7차, survey-v2 §13–14: Embassy 실행기·Tock grant A−, cbindgen·crubit B+. 구현 정독, 능력 토큰은 컴파일 재현) | S1 19–22·신규 17(Tock 능력 토큰·그랜트·Embassy 실행기 큐), S2 24(cbindgen 파이프라인), S2 25·23(crubit 충실도·패닉 abort) |
 | 승격(5차, survey-v2 §11–12, 코드 정독 + 이력 핵심 지점) | S1 29(keystore2 프루닝·DB 재시도), S1 31(pvmfw RebootReason·부팅 순서), S1 46·48(UniFFI 호출 상태 코드·패닉 변환), S2 23·25(cxx `prevent_unwind` 대 UniFFI 변환 대비), S2 11(vm-memory 실제 트레이트 구조) |
 | **여전히 근거가 약함** | S2 14·15(일부), S2 27의 혼합 sanitizer 직접 재현(미실시, 이론 검토만: survey-v2 §10.5), CISA 2025 CSI 본문(403). S1 01–15·17은 사례가 필수가 아님(공식 문서·직접 예제) |
 
