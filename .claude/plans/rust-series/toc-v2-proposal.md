@@ -134,18 +134,19 @@
 | 38 | `case-studies-synthesis` | 사례 종합: Binder·rav1d/CrabbyAVIF·Pingora·fish·ClickHouse·Ladybird·Mozilla 공유 코어·Ferrostar 등, 공통 패턴·실패 요인 |  |
 | 39 | `roadmap-template` | 전환 로드맵·체크리스트 템플릿(판단 → 설계 → 검증 → 컷오버 → 운영) |  |
 
-## 근거 현황 (v2 조사 반영 후)
+## 근거 현황 (2차 조사까지 반영)
 
-조사 전 "근거 표기가 없던 편"을 기준으로, 이번 조사로 B등급 이상이 생긴 편과 **여전히 근거가 없는 편**을 나눈다. 표기는 detail 문서의 근거 마커 유무를 기준으로 한 근사다(S1 Part 0–5는 언어 기초 01–12가 많아 사례가 필수가 아닐 수 있다).
+조사 전 "근거 표기가 없던 편"을 기준으로 한 근사다. S1 Part 0–5 중 언어 기초 01–12는 사례가 필수가 아닐 수 있다. 자세한 내용은 survey-v2.md §4와 §7.
 
 | 구분 | 편(v1 번호) |
 |---|---|
-| 이번에 B등급 근거가 생김 | S1: 16·18–21(Tock·Embassy), 28·30(keystore2·AVF), 38·41(워치독), 45–47(UniFFI ADR), 신규 unsafe 정책 편. S2: 11(vm-memory), 13, 23(cxx), 24(cbindgen), 25(crubit) |
-| 이번에 C등급만 생김 | S1: 26(librustutils), 32(Slint, 선택). S2: 24(bindgen), 26(corrosion), 28·31(CrabbyAvif·fish 현황) |
-| **여전히 근거 없음** | S1: 01–15·17(언어 기초·동시성), 22·23·25(커널 일부), 27·29(AIDL·JNI), 33(임베디드 Linux 빌드), 42(자원 예산), 49(Miri·loom·퍼징), 51(공급망). S2: 12(와이어 호환), 14·15(플랫폼 서비스·저사양 재설계), 17·18(차분 테스트·성능 동등성), 21, 27·28(혼합 CI·AOSP 점진), 34–37(조직·운영) |
+| B등급 근거가 생김(1차) | S1: 16·18–21(Tock·Embassy), 28·30(keystore2·AVF), 38·41(워치독), 45–47(UniFFI ADR), 신규 unsafe 정책 편. S2: 11(vm-memory), 13, 23(cxx), 24(cbindgen), 25(crubit) |
+| B등급 근거가 생김(2차) | S1: 49(Miri·loom·cargo-fuzz의 한계 명시), 51(cargo-vet·deny·Tock 의존성 정책·sudo-rs), 42(릴리스 프로파일 비교), 02(release의 overflow-checks 사례), 신규 unsafe 정책 편(린트·커널 SAFETY). S2: 17(uutils GNU 테스트·제외 목록·TOCTOU 검증), 37(공급망 도구), 12(postcard 안정성 정책, AIDL 호환 검사), 15(프로파일 비교) |
+| C등급만 있음 | S1: 26(librustutils), 29(jni-rs 도구 쪽), 32(Slint, 선택). S2: 24(bindgen), 26(corrosion), 28·31(CrabbyAvif·fish 현황), 12(prost) |
+| **여전히 근거 없음** | S1: 22·23·25(커널 설계 읽기 안 함), 27(AIDL 서비스 코드), 33(Yocto). S2: 14·21·27·28·34·35·36·18(추가분 없음) |
 
 ## 아직 하지 않은 것
 
-- 위 "여전히 근거 없음" 편을 위한 조사. 후보: S1 49·27·29는 Miri·loom 저장소와 AOSP AIDL/JNI 모듈, S1 33은 Yocto 레이어(meta-rust), S2 27·28은 혼합 CI(Chromium·AOSP), S2 17·18은 Ladybird의 lockstep 검증, S2 34–37은 조직 사례(공개 문서 위주).
+- 위 "여전히 근거 없음" 편을 위한 조사. 후보: S1 22·23·25는 `rust/kernel` 설계 읽기와 Nova/Tyr, S1 27은 AOSP binder Rust 라이브러리와 AIDL 생성 코드, S1 33은 Yocto 레시피, S2 27·28은 혼합 CI(Chromium·AOSP), S2 34–36은 조직 사례(웹 문서 인용 필요).
 - detail-*.md와 두 시리즈 파일의 번호 변경(채택 시).
 - 본문 작성.

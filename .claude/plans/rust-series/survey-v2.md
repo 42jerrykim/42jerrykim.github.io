@@ -122,3 +122,66 @@
 - 위 B/C 등급 읽기로는 각 프로젝트의 "설계 철학"을 완전히 분석했다고 할 수 없다. 대부분 설계 문서의 한 부분과 파일 목록이다.
 - `unsafe`·`SAFETY` 수치는 정규식 근사이며 매크로 생성 코드와 주석 관행 차이를 구분하지 못한다.
 - 미조사: Ladybird의 Rust 이행, Android Bluetooth(Gabeldorsche), Chromium의 Rust, Theseus/Redox 상세, Deno, Cranelift 내부, Dioxus·Bevy 등.
+
+## 7. 2차 조사 (2026-12-19): 근거 없던 편 채우기
+
+`C:\Jerry05\GitHub\rust-verify-src7\`에 얕은 clone 15개: miri `cbe92af`, loom `d450c26`, proptest `70cf37d`, cargo-fuzz `987039d`, cargo-vet `540fa98`, cargo-deny `20320c6`, rustsec `8651752`, jni-rs `f396f5a`, postcard `0b0a040`, prost `894f4a7`, uutils/coreutils `b5d7b3f`, sudo-rs, zbus `6855c3b`, min-sized-rust `24233f9`, AOSP `system/tools/aidl` `a73091e`. 기존 사본(linux, tock, Mullvad 등)의 프로파일·린트도 함께 훑었다. 등급 기준과 한계는 §1과 같다(B: 설계 문서·핵심 파일 일부, C: 집계·목록).
+
+### 7.1 검증·퍼징 도구의 한계 명시 (S1 49) — B
+
+- **Miri README:** "Miri는 코드가 *건전(sound)* 함을 보장할 수 없다. 특정 실행(예: 테스트 모음)이 UB를 일으키는지만 말해 준다. UB를 찾으면 확실히 불건전하나, 못 찾았다고 건전한 것은 아니다". 플랫폼 API·FFI 대부분을 지원하지 않으며(`unsupported operation: can't call foreign function`), 동시성 비결정성은 여러 실행을 탐색하는 옵션이 따로 있다(`README.md:70-90,139-146,210`). nextest와 쓰면 프로세스당 테스트라 같은 자원을 두고 경쟁하는 테스트 사이의 경합은 못 잡는다(`:201`).
+- **loom:** C11 메모리 모델 아래에서 가능한 동시 실행을 "많이" 돌려 순열한다. 상태 폭발을 줄이는 기법을 쓰고, `LOOM_MAX_PREEMPTIONS`(선점 횟수 상한)와 모델링 스레드 상한 `MAX_THREADS`를 두며 "인터리빙 수는 스레드 수에 지수적"이라고 `lib.rs`가 적는다(`src/lib.rs:275-334`). 즉 **상한을 둔 탐색**이다.
+- **cargo-fuzz:** libFuzzer 기반, x86-64/Aarch64 Unix에서만, nightly 필요. 퍼징 대상 파일 수(`*fuzz*.rs`, 근사): cloud-hypervisor 42, uutils 26, crosvm 14, rustls 9, Pumpkin 9, ripgrep 1. CI에 퍼징 워크플로가 있는 곳은 rustls·uutils뿐이다(워크플로 파일명에 `fuzz` 포함 여부로 확인).
+- 이 조합은 S1 49의 "무엇을 잡고 무엇을 못 잡는가" 표의 근거가 된다.
+
+### 7.2 공급망 도구와 정책 (S1 51, S2 37) — B
+
+- **cargo-vet(`book`):** 동기를 "crates.io 등 낮은 마찰의 재사용이 취약점을 들일 수 있는 행위자를 넓힌다. 정직한 실수·의도적 공급망 공격·초기 버전·업데이트·새 유지보수자 모두 경로"로 서술한다. 구성: audit 기준·항목·가져오기(importing audits)·정책·신뢰할 게시자·와일드카드 항목·CI 구성(`book/src/*.md` 목록).
+- **cargo-deny:** advisories·licenses·bans(금지 크레이트와 같은 크레이트의 복수 버전 탐지)·sources 검사.
+- **Tock `doc/ExternalDependencies.md`:** 커널 바이너리는 표준 라이브러리 외 외부 의존성을 **원칙적으로 두지 않는다**("저장소만 감사하면 되도록" 안전을 위해). 예외는 사례별이며 선정 기준은 중요 기능 제공·프로젝트 이해 가능성·하위 의존성 제한("적을수록 수용 가능성↑, 임계값은 없고 사례별 평가")이다. 승인된 예외는 `tock-registers`, `flux-rs`로 문서에 열거. 보드·캡슐 전용 의존성은 별도 규칙.
+- **sudo-rs:** `docs/audit/`에 외부 감사 보고서 2건(펜테스트 2025, 코드 리뷰 2023), `docs/sudo-cve.md`에 과거 sudo CVE를 "sudo-rs에 관련될 수 있는가"로 분류한 표, `Cargo.toml`에 `unsafe_op_in_unsafe_fn = deny`, `clippy::undocumented_unsafe_blocks = warn`. 정형 증명 파일 `proofs/sudoers.mlw`(Why3 확장자로 보이나 내용은 읽지 않음). `unsafe` 줄 254(근사), `forbid(unsafe_code)` 7개 파일.
+- 도구 3종(vet·deny·audit)은 **서로 다른 질문**(누가 봤는가·라이선스/중복·알려진 취약점)에 답한다는 점이 정리된다. AOSP의 크레이트 반입 정책은 이번에도 읽지 못했다.
+
+### 7.3 차분 테스트의 규모 사례: uutils (S2 17·18) — B
+
+- 목표: GNU coreutils의 drop-in 대체. README가 "stdout과 종료 코드를 정확히 일치"를 목표로 적고 차이는 문서화한다(`README.md:27-34`).
+- CI `GnuTests.yml`이 **GNU의 자체 테스트 스위트**를 uutils 바이너리에 돌린다(`util/run-gnu-test.sh`). 결과 JSON을 기본 브랜치의 이전 결과와 비교해 PR이 pass/fail/error/skip을 얼마나 바꾸는지 보고하며(`util/compare_gnu_result.py`), 간헐 실패 목록(`ignore-intermittent.txt`)에 있는 실패만이면 에러로 처리하지 않는다. 기준 결과는 `gnu-reference` 브랜치(코드 없이 결과만)에 게시한다(`GnuTests.yml:17,32,365-382`).
+- **"동등해질 수 없는 테스트"를 명시적으로 제외한다:** `util/gnu-unfixable-tests.txt`(실질 항목 6줄 근사). 사유: 이 테스트들은 관찰 가능한 동작이 아니라 GNU 소스에 gdb 중단점을 걸거나 특정 libc 진입점을 `LD_PRELOAD`로 끼워 호출 여부를 보는 것이라 "통과하려면 사용자가 보는 것을 고치는 게 아니라 내부를 GNU처럼 바꿔야 한다". 이 목록은 추적 저장소가 통과율을 계산할 때 쓴다. `util/gnu-patches/`로 일부 테스트에 패치(오류 메시지 통일 등)를 적용.
+- **TOCTOU·안전 탐색 검증:** `util/check-toctou.sh`가 `strace`로 "보안상 민감한 작업을 경로 기반 syscall 둘로 쪼개지 않는지"(예: `stat()` 후 `open()`)를 검증하고, `check-safe-traversal.sh`는 재귀 탐색이 `openat()` 계열을 쓰는지 본다.
+- 이는 S2 17의 "허용 가능한 차이 정의"(제외 목록+사유)와 "차분 테스트의 회귀 게이트"(이전 결과 대비)의 구체 사례다. 소스가 GNU C라서 오라클이 "공개 테스트 스위트"라는 점이 kov/curl(자체 인벤토리), rav1d(meson 스위트)와 다른 형태다.
+
+### 7.4 와이어·인터페이스 호환 (S2 12) — B/C
+
+- **postcard `wire-format.md`:** v1.0.0부터 와이어 포맷이 안정이며 "포맷의 깨지는 변경은 라이브러리의 깨지는 변경이므로 2.0.0과 새 명세가 필요"하다. **자기 기술적이지 않아** 송수신이 공통 스키마(주로 공유 Rust 타입 크레이트)를 가정해야 하고, 스키마 개정 간 앞뒤 호환은 포맷의 범위 밖이라 사용자가 책임진다.
+- **AIDL(`aosp-aidl`):** `aidl_checkapi.cpp`가 이전 버전과 새 버전의 타입·어노테이션·상수가 호환되는지 비교하는 함수들(`are_compatible_types`, `have_compatible_annotations`, `are_compatible_constants`)을 갖고, `aidl_api/`에 동결된 인터페이스 정의를 둔다. Rust 백엔드는 `generate_rust.cpp`(1,553줄), `aidl_to_rust.cpp`, `build/aidl_rust_source_provider.go`로 구현된다. 즉 **호환 검사를 도구가 한다**(내용 전체는 읽지 않음, 목록과 함수명 수준).
+- prost는 clone만 했고 내용은 읽지 않았다(C).
+
+### 7.5 FFI·JNI (S1 29) — C
+
+- jni-rs: README는 "JVM·Android용 네이티브 메서드를 Rust로 구현, Rust에서 Java 호출, JVM 임베딩"을 기능으로 적는다. 로컬 참조 프레임(`with_local_frame`)을 쓰는 코드와 벤치(`jni_noop_with_local_frame`)가 있다. 안전 모델·수명 규칙은 읽지 않았다.
+
+### 7.6 자원 예산: 릴리스 프로파일 설정 비교 (S1 42, S2 15) — B(프로파일 grep)
+
+기존 clone 사본과 이번 사본의 루트 `Cargo.toml` `[profile.release]`를 읽었다(발췌, 일부는 주석 때문에 잘렸다).
+
+| 설정 | 사용 저장소 |
+|---|---|
+| `opt-level = "s"` | Mullvad, application-services, cloud-hypervisor(주석: "CPU 집약 데이터 경로는 속도로 최적화"), Tauri, sudo-rs |
+| `opt-level = "z"` | Tock(커널·캡슐), min-sized-rust 예제 |
+| `panic = "abort"` (release) | bun, kov/curl, ntpd-rs, redox-kernel, rav1d, crosvm, tokei, Tauri, Tock, coreutils, Firecracker. 반대로 `panic = 'unwind'`는 gst-plugins-rs |
+| release에서 `overflow-checks` 유지 | crosvm(`overflow-checks = true`), fish-shell(`overflow-checks = true`) |
+| `lto = "fat"` 또는 `true` + `codegen-units = 1` | bat, fd, hyperfine, zoxide, uv(`fat`), cargo-deny, rustsec, Tauri, Mullvad 등 다수 |
+| 크레이트별 선택적 최적화 | Mullvad("차이를 만드는 패키지만 선택적으로"), Polars("SQL 파서는 콜드 경로"), ruff(`codegen-units`를 크레이트별로 조정) |
+
+- 이전 라운드에서 "릴리스에서도 `overflow-checks`를 켜 두는 예"는 없었는데 crosvm·fish-shell이 확인된다. 릴리스 의미 차이(S1 02, 원칙 10) 편의 사례로 쓸 수 있다.
+- 크기 절감 기법의 표준 목록은 min-sized-rust README(`strip`, `opt-level="z"`, `lto`, `codegen-units=1`, `panic="abort"`)이며 우리가 수치를 재현한 것은 아니다.
+
+### 7.7 unsafe 정책에 대한 추가 사실 (신규 unsafe 정책 편, S1 16) — B
+
+- **Linux `rust/kernel`:** `Documentation/rust/coding-guidelines.rst`가 `// SAFETY:` 주석 의무를 서술하고 `# Safety` 섹션(호출자·구현자 계약)과 구분한다(`:133-186`). 최상위 `Makefile`이 `-Wclippy::undocumented_unsafe_blocks`를 켠다(`Makefile:509`). 수치: `rust/kernel` 83개 `.rs` 파일, `// SAFETY` 주석 2,309줄 대 `unsafe {` 1,926줄(정규식 근사).
+- **린트 이름이 등장하는 파일 수(`git grep -l`):** crosvm 54, Firecracker 54, Mullvad 15, vm-memory 9, Pumpkin 6, sudo-rs 6, cloud-hypervisor 4, ntpd-rs 2, rav1d 2, 그 외 bun·kov/curl·Linux·Zed·just·gst-plugins-rs·AVF·keystore2·Embassy·Tock 각 1. 파일 수가 크다고 해서 이 린트를 강제하는 것은 아니다(허용 표기 `#[allow(...)]`도 같은 이름을 포함). 정확한 강제 여부는 저장소별로 확인이 필요하다.
+
+### 7.8 아직 근거 없는 편(2차 후)
+
+- S1: 01–15·17(언어 기초·동시성: 사례 필수는 아님), 22·23·25(커널: Documentation/rust 목록과 `rust/kernel` 수치만, 설계 읽기는 안 함), 33(임베디드 Linux 빌드: Yocto 레시피 미조사), 27·29(AIDL Rust·JNI: 도구 쪽만 봄, 서비스 코드 안 읽음).
+- S2: 14·15(저사양 단말 재설계는 §7.6 프로파일 비교뿐), 21, 27·28(혼합 CI·AOSP 점진: Chromium·AOSP 빌드 통합 미조사), 34·35·36(조직·인증: 저장소 근거 없음, 웹 문서 인용 필요), 18(성능 동등성: kov/curl `perf.md` 외 추가 없음).
