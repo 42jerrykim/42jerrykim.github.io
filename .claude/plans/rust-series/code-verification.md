@@ -412,3 +412,7 @@
 ## 23. 11차 확인 (2026-12-19): 원칙 10, 새 저장소 7개
 
 `rust-verify-src5/`에 얕은 clone 7개(tokio·ripgrep·hashbrown·crossbeam·rustls·crosvm·firecracker). CI 설정만 읽었고 빌드·테스트 미실행. 상세는 architecture-matrix.md §14.
+
+## 24. 12차 확인 (2026-12-19): 원칙 8·2·7 3차
+
+uv·Polars 커밋 이력만 `--unshallow --filter=blob:none`으로 받음(파일 내용 없음). 상세 architecture-matrix.md §15. 수치는 PR 작성자 기재값이며 재현하지 않았다.

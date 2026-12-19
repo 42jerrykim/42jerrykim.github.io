@@ -411,3 +411,7 @@ Actix, Rocket, Leptos, AppFlowy, ArtCraft, iced, slint, Ribir, freya(웹·GUI �
 ## 15. 원칙 10 새 저장소 탐색 (2026-12-19)
 
 [architecture-matrix.md](architecture-matrix.md) §14. crossbeam·hashbrown이 양쪽 프로파일 스위트를 돌린다. 저수준 코어는 양쪽, 애플리케이션 계층은 한 프로파일 또는 계층별 분리라는 경향(표본 작음).
+
+## 16. 원칙 8·2·7 보강 3차 (2026-12-19)
+
+[architecture-matrix.md](architecture-matrix.md) §15. 8은 PR 본문 수치(한 자릿수~십수 %, 회귀 병기), 2는 Pumpkin 반례, 7의 실효성은 미검증.

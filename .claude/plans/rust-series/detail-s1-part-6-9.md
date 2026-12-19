@@ -70,6 +70,7 @@
 - **검증:** 호환성 테스트 CI.
 - **연결:** 27편, 시리즈 2 12편.
 - **추가 소절 "경계를 타입으로 모으기"(2026-12-19, 근거 architecture-matrix.md §11.1):** Linux `UserSlice`(사용자 메모리 접근의 단일 입구, 이중 가져오기는 호출자 책임이라는 문서 예제), kov/curl `ForOrigin<T>`+`OriginTrusted`(읽기는 토큰이 있어야 컴파일). 예제는 호스트에서 같은 모양의 타입(토큰 없이는 읽을 수 없는 래퍼)을 만들어 컴파일 오류를 확인하는 것으로 제한하고, 커널 안에서 실행한 것이 아니라고 쓴다.
+- **추가(2026-12-19, 근거 architecture-matrix.md §15.2):** 반례: Pumpkin은 패킷 전체 크기는 디코더 한 곳(`MAX_PACKET_DATA_SIZE`)에서 걸러도 필드 길이 한도 검사가 32개 파일에 흩어져 있다. 새 패킷 추가 시 검사를 빠뜨리지 않게 타입으로 모으는 설계를 연습 문제로 둔다.
 
 ### 40. 오류 복구와 감독 (`error-recovery-supervision`)
 - **다룰 내용:** 복구 가능/불가능 오류 분류, 컨텍스트별 panic 정책(커널·시스템 서비스·앱 SDK), 감독 트리·재시작 백오프·크래시 루프 방지.
@@ -115,6 +116,7 @@
 - **추가(2026-12-19, 근거 architecture-matrix.md §12.1):** 프로파일 구성 3종 비교: rav1d `opt-dev`, Servo `checked-release`(release + 어서션·오버플로 검사)와 `production`, bat의 debug+`--release` 양쪽. 기본 CI가 dev 프로파일뿐인 프로젝트가 많다는 관찰은 읽은 워크플로 범위로 한정한다.
 - **추가(2026-12-19, 근거 architecture-matrix.md §13.1):** 성능 비교는 측정 절차를 먼저 쓴다. kov/curl `perf.md`처럼 같은 조건·번갈아 실행·IQR·부하 평균을 기록하고 결과는 "동급, 일부 빠름·일부 느림"으로 한정한다. 독자 과제: 자기 코드에 `hyperfine`으로 같은 표 만들기.
 - **추가(2026-12-19, 근거 architecture-matrix.md §14):** 프로파일 전략 3유형: (1) 양쪽 같은 스위트(crossbeam `ci/test.sh`, hashbrown `ci/run.sh`), (2) 어서션 켠 릴리스급 프로파일(Servo `checked-release`, rav1d `opt-dev`), (3) 계층별 분리(Firecracker: 단위=`ci` dev, 통합=`release`). 저수준 코어일수록 (1)이라는 경향은 표본 11곳 안의 관찰로 한정한다.
+- **추가(2026-12-19, 근거 architecture-matrix.md §15.1):** 성능 PR 본문의 구성: 기준 커밋, 반복 횟수와 중앙값, 이득과 회귀를 같이 적는 형식(uv `d3524d245`, `08c394201`). 독자 과제: 자기 최적화 PR에 같은 표를 적고 느려진 항목을 숨기지 않는다.
 
 ### 45. 공유 코어 아키텍처와 UniFFI (`shared-core-architecture-uniffi`)
 - **다룰 내용:** Rust 공유 코어 + Swift/Kotlin 얇은 래퍼 구조, UniFFI의 매크로 방식, 플랫폼 기능(UI·네트워크 등)은 네이티브에 두는 경계.
