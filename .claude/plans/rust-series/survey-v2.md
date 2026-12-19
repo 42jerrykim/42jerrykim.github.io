@@ -273,3 +273,46 @@
 - 본문에는 ✔ 항목과 "정정" 후 내용만 쓴다. 미확인(CSI 언어 목록·로드맵 구성)은 쓰지 않거나 "원문을 읽지 못했다"고 적는다.
 - Chromium·Ferrocene·CISA처럼 **정책이 시기에 따라 바뀌는 항목은 집필 시점에 다시 확인**하고 확인 날짜를 본문에 적는다.
 - 이번 대조로 S2 21·22(AI 이식)는 Ladybird의 **lockstep 모드와 적대적 리뷰**가 1차 문서로 확인되어, 시리즈 2의 해당 편(`differential-testing-and-lockstep`, `agent-driven-large-port-design`)에 근거를 올릴 수 있다. 교육 편(S2 34)은 "매크로·unsafe를 상세히 다루지 않는 과정"이라는 한계를 같이 쓴다.
+
+## 10. 보강 조사: 성능 동등성·혼합 sanitizer·로드맵 PDF (2026-12-19)
+
+읽기: 로컬 clone(Linux·AOSP keystore2·binder), `web-fetch` 서브에이전트(요약 전달, 문구는 그대로가 아님), 로컬 PDF 직접 파싱. 빌드·실행 없음.
+
+### 10.1 성능 동등성 (S2 18) — ✔ 원문 대조
+
+rav1d(Rust)와 dav1d(C) 비교, 출처 [Optimizing rav1d](https://memorysafety.org/blog/rav1d-performance-optimization)(2024-09-10, Stephen Crane·Khyber Sen), [$20,000 bounty](https://www.memorysafety.org/blog/rav1d-perf-bounty/)(2025-05-14, Josh Aas):
+- **격차 추이:** c2rust로 변환한 첫 버전이 C보다 3.8% 느림 → 안전한 Rust로 바꾸는 작업이 본격화되며 최대 약 11% → 글 작성 시점 x86_64에서 6% 미만 → 2025-05 "약 5% 느림"(벤치마크·입력·플랫폼에 따라 다름). 즉 **안전화 과정에서 격차가 일시적으로 커졌다가 줄었다.**
+- **측정 조건:** 기준은 Clang 18로 빌드한 dav1d(rustc가 같은 LLVM 백엔드를 쓰므로). 같은 dav1d를 Clang 17로 빌드하면 Clang 18보다 약 3% 빠르다는 설명 못 한 회귀도 기록. 벤치마크는 dav1d CLI로 Chimera 8-bit 1080p를 Ryzen 7700X·8스레드에서 디코딩, 도구는 `hyperfine`·Linux `perf`·Intel VTune, 커밋별 디코드 시간을 그래프로 추적. **반복 횟수는 글에 없다.** 10-bit·다른 CPU(Intel·AMD x86, Apple·Android ARM)도 대체로 비슷했다고 한다.
+- **원인 분해:** 변환 코드는 C보다 명령어를 약 7% 더 실행. 경계 검사를 전부 없앤 패치 rustc로도 3% 느렸고 격차에서 경계 검사의 몫은 1% 미만(추가 명령어 7% 중 약 2%가 경계 검사). 부호 있는 오버플로 비검사는 합산 효과 측정 불가. 효과가 컸던 것은 경계 검사 보조 함수 인라인(수치 없음), 큰 버퍼에 `alloc_zeroed`(`vec![0; len]`), 원자 연산을 relaxed load/store로, 분기 예측 실패 제거; enum 디스패치는 함수 포인터보다 느려 함수 포인터 유지; 큰 타입에 `Copy`를 붙이지 않음. "대부분의 시도는 측정 가능한 차이가 없었다."
+- **상한 설계:** 어셈블리 최적화는 dav1d·rav1d가 **동일한 코드를 공유**하므로 격차는 Rust 부분에만 있다. 현상금은 Rust 코드·컴파일러·표준 라이브러리 변경만 허용하고 비Rust 코드 도입을 금지(자격은 US·UK·EU·EEA·스위스·캐나다·뉴질랜드·호주 거주자). 상금 풀 $20,000, 프로그램은 2025-12-31 종료. 공식 규칙 페이지에는 벤치마크 방법이 없다.
+- **본문에서의 사용:** S2 18은 "안전한 Rust는 C와 같은 속도"가 아니라 **"격차는 약 3.8%→11%→5~6%로 움직였고 대부분 경계 검사 밖에서 왔다"**로 쓴다. 기존 kov/curl `perf.md`·uv PR 측정(§15)과 합쳐 "측정 조건을 못 박고, 격차를 분해하고, 상한을 정한다"는 절차로 정리한다.
+
+### 10.2 혼합 언어 sanitizer·퍼징 (S2 27, S1 49) — B(로컬) + ✔(문서)
+
+로컬에서 읽은 것:
+- Linux `rust/Makefile`: `build_error`·`compiler_builtins`·`rustdoc` 대상을 일부러 kernel object로 취급하는 주석 "그렇지 않으면 rustc가 sanitizer 플래그 누락으로 ABI 불일치를 불평한다"(`:250`, `:774`). 즉 **sanitizer 플래그는 Rust·C 양쪽이 일치해야 하고 커널 빌드가 이를 직접 맞춘다.**
+- AOSP: `rust_fuzz` 모듈이 keystore2(`keystore2_unsafe_fuzzer`·`authorization_service_fuzzer` 등), pvmfw `avb/fuzz`, binder `parcel_fuzzer_rs`·`fuzz_service_test`에 있다. `fuzz_config`에 담당자·핫리스트를 두는 **트리아지 체계**가 빌드 파일에 포함된다. keystore2 fuzzer README는 `m keystore2_unsafe_fuzzer` → `adb sync data` → 기기 실행 절차.
+- cxx·cloud-hypervisor·uniffi-rs·crosvm·zed CI에서 sanitizer 문자열은 발견되지 않았다(이름 grep 한계). crubit은 Bazel 규칙 안에만 있다.
+
+문서에서 확인한 것([unstable book](https://doc.rust-lang.org/nightly/unstable-book/compiler-flags/sanitizer.html), [rustc-dev-guide](https://rustc-dev-guide.rust-lang.org/sanitizers.html), 일부는 모델 요약):
+- 프로덕션 가능으로 분류: CFI·DataFlow·KCFI·MemTag·SafeStack·ShadowCallStack. 테스트·퍼징용: Address·HWAddress·KernelHWAddress·Leak·Memory·Realtime·Thread. 모두 `-Zsanitizer=…`(불안정 플래그). 예시 `RUSTFLAGS=-Zsanitizer=address cargo build -Zbuild-std --target …`.
+- **MemorySanitizer는 `-Zbuild-std`가 필수이고 C/C++ 의존성도 clang `-fsanitize=memory`로 다시 빌드해야 한다**(안 하면 오탐).
+- 다른 언어 쪽이 sanitizer를 직접 링크하면 불안정 `-Zexternal-clangrt`로 rustc 런타임 링크를 건너뛴다(요약 부분).
+- [rust-lang/rust#114127](https://github.com/rust-lang/rust/issues/114127): rustc가 ASan 런타임을 항상 정적 링크해 ASan을 동적 링크한 C 공유 라이브러리와 "incompatible ASan runtimes"로 충돌 → 2024-08-02 #121207로 해결됐다며 닫힘(재현 재실행은 확인하지 못함).
+- **교차 언어 CFI:** Rust 쪽 `-Zsanitizer=cfi -Zsanitizer-cfi-normalize-integers`, C 쪽 clang `-fsanitize=cfi -fsanitize-cfi-icall-experimental-normalize-integers`, 양쪽 LTO(`-Clinker-plugin-lto`) 필요. 정규화 없이는 `usize`가 같은 크기의 `uN`과 비호환. KCFI의 C/C++/Rust 혼합은 후속 과제. CFI 위반은 UB가 아니라 크래시.
+- 근거 부재: 문서에서 "양쪽 같은 플래그" 규칙이나 "mixing sanitizers" 오류 문구는 확인하지 못했다. 위 Linux 주석이 그 현상을 보여주는 유일한 1차 근거다.
+- 본문 사용: S2 27에 "sanitizer와 CFI는 두 언어가 같이 켜야 의미가 있고 설정이 불안정 플래그에 의존한다"를 쓰고, 실행 예시는 직접 재현한 것만 넣는다(재현 전에는 설명만).
+
+### 10.3 CISA 2023 로드맵 문서 (S2 36) — ✔(PDF 직접 파싱)
+
+[The Case for Memory Safe Roadmaps](https://www.cisa.gov/sites/default/files/2023-12/The-Case-for-Memory-Safe-Roadmaps-508c.pdf)(2023-12, CISA·NSA·FBI와 호주·캐나다·영국·뉴질랜드 기관): 로컬 PDF의 텍스트를 직접 추출해 읽었다(렌더러 없이 zlib로 풀어 토큰 추출, 일부 글자 깨짐).
+- **로드맵 구성:** "날짜와 결과가 있는 단계"를 정의하라며 예시 단계로 MSL 평가, 새 구성요소를 MSL로 쓰거나 기존 구성요소에 MSL을 넣어 보는 파일럿, 가장 위험한 메모리 비안전 코드를 찾는 위협 모델링, 메모리 비안전 코드 리팩터링을 든다. 이어 "새 시스템에서 MSL을 쓰기 시작하는 날짜를 공개하라"는 항목이 있다.
+- **교육:** 개발자 교육을 "기술적 통제(MSL 등)를 도입하는 동안의 다리"로 규정하고 "경험 많은 개발자도 버그를 만든다"며 교육만으로는 부족하다고 쓴다.
+- **Rust 언급:** 데이터 레이스를 정적으로 막는다는 설명과 `unsafe` 키워드로 메모리 보호를 우회할 수 있다는 경고("unsafe로 메모리 안전 취약점을 도입하지 말라"). 일부 MSL에서 보호를 깰 수 있다는 "Memory Protection Exception" 단락. 하드웨어 완화(MTE·CET)는 MSL 시스템에도 필요하다고 언급.
+- **한계:** 이것은 **2023년 문서**이며 2025-06-24의 CSI("Memory Safe Languages") 본문이 아니다. 후자의 PDF는 여전히 403으로 못 읽었으므로 "C#·Go·Java·Python·Rust·Swift 예시"는 ○로 남는다. 2023 문서에도 같은 종류의 언어 소개(Rust·Swift 등)가 들어 있으나 목록 전체를 대조하지는 않았다.
+
+### 10.4 남은 빈틈
+
+- CISA 2025 CSI 본문(403), Business Wire 보도자료(403).
+- Rust sanitizer 혼합 실행의 실제 재현(문서만 읽음). 필요하면 직접 재현해 본문 예제로 쓴다.
+- cxx·crosvm 등 프로젝트의 sanitizer 사용 여부는 파일명 grep 수준으로, CI 정의 전체를 읽지 않았다.

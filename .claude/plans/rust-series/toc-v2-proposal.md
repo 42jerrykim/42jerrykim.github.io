@@ -144,11 +144,12 @@
 | B등급 근거가 생김(3차) | S1: 22·23·25(커널 추상화 정책·`Device<Ctx>` 타입 상태·nova-core HAL·`unsafe` 비율), 27(AOSP binder Rust·`binder_tokio`·AIDL 생성), 33(Yocto `cargo.bbclass`·`--frozen`·ptest). S2: 26·27(cxx·Corrosion CI), 28(AOSP 빌드 규칙 ○) |
 | 웹 근거(원문 대조 완료, survey-v2 §9) | S2: 34(Comprehensive Rust ✔), 35(Chromium 정책 ✔ 정정 반영), 36(CISA 시한 정정 ✔·CSI 언어 목록 ○ 미확인·Ferrocene SIL 불일치 ✔), 21·22(Ladybird ✔) |
 | C등급만 있음 | S1: 26(librustutils), 29(jni-rs 도구 쪽), 32(Slint, 선택). S2: 24(bindgen), 28·31(CrabbyAvif·fish 현황), 12(prost) |
-| **여전히 근거가 약함** | S2 18(성능 동등성), 14·15(일부), S2 27의 sanitizer 혼용(미확인). S1 01–15·17은 사례가 필수가 아님(공식 문서·직접 예제) |
+| 보강됨(4차, survey-v2 §10) | S2 18(rav1d 격차 추이 3.8%→11%→5~6%·원인 분해 ✔), S2 27(Linux sanitizer ABI 주석·AOSP `rust_fuzz` 트리아지·교차 언어 CFI 문서 ✔), S2 36(CISA 2023 로드맵 PDF 직접 읽음) |
+| **여전히 근거가 약함** | S2 14·15(일부), S2 27의 혼합 sanitizer 직접 재현(미실시), CISA 2025 CSI 본문(403). S1 01–15·17은 사례가 필수가 아님(공식 문서·직접 예제) |
 
 ## 아직 하지 않은 것
 
-- 웹 근거 원문 대조는 완료(survey-v2 §9). 남은 것: CISA CSI PDF(403)·로드맵 PDF(로컬 PDF 렌더러 필요), Business Wire 보도자료(403).
+- 웹 근거 원문 대조는 완료(survey-v2 §9), 보강 조사 §10. 남은 것: CISA 2025 CSI PDF(403), Business Wire 보도자료(403), 혼합 sanitizer 직접 재현.
 - S2 18·27의 보강, 그리고 B/C등급 사례의 코드 수준 정독(A등급 승격).
 - 채택 시 detail-*.md와 두 시리즈 파일의 번호 변경.
 - 본문 작성.
