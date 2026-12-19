@@ -332,3 +332,50 @@ rav1d(Rust)와 dav1d(C) 비교, 출처 [Optimizing rav1d](https://memorysafety.o
 - **재현 시 확인할 표(미실행):** (Rust 플래그 × C 플래그) 4칸 + 정적/동적 런타임 2종, 각 칸에서 리포트 유무·종료 코드·런타임 중복 오류 문구.
 - **본문 사용 규칙:** S2 27에 "두 언어가 같은 sanitizer를 켜야 의미가 있다"는 설명과 위 4칸 구조의 **이론 설명**은 쓸 수 있으나, 구체 출력(리포트 문구·종료 코드)은 재현하기 전에는 싣지 않는다.
 
+## 11. B·C등급 승격 시도: 코드 정독 (2026-12-19)
+
+기준: A는 코드·설계 문서·이력, B는 설계 문서·핵심 파일. 이번에 **코드는 읽었으나 이력을 확인하지 못한 것을 "A−"**로 따로 둔다. 로컬 사본 6곳이 모두 얕은 clone(커밋 1개)이라 이력(왜 그렇게 바뀌었는가)은 읽을 수 없었다. 이력까지 보려면 `git fetch --unshallow --filter=blob:none` 같은 추가 다운로드가 필요해 아직 하지 않았다. 아래 라인 번호는 해당 사본 기준이며 빌드·실행은 하지 않았다.
+
+| 저장소 | 이전 | 이번 | 읽은 범위 |
+|---|---|---|---|
+| keystore2 | B | **A−** | `operation.rs`(pruning), `database.rs`(트랜잭션 재시도), `error.rs`, `crypto/zvec.rs` |
+| AVF pvmfw | B | **A−** | `entry.rs`(RebootReason), `main.rs`(부팅 단계 순서), `rollback.rs`, `arch/aarch64/exceptions.rs` |
+| UniFFI | B | **A−** | `uniffi_core/src/ffi/rustcalls.rs`, `rustfuture/future.rs` |
+| cxx | B | B+ | `src/unwind.rs`, 매크로의 `prevent_unwind`, `cxx.cc` 예외 처리 |
+| vm-memory | B | B+ | `DESIGN.md`와 `guest_memory.rs` 트레이트 구조, `unsafe`/`SAFETY` 카운트 |
+| Tock·Embassy·cbindgen·crubit 등 | B/C | 변화 없음 | 이번에는 읽지 않음 |
+
+### 11.1 keystore2 (S1 29) — A−
+
+- **연산(operation) 프루닝:** KeyMint 연산 슬롯이 부족할 때 새 연산을 위해 오래된 연산을 중단시킨다(`operation.rs` 모듈 문서). 연산은 생애가 `Outcome`(Unknown/Success/Abort/Dropped/Pruned/ErrorCode)으로 기록되고, 서버가 연산 객체를 약한 참조로 들고 있다가 클라이언트 binder가 사라지면 Dropped로 본다. 프루닝은 **낙관적**이다. 후보 정보를 모을 때 `last_usage`를 기록하고, 후보를 고른 뒤 실제 `prune` 시점에 `last_usage`가 바뀌었으면 `OPERATION_BUSY`로 실패시켜 점수를 다시 계산한다(`operation.rs:266-290`, `:616-`). 점수(malus)는 소유자별 연산 수와 마지막 사용 이후 시간(`log6(경과초+1)`)으로 정하고, 호출자의 malus보다 높은 후보만 선택하며, forced 연산은 malus 0이라 다른 forced 연산도 못 중단시킨다. 프루닝된 연산을 클라이언트가 다시 쓰면 `INVALID_OPERATION_HANDLE`을 받고 binder를 버리라는 신호로 쓴다.
+- **DB 트랜잭션:** `with_transaction`이 `DatabaseBusy`/`DatabaseLocked`에서 500µs 슬립 후 무한 재시도(`database.rs:1549-1590`, `DB_BUSY_RETRY_INTERVAL`), 각 트랜잭션을 워치독 `wd::watch`로 감싸고, 커밋 후 `need_gc`면 GC에 알린다. 재시도에 상한이 없고 SQLite 잠금 오류만 재시도 대상이라는 점이 설계의 선택이다(상한 부재의 영향은 코드만으로는 판단하지 않는다).
+- **오류 모델:** `Error::Rc(ResponseCode)`와 KeyMint 오류의 두 갈래를 `thiserror`로 정의하고 서비스 경계에서 `into_logged_binder`로 binder 상태로 변환한다(`error.rs:48-`, `:177`). 원격 키 프로비저닝(RKP) 실패는 `OUT_OF_KEYS_*` 코드 여럿으로 매핑(`:79-98`).
+- **비밀 메모리:** `ZVec`은 `mlock`으로 고정하고 Drop에서 `write_volatile`로 0 쓰기, `munlock`(`crypto/zvec.rs:46-83`). `unsafe` 4곳 모두 `// SAFETY:` 주석. 그런데 keystore2 전체는 `// SAFETY` 19줄 대 `unsafe {` 140줄(§4)이라 주석 준수가 고르지 않다. `crypto/lib.rs`의 `unsafe` 25줄이 BoringSSL FFI.
+- **본문 사용:** S1 29는 "자원 압박 시 무엇을 버릴지의 정책(프루닝)과 낙관적 재검증", "DB 잠금 재시도", "비밀은 mlock+zeroize"를 코드 근거로 쓸 수 있다.
+
+### 11.2 AVF pvmfw (S1 31) — A−
+
+- **실패는 이름 있는 재부팅:** 모든 단계 실패가 `RebootReason`(InvalidDiceHandover·InvalidConfig·InternalError·InvalidFdt·InvalidPayload·InvalidRamdisk·PayloadVerificationError·SecretDerivationError, `entry.rs:35-52`)로 수렴하고 `PVM_FIRMWARE_*` 문자열을 콘솔에 쓴 뒤 `reboot()`한다(`:55-102`). 복구하거나 계속 진행하지 않는다. `irq_current`·`fiq_current`·`serr_current`는 `panic!`이고 `sync_exception_current`는 번역·권한 오류만 처리하고 나머지는 출력 후 재부팅(`exceptions.rs`). 힙 128KB(`configure_heap!`), 스택 12×4KB(`limit_stack_size!`)로 고정.
+- **부팅 단계 순서(`main.rs`):** DICE 핸드오버 파싱(`parse_dice_handover`) → 디버그 정책 일관성 검사 → 검증된 부팅(`perform_verified_boot`) → **호스트가 준 FDT를 정제(`sanitize_device_tree`)한 뒤에야 신뢰**(코드 주석 "DT has now been sanitized") → 롤백 방지(`perform_rollback_protection`) → DICE 파생(`perform_dice_derivation`). 입력 비신뢰 → 검증 → 정제 → 파생의 순서가 코드에 그대로 있다.
+- **규모와 `unsafe`:** `src` 6,388줄, `unsafe`가 있는 파일은 `device_assignment.rs` 17, `fdt.rs` 4, `memory.rs` 3 등. 줄 수가 큰 파일은 `device_assignment.rs`(1,908)·`fdt.rs`(1,584)로 호스트 입력 해석이 코드의 큰 부분이다.
+- **롤백 방지:** 고정 인덱스 방식(잘 알려진 이미지 사칭 방지)과 `instance.img` 레거시 방식의 두 경로, 재부팅 정책을 외부(`defer_rollback_protection`)가 정한다(`rollback.rs:30-`).
+- **본문 사용:** S1 31과 S1 19–22(베어메탈)의 "실패를 값으로 모아 한 곳에서 재부팅", "비신뢰 입력 정제 후 사용", "고정 힙·스택"을 코드 근거로 쓴다.
+
+### 11.3 UniFFI 호출 경계 (S1 46–48) — A−
+
+- **호출 상태 코드 4종:** `RustCallStatusCode`: Success 0, Error 1(`Result::Err`, 직렬화된 오류), UnexpectedError 2(패닉·인자 변환 실패, 메시지 문자열), Cancelled 3(async 취소)(`rustcalls.rs:84-98`). 즉 FFI 경계에서 "예상된 오류"와 "예상하지 못한 오류"를 구분한다.
+- **패닉 처리:** `rust_call_with_out_status`가 `catch_unwind`로 패닉을 잡아 메시지로 바꾸고(`&str`/`String`/"Unknown panic!"), 패닉 페이로드의 `Drop`이 다시 패닉해도 두 번째 `catch_unwind`로 막아 메시지를 잃지 않는다(`:207-255`, `drop_catching_panic`). 이 설계는 **`panic=unwind`를 전제**한다. `panic=abort` 프로파일에서는 `catch_unwind`가 패닉을 잡지 못하므로(언어 의미 일반론, 이 코드베이스에서 실행 확인은 안 함) 모바일 패키징(S1 47)에서 프로파일 선택과 오류 모델이 충돌한다는 점을 본문에서 점검해야 한다. 같은 문제를 cxx는 반대로 푼다(§11.4).
+- **async:** `RustFuture`가 폴링을 `rust_call` 안에서 하여 패닉을 잡고, 패닉 시 future를 `drop_catching_panic`으로 정리한다(`rustfuture/future.rs:98-152`). 폴링 재개는 외부 언어가 제공한 continuation 콜백과 `Waker`로 연결한다.
+- **본문 사용:** S1 46·48(UniFFI 경계)에서 오류 3분류와 패닉 변환을 코드 근거로 쓰고, S1 47에 "profile=abort와의 관계"를 점검 항목으로 둔다.
+
+### 11.4 cxx와 vm-memory — B+
+
+- **cxx:** FFI 호출을 `prevent_unwind(label, f)`로 감싸 **언와인드가 외부 호출을 빠져나가려 하면 결정적으로 abort**시킨다(`src/unwind.rs:5-37`). 주석: `panic=abort` 빌드에서는 이 가드가 컴파일되지 않고, `panic=unwind`에서는 가드 객체의 `Drop`이 "panic in ffi function {label}, aborting."으로 이중 패닉을 일으켜 abort한다. 매크로 생성 코드가 이를 호출한다(`macro/src/expand.rs:260-266`). UniFFI는 "잡아서 오류로 변환", cxx는 "경계를 넘으면 abort"로 **같은 문제의 반대 선택**이다(S2 23·25 비교의 코드 근거). C++ 예외는 `RUST_CXX_NO_EXCEPTIONS` 정의 여부로 분기(`cxx.cc:15-25`). `unsafe`가 많은 파일은 `cxx_vector.rs` 57, `shared_ptr.rs` 42, `cxx_string.rs` 39.
+- **vm-memory:** `DESIGN.md`는 "소비자 쪽 인터페이스만 정의하고 제공자 쪽은 정의하지 않는다"고 하나 현재 코드는 `GuestMemoryBackend`(**불변** 영역 컬렉션, 내부 가변성 금지로 일관된 메모리 맵을 보장, `guest_memory.rs:272-279`)와 `GuestMemory`(IOMMU를 거친 IOVA 공간, 접근 모드 검사·변환 결과가 시간에 따라 바뀔 수 있음, `:800-815`)로 나뉜다. 즉 **문서와 구조가 달라졌다**(DESIGN.md 갱신 지연). `src` 11,979줄, `unsafe` 164줄·`SAFETY` 72줄(근사), 원시 포인터 때문에 `MmapRegion`에 `unsafe impl Send/Sync`(`mmap/unix.rs:226-232`, `// SAFETY` 설명 있음). S2 11의 "소비자/제공자 분리" 사례에는 "문서는 소비자 쪽만 말하지만 코드는 물리 메모리와 IOVA를 별도 트레이트로 분리"라는 사실을 함께 쓴다.
+
+### 11.5 승격하지 못한 것과 이력
+
+- **이력 미확인:** 위 6곳은 얕은 clone이라 설계 변경의 이유(예: vm-memory가 왜 `GuestMemoryBackend`로 쪼갰는지, keystore2 프루닝 공식이 언제 바뀌었는지)를 읽지 못했다. 그래서 A가 아니라 A−다.
+- **읽지 못한 것:** keystore2의 `enforcements.rs`·`super_key.rs`·`legacy_importer.rs`(약 3,000줄), pvmfw의 `device_assignment.rs`·`fdt.rs` 본체, UniFFI의 코드 생성기(`uniffi_bindgen`)와 callback interface, Tock 커널(grant·프로세스 격리), Embassy 실행기, cbindgen·crubit 코드.
+- **본문 사용 규칙:** A− 항목은 코드 근거(파일·라인)를 쓰되 "왜 그렇게 됐는가"는 단정하지 않는다. 라인 번호는 집필 시 최신 커밋에서 다시 확인한다.
+
