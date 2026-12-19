@@ -142,13 +142,13 @@
 |---|---|
 | B등급 근거가 생김(1·2차) | S1: 16·18–21(Tock·Embassy), 28·30(keystore2·AVF), 38·41(워치독), 45–47(UniFFI ADR), 49(Miri·loom·퍼징), 51(cargo-vet·deny·Tock·sudo-rs), 42(프로파일 비교), 신규 unsafe 정책 편. S2: 11(vm-memory), 12(postcard·AIDL 호환 검사), 13, 15, 17(uutils), 23(cxx), 24(cbindgen), 25(crubit), 37(공급망 도구) |
 | B등급 근거가 생김(3차) | S1: 22·23·25(커널 추상화 정책·`Device<Ctx>` 타입 상태·nova-core HAL·`unsafe` 비율), 27(AOSP binder Rust·`binder_tokio`·AIDL 생성), 33(Yocto `cargo.bbclass`·`--frozen`·ptest). S2: 26·27(cxx·Corrosion CI), 28(AOSP 빌드 규칙 ○) |
-| ○(웹 근거만) | S2: 34(Comprehensive Rust ○), 35(Chromium 리뷰 정책 ○), 36(CISA·Ferrocene ○), 21·22(Ladybird LibJS 이식 ○) |
+| 웹 근거(원문 대조 완료, survey-v2 §9) | S2: 34(Comprehensive Rust ✔), 35(Chromium 정책 ✔ 정정 반영), 36(CISA 시한 정정 ✔·CSI 언어 목록 ○ 미확인·Ferrocene SIL 불일치 ✔), 21·22(Ladybird ✔) |
 | C등급만 있음 | S1: 26(librustutils), 29(jni-rs 도구 쪽), 32(Slint, 선택). S2: 24(bindgen), 28·31(CrabbyAvif·fish 현황), 12(prost) |
 | **여전히 근거가 약함** | S2 18(성능 동등성), 14·15(일부), S2 27의 sanitizer 혼용(미확인). S1 01–15·17은 사례가 필수가 아님(공식 문서·직접 예제) |
 
 ## 아직 하지 않은 것
 
-- 웹 근거(○)의 원문 대조(Ladybird 공지, CISA CSI, Chromium 최신 정책, Ferrocene 인증 등급).
+- 웹 근거 원문 대조는 완료(survey-v2 §9). 남은 것: CISA CSI PDF(403)·로드맵 PDF(로컬 PDF 렌더러 필요), Business Wire 보도자료(403).
 - S2 18·27의 보강, 그리고 B/C등급 사례의 코드 수준 정독(A등급 승격).
 - 채택 시 detail-*.md와 두 시리즈 파일의 번호 변경.
 - 본문 작성.
