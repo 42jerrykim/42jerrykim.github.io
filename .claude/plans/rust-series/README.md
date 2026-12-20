@@ -56,7 +56,7 @@
 
 | # | 질문 | 기본값 |
 |---|------|--------|
-| 1 | 시리즈 1의 언어 기초(01–18)를 이 시리즈 안에 둘지, 입문자 구간을 줄이고 외부 공식 자료(TRPL)로 대체할지 | **확정** 이 시리즈 안에 둔다(입문자 포함 요구 반영). 단, C/C++ 대응표를 매 편에 넣어 경력자는 빨리 읽게 한다 |
+| 1 | 시리즈 1의 언어 기초(01–21)를 이 시리즈 안에 둘지, 입문자 구간을 줄이고 외부 공식 자료(TRPL)로 대체할지 | **확정** 이 시리즈 안에 둔다(입문자 포함 요구 반영). 단, C/C++ 대응표를 매 편에 넣어 경력자는 빨리 읽게 한다 |
 | 2 | 컬렉션 접두어 | `[Rust]`, `[Rust-Migration]` (폴더명 `rust-embedded`는 Jerry 요청으로 `rust-programming`으로 변경) |
 | 3 | 예제 코드 저장 위치 | 저장소 `examples/rust-series/` (글 번들에는 발췌만, 전체는 CI 대상) |
 | 4 | 베어메탈 실습 환경 | 축소된 Part 3은 QEMU(Cortex-M·aarch64)로만 진행, 실보드 없음 |
@@ -94,7 +94,7 @@
 
 ## 번호 체계 주의 (2026-12-19, 목차 v2 채택)
 
-시리즈 1 목차와 detail 문서, cross-links는 v2 번호(00–54)다. **survey-v2.md·architecture-matrix.md·code-verification.md·rust-architect-lessons.md·case-design-analysis.md·sources.md의 "S1 NN" 표기는 v1 번호**이므로 변환해서 읽는다: v1 번호가 17 이상이면 +1(예: v1 S1 37 = v2 S1 38). 시리즈 2 번호는 두 체계에서 같다. 전체 대응표는 [toc-v2-proposal.md](toc-v2-proposal.md).
+시리즈 1 목차와 detail 문서, cross-links는 현재 번호(00–56)다. **survey-v2.md·architecture-matrix.md·code-verification.md·rust-architect-lessons.md·case-design-analysis.md·sources.md의 "S1 NN" 표기는 v1 번호**이므로 변환해서 읽는다: v1 번호가 17 이상이면 +1(예: v1 S1 37 = v2 S1 38). 시리즈 2 번호는 두 체계에서 같다. 전체 대응표는 [toc-v2-proposal.md](toc-v2-proposal.md).
 
 시리즈 2는 2026-12-20에 07편을 둘로 나누고(00–40) Part B의 순서를 다시 짰다. 조사 근거 문서와 toc-v2-proposal.md의 시리즈 2 번호는 그 전의 것이며 다음처럼 읽는다(이전 → 현재). 00–06 그대로, 07 → 11·12, 08 → 13, 09 → 14, 10 → 15, 11 → 10, 12 → 07, 13 → 16, 14 → 09, 15 → 17, 16 → 18, 17 → 19, 18 → 20, 19 → 21, 20 → 22, 21·22 → 23, 23 이상은 +1. 현재 08편은 새로 넣은 편이다.
 
