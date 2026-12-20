@@ -25,15 +25,15 @@ examples/rust-series/
 | 계층 | 도구 | 대상 | 실행 위치 |
 |------|------|------|-----------|
 | 1. 형식·정적 | `cargo fmt --check`, `cargo clippy -D warnings`, `cargo check` | 모든 Rust 예제 | GitHub Actions(ubuntu) |
-| 2. 단위·문서 | `cargo test`, doctest(`compile_fail` 포함) | 개념 편(S1-01–24) | GitHub Actions |
-| 3. UB·동시성 | Miri, `loom`, ASan/UBSan/TSan(C 쪽) | unsafe·원자·FFI 편(S1-18, 21, 24, 55) | GitHub Actions(nightly 필요 시 고정 날짜) |
-| 4. 크로스·크기 | `cargo build --target thumbv7m-none-eabi` 등, `cargo bloat`/`size` | 베어메탈 편(S1-25–28) | GitHub Actions |
-| 5. 에뮬레이션 | QEMU(Cortex-M, aarch64 베어메탈), QEMU(arm64) + 최소 rootfs | 부팅·인터럽트(S1-26, 27, 28), 서비스 통합(S1-40, 44–51) | GitHub Actions(QEMU 설치) |
-| 5a. 커널 Rust | Rust 지원으로 빌드한 리눅스 커널 + QEMU, 샘플 모듈 로드 | S1-29, 30, S2-30 | GitHub Actions(빌드 시간·캐시 필요, 별도 워크플로) |
-| 5b. JVM 상호운용 | 호스트 JVM + JNI, UniFFI Kotlin 바인딩 | S1-36, 52–54, S2-31 | GitHub Actions(JDK) |
-| 5c. 미디어 | GStreamer 개발 패키지 + Rust 요소 빌드·파이프라인 실행 | S1-41, 42, S2-18 | GitHub Actions(apt) |
-| 6. 차분 | C 구현을 `cc` 크레이트로 링크한 하네스에서 같은 입력을 C와 Rust에 넣어 출력 비교 | 시리즈 2 Part B(06, 18, 19) | GitHub Actions |
-| 7. 성능 | `criterion` 또는 `hyperfine`, 임계값 회귀 검사(노이즈가 큰 공유 러너 한계를 명시) | S1-56, S2-03·20 | 로컬 측정 + CI는 회귀 경고만 |
+| 2. 단위·문서 | `cargo test`, doctest(`compile_fail` 포함) | 개념 편(S1-01–26) | GitHub Actions |
+| 3. UB·동시성 | Miri, `loom`, ASan/UBSan/TSan(C 쪽) | unsafe·원자·FFI 편(S1-18, 21, 24, 25) | GitHub Actions(nightly 필요 시 고정 날짜) |
+| 4. 크로스·크기 | `cargo build --target thumbv7m-none-eabi` 등, `cargo bloat`/`size` | 베어메탈 편(S1-27–30) | GitHub Actions |
+| 5. 에뮬레이션 | QEMU(Cortex-M, aarch64 베어메탈), QEMU(arm64) + 최소 rootfs | 부팅·인터럽트(S1-28, 29, 30), 서비스 통합(S1-42, 46–55) | GitHub Actions(QEMU 설치) |
+| 5a. 커널 Rust | Rust 지원으로 빌드한 리눅스 커널 + QEMU, 샘플 모듈 로드 | S1-31, 32, S2-31 | GitHub Actions(빌드 시간·캐시 필요, 별도 워크플로) |
+| 5b. JVM 상호운용 | 호스트 JVM + JNI, UniFFI Kotlin 바인딩 | S1-38, 56–58, S2-32 | GitHub Actions(JDK) |
+| 5c. 미디어 | GStreamer 개발 패키지 + Rust 요소 빌드·파이프라인 실행 | S1-43, 44, S2-18 | GitHub Actions(apt) |
+| 6. 차분 | C 구현을 `cc` 크레이트로 링크한 하네스에서 같은 입력을 C와 Rust에 넣어 출력 비교 | 시리즈 2 Part B(06, 18, 19, 21) | GitHub Actions |
+| 7. 성능 | `criterion` 또는 `hyperfine`, 임계값 회귀 검사(노이즈가 큰 공유 러너 한계를 명시) | S1-26, S2-03·22 | 로컬 측정 + CI는 회귀 경고만 |
 | 8. 실보드(선택) | probe-rs, HIL | 실보드 필요한 일부 | 로컬만, 본문에 "실보드 측정" 표기 |
 
 ## 재현이 불가능한 항목의 처리

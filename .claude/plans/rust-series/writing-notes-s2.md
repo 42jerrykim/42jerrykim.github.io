@@ -2,6 +2,8 @@
 
 목차([series-2-cpp-to-rust-migration.md](series-2-cpp-to-rust-migration.md))와 상세 목차에서 옮긴 근거 ID, 확인 기록, 집필 주의다. 근거 ID는 [sources.md](sources.md)를 본다. 아래 문장은 옮기기 전 원문 그대로이며, 상세 문서의 현재 문장과 다르면 사실 확인에는 이 문서를, 구성에는 상세 문서를 따른다.
 
+**편 번호 주의:** 제목의 번호는 현재 번호지만, 아래 원문 속 "NN편"·"S2-NN"은 41편 체계나 그 이전의 번호다. [history.md](history.md)의 대응표로 읽는다.
+
 ## 전체에 걸친 메모
 
 ### 사례별 재현 계획 요약 (상세는 ci-verification-plan.md)
@@ -158,122 +160,122 @@
 - **예제·사례:** 작은 파서를 C→Rust로 재작성하고 퍼징·차분 테스트·성능 비교. rav1d는 dav1d의 어셈블리를 유지했다 [C10], CrabbyAVIF는 libavif 호환 C API [A6].
 - **추가 사례(2026-12-17, 근거 code-verification.md §17.4):** rav1d는 dav1d의 Rust 포트로 어셈블리 91개를 유지하고 `asm`을 기본 기능으로 둔다. "재작성 범위"에 어셈블리·SIMD를 포함할지 정하는 사례로 쓰되, 성능 비교와 이력은 확인하지 못했다고 밝힌다.
 
-### 19 `differential-testing-and-lockstep`
-
-- **근거 ID(목차):** [C11][C10]
-- **예제·사례:** C와 Rust를 같은 하네스에서 호출해 출력을 비교(`cc` 크레이트로 C 링크)하고 퍼징. Ladybird의 lockstep 모드 [C11].
-
-### 20 `performance-parity`
-
-- **근거 ID(목차):** [C10][C1][K2]
-- **예제·사례:** 기준선 벤치 + CI 회귀 검사. rav1d 최적화 글 [C10], Pingora [C1].
-
-### 21 `upstream-freeze-and-catch-up`
-
-- **근거 ID(목차):** [R1][N14][C10][K9]
-### 21. 원본이 움직일 때: 동결 시점과 따라잡기 (`upstream-freeze-and-catch-up`) — [신규, 승인됨]
-- **예제·사례:** curl 재작성 사례에서 약 3주 동안 원본에 300개 이상 커밋·200개 이상 버그 수정이 들어가 재작성본이 못 따라갔다 [N14][R1]. 하루 평균 약 11커밋이라는 변화율. kov/curl의 `inventory/`·`DIVERGENCE.md`가 변경 추적 장치 [N14]. rav1d 일정 초과 [C10], Binder 5년+ [K9]. 직접 실험: 작은 오픈소스 C 라이브러리의 최근 N개월 커밋을 세어 "동결 가능한가"를 판정하는 스크립트(저장소 변화율 측정).
-- **검증:** 변화율 측정 스크립트를 CI로 재현, 사례 수치는 원문 재확인(kov/curl 수치는 README 자기 보고).
-- **연결:** 06·19편(인벤토리·오라클), 22편(컷오버), 23편. 근거: [case-design-analysis.md](case-design-analysis.md) §9.
-
-### 22 `cutover-and-project-management`
-
-- **근거 ID(목차):** [C10][C1][C5][C3][C7][K2][C15]
-- **예제·사례:** 사례의 추정 대비 실제 표(rav1d), 컷오버 체크리스트. Binder(2026-12-17 소스 확인: C `binder.c`는 트리에서 제거되었으나 binderfs·이벤트 glue C 884줄은 남아 있고 `ANDROID_BINDER_IPC_RUST`는 `default n`이라 "C 제거"를 "전부 Rust"로 쓰지 않는다. §7.2): 5년+ 소요, 처리량이 아니라 **꼬리 지연** 회귀가 컷오버의 걸림돌이었고 tracepoint 같은 비공식 인터페이스까지 호환해야 했으며 벤더가 C를 유지하는 기간이 생겼다 [K9][K1][K2]. Ubuntu rust-coreutils는 기본 채택 후에도 감사에서 다수 이슈가 나오고 일부 도구는 GNU 유지(2차 출처, 1차 재확인 필요) [R3][C4]. Pingora의 트래픽 이전 [C1], 카카오워크 [C5], fish의 "두 번째 90%" [C7].
-
-### 23 `ai-assisted-redesign-implementation`
+### 20 `ai-assisted-redesign-implementation`
 
 - **근거 ID(목차):** [C11][P9][N19][N14][C10]
 - **재설계와의 관계:** 공개 대규모 사례는 구조를 대체로 유지한 이식이 있어 참고 사례로만 쓰고, 각 사례가 구조를 유지했는지는 집필 때 원문으로 확인한다. 그 결과를 재설계라고 쓰지 않는다.
 - **참고 사례:** Ladybird LibJS 약 25,000줄·2주·"번역한 티가 나는" 코드, 바이트 동일·lockstep [C11]. DARPA TRACTOR [P9]. Bun의 Zig→Rust 이식(1,448개 파일, `PORTING.md`·`LIFETIMES.tsv`, 구현 1+적대적 리뷰 2+수정, TypeScript 테스트 오라클, 이식 후 회귀 19건) [N19]. 수치(약 $165,000, 6,502 커밋)는 Anthropic 직원 저자의 주장이며 Zig 창시자의 비판(리뷰되지 않은 100만 줄)이 있다 [N19]. kov/curl(인벤토리·DIVERGENCE·양쪽 빌드 통과 조건, 자기 보고) [N14]. Bun 원본은 Zig라 C/C++ 사례가 아니다.
 - **Bun 수치 주의(2026-12-17 소스 확인):** 현재 HEAD는 `.rs` 5,539개·크레이트 153개이고 `PORTING.md`·`LIFETIMES.tsv`는 트리에 없어 직접 열람하지 못했다. `unsafe` 비율은 "저자 주장 약 4%"와 "우리 집계 `unsafe` 토큰 7,430개·줄 0.28%"를 정의와 함께 병기한다(code-verification.md §7.3).
 
-### 24 `ffi-boundary-design`
+### 21 `differential-testing-and-lockstep`
+
+- **근거 ID(목차):** [C11][C10]
+- **예제·사례:** C와 Rust를 같은 하네스에서 호출해 출력을 비교(`cc` 크레이트로 C 링크)하고 퍼징. Ladybird의 lockstep 모드 [C11].
+
+### 22 `performance-parity`
+
+- **근거 ID(목차):** [C10][C1][K2]
+- **예제·사례:** 기준선 벤치 + CI 회귀 검사. rav1d 최적화 글 [C10], Pingora [C1].
+
+### 23 `upstream-freeze-and-catch-up`
+
+- **근거 ID(목차):** [R1][N14][C10][K9]
+- **이전 제목:** 21. 원본이 움직일 때: 동결 시점과 따라잡기 (`upstream-freeze-and-catch-up`) — [신규, 승인됨]
+- **예제·사례:** curl 재작성 사례에서 약 3주 동안 원본에 300개 이상 커밋·200개 이상 버그 수정이 들어가 재작성본이 못 따라갔다 [N14][R1]. 하루 평균 약 11커밋이라는 변화율. kov/curl의 `inventory/`·`DIVERGENCE.md`가 변경 추적 장치 [N14]. rav1d 일정 초과 [C10], Binder 5년+ [K9]. 직접 실험: 작은 오픈소스 C 라이브러리의 최근 N개월 커밋을 세어 "동결 가능한가"를 판정하는 스크립트(저장소 변화율 측정).
+- **검증:** 변화율 측정 스크립트를 CI로 재현, 사례 수치는 원문 재확인(kov/curl 수치는 README 자기 보고).
+- **연결:** 06·19편(인벤토리·오라클), 22편(컷오버), 23편. 근거: [case-design-analysis.md](case-design-analysis.md) §9.
+
+### 24 `cutover-and-project-management`
+
+- **근거 ID(목차):** [C10][C1][C5][C3][C7][K2][C15]
+- **예제·사례:** 사례의 추정 대비 실제 표(rav1d), 컷오버 체크리스트. Binder(2026-12-17 소스 확인: C `binder.c`는 트리에서 제거되었으나 binderfs·이벤트 glue C 884줄은 남아 있고 `ANDROID_BINDER_IPC_RUST`는 `default n`이라 "C 제거"를 "전부 Rust"로 쓰지 않는다. §7.2): 5년+ 소요, 처리량이 아니라 **꼬리 지연** 회귀가 컷오버의 걸림돌이었고 tracepoint 같은 비공식 인터페이스까지 호환해야 했으며 벤더가 C를 유지하는 기간이 생겼다 [K9][K1][K2]. Ubuntu rust-coreutils는 기본 채택 후에도 감사에서 다수 이슈가 나오고 일부 도구는 GNU 유지(2차 출처, 1차 재확인 필요) [R3][C4]. Pingora의 트래픽 이전 [C1], 카카오워크 [C5], fish의 "두 번째 90%" [C7].
+
+### 25 `ffi-boundary-design`
 
 - **근거 ID(목차):** [C15][C12][T1]
 - **예제·사례:** C 라이브러리를 Rust로 교체, 경계 테스트, ASan/Miri. [C15][C12][T1]
 
-### 25 `bindgen-cbindgen`
+### 26 `bindgen-cbindgen`
 
 - **근거 ID(목차):** [C12][A1]
 - **예제·사례:** 헤더 변경 시 바인딩 재생성 검증 CI. Google 펌웨어 가이드의 bindgen 사용 [C12], Android 문서 [A1].
 
-### 26 `cxx-autocxx-crubit-zngur`
+### 27 `cxx-autocxx-crubit-zngur`
 
 - **근거 ID(목차):** [T1][T2][T3][T4][C16][C7][A1]
 - **예제·사례:** 같은 C++ 클래스를 도구별로 노출하는 최소 예제(실행 가능한 도구만). [T1][T2][T3][T4][C16][C7][A1]
 
-### 27 `build-integration`
+### 28 `build-integration`
 
 - **근거 ID(목차):** [A2][T5][C9][C13][T8]
 - **예제·사례:** CMake+Corrosion 예제, Cargo 대신 `rustc` 직접 호출 모사. ClickHouse의 Corrosion 사용과 재현 가능 빌드 문제 [C9], Google Pixel 모뎀의 GN+`rustc` 직접 호출과 `compiler_builtins` 충돌 [C13], AOSP [A2].
 
-### 28 `mixed-ci-sanitizers`
+### 29 `mixed-ci-sanitizers`
 
 - **근거 ID(목차):** [C9][C15][A2]
 - **예제·사례:** C+Rust 혼합 바이너리 sanitizer CI. ClickHouse의 sanitizer 경험 [C9].
 
-### 29 `android-platform-incremental`
+### 30 `android-platform-incremental`
 
 - **근거 ID(목차):** [A1][A2][A6][A4]
 - **예제·사례:** C 라이브러리를 Rust로 교체하되 C API를 유지하는 패턴 재현(호스트). CrabbyAVIF [A6], AOSP 도입 방식 [A2], Android 데이터 [A4].
 
-### 30 `kernel-component-replacement`
+### 31 `kernel-component-replacement`
 
 - **근거 ID(목차):** [K1][K2][K4]
 - **예제·사례:** 샘플 문자 장치를 C→Rust 모듈로 교체하고 같은 사용자 공간 테스트 통과. Binder·Tyr 사례 [K1][K2][K4]. Binder는 모듈 하나가 Rust(`rust_binder_main.rs`)와 C(binderfs·이벤트 glue)를 함께 묶는 Makefile 구성과 `Kconfig`의 `default n`·`depends on RUST`를 "공존·교체" 예로 쓴다(code-verification.md §7.2).
 
-### 31 `mobile-sdk-shared-core`
+### 32 `mobile-sdk-shared-core`
 
 - **근거 ID(목차):** [M1][M2][M3][M4]
 - **이전 표 문구:** 모바일 앱·SDK의 공유 Rust 코어 점진 도입: 기존 Swift/Kotlin·C++ 코드에서 한 기능씩 Rust 코어로 이전 **+공유 코어 4종 비교**
 - **예제·사례:** 한 기능을 Rust 코어로 옮기고 UniFFI 바인딩으로 호출. Mozilla의 Firefox Sync 코어 공유 [M1], Ferrostar [M3], LY [M4], Fullstory의 모바일 SDK 코어 [M7], Bitwarden SDK [M8].
 - **추가 사례(2026-12-17, 근거 code-verification.md §17.1–17.3):** 이전 대상 SDK가 이미 코어 분리된 사례로 matrix-rust-sdk·sdk-internal·application-services·ferrostar를 비교한다. 코어가 네트워크·런타임을 소유할지(세 갈래), UniFFI 버전을 어떻게 고정할지, `unsafe`를 FFI 크레이트에 가둘지 정한다. 이전 이력은 clone 범위 밖이라 "이전 방법"이 아닌 "이전 결과의 구조"로만 쓴다.
 
-### 32 `firmware-incremental`
+### 33 `firmware-incremental`
 
 - **근거 ID(목차):** [C12][C13][A5][C14]
 - **예제·사례:** C 펌웨어 파서 1개를 Rust로 교체해 QEMU에서 동작·크기 측정. Google 가이드 [C12], 모뎀 DNS 파서 교체 [C13], pVM 펌웨어 [A5].
 
-### 33 `c2rust-and-cleanup`
+### 34 `c2rust-and-cleanup`
 
 - **근거 ID(목차):** [T6][C10][L2]
 - **예제·사례:** 작은 C 라이브러리 변환 → 단계별 리팩터링. rav1d [C10], 참고 [T6][L2].
 - **추가 사례(2026-12-18, 근거 architecture-matrix.md §10.1):** rav1d 이력의 단계별 수치(`src/*.rs` 170,779줄 → 62,641줄 → 약 50K줄, `unsafe` 줄 1,792 → 2,273 → 약 480–510 평탄, `extern "C" fn` 줄 1,791 → 약 150)와 첫 커밋 `Initial c2rust output`(2023-02-21), `Hack together Rust tests`(2023-02-27). 변환 직후의 줄 수가 8·16비트 템플릿 때문에 부풀어 있다는 해석은 "우리의 추정"으로 쓴다. 실습은 작은 C 파일로 c2rust를 돌리는 호스트 예제로 제한한다.
 
-### 34 `rewrite-vs-incremental-decision`
+### 35 `rewrite-vs-incremental-decision`
 
 - **근거 ID(목차):** [C15][C9][C1][K2][A2][C7][C12]
 - **예제·사례:** 의사결정 트리와 사례 매핑(우리 해석). [C15][C9][C1][K2][A2][C7][C12]
 - **추가(2026-12-18, 근거 architecture-matrix.md §10.1·.3):** 재작성의 시작 순서 비교: rav1d(기계 변환 → 개선), kov/curl(범위·기준선·점수 도구 → 부품별 재설계), InfluxDB(첫 Rust 프로토타입부터 Arrow·DataFusion 의존). 판단 기준은 "상위가 움직이는가"와 "재사용할 생태계가 있는가"로 제안하되 우리의 해석임을 밝힌다.
 
-### 35 `team-training`
+### 36 `team-training`
 
 - **근거 ID(목차):** [L1][L2][P2][C5][A5]
 - **예제·사례:** 학습 로드맵 표, 연습 과제(C→Rust). Comprehensive Rust(Bare-metal 포함) [L1], Google 사내 설문 [P2], 카카오 [C5].
 
-### 36 `review-and-guidelines`
+### 37 `review-and-guidelines`
 
 - **근거 ID(목차):** [C9][C10][A2]
 - **예제·사례:** clippy 설정·체크리스트 예시. [C9][C10][A2]
 
-### 37 `compliance-and-certification`
+### 38 `compliance-and-certification`
 
 - **근거 ID(목차):** [P3][E12][C14]
 - **예제·사례:** 인용 중심. [P3][E12][C14]
 
-### 38 `supply-chain`
+### 39 `supply-chain`
 
 - **근거 ID(목차):** [C9][P3][A2][A8]
 - **예제·사례:** `cargo-audit/deny/vet` 적용 CI. [C9][P3][A2][A8]
 - **연결:** 10편. 시리즈 1 54편과 겹치므로 도구·정책 설명은 이 편이 맡고 54편은 모바일·TV 단말 관점으로 좁혀 링크한다(54편 유지 확정).
 
-### 39 `case-studies-synthesis`
+### 40 `case-studies-synthesis`
 
 - **근거 ID(목차):** [C1–C16][A][K][M]
 - **추가(2026-12-17, 근거 architecture-matrix.md §9):** 8개 저장소 비교표와 "관찰된 패턴" 8가지(결론 1–8), 후보 원칙 12–14는 저장소 수(2–4개)를 함께 적는다. 원칙 5·8·9는 미검증으로 남긴다.
 
-### 40 `roadmap-template`
+### 41 `roadmap-template`
 
 - **근거 ID(목차):** 전체
 
@@ -281,3 +283,7 @@
 
 - **ADR 형식:** [Q1] Nygard의 ADR 글.
 - **품질 속성 시나리오:** [Q2] SEI의 Quality Attribute Workshop 보고서(2003). 모바일·TV 적용은 우리의 해석이다.
+
+### 19편의 근거
+
+- 뼈대를 먼저 세우고 조각으로 채우는 방식의 1차 출처를 아직 확인하지 못했다. "walking skeleton" 페이지(c2 위키)는 열리지 않았다. 집필 때 출처를 찾거나 우리의 제안이라고 쓴다.

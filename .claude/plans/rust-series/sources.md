@@ -242,3 +242,7 @@
 | L9 | [std::net](https://doc.rust-lang.org/stable/std/net/index.html), [std::process](https://doc.rust-lang.org/stable/std/process/index.html) | ✔ 개요 확인 |
 | Q1 | [Michael Nygard, Documenting Architecture Decisions](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions) | ✔ |
 | Q2 | [SEI, Quality Attribute Workshops, Third Edition](https://www.sei.cmu.edu/library/quality-attribute-workshops-qaws-third-edition/) | ✔ 개요 확인 |
+| Q3 | [AOSP, Avoid priority inversion](https://source.android.com/docs/core/audio/avoiding_pi) | ✔ |
+| Q4 | [SQLite, Atomic Commit In SQLite](https://www.sqlite.org/atomiccommit.html) | ✔ 앞부분 정독, 뒷부분 요약만 |
+| Q5 | [Android, AtomicFile](https://developer.android.com/reference/android/util/AtomicFile) | ✔ |
+| Q6 | [AOSP, A/B system updates](https://source.android.com/docs/core/ota/ab) | ✔ |
