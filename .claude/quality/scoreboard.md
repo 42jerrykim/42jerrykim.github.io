@@ -532,7 +532,7 @@
 | content/collection/Algorithm/2024/2024-12-31-BOJ-2673/index.md | 91.3 | 2026-12-18 | 1 | 통과 | 1.3 | 7f36844 | 없음(경미: 항목1 실측 조건 미기재, 항목2 학습 목표 절·입출력 예제 부재, 항목7 image가 index.png)
 | content/collection/Algorithm/2025/2025-01-10-BOJ-2166/index.md | 95.5 | 2026-12-19 | 2 | 통과 | 1.3 | 420e03a | 없음(경미: 판단 기준 표 분리 여지, 1차 문헌 병기 여지) |
 | content/collection/Algorithm/2025/2025-01-28-BOJ-11375/index.md | 94.6 | 2026-12-20 | 1 | 통과 | 1.3 | 87ac03f | 없음(경미: 도입부에 난이도 언급 없음, visited 초기화·재귀 깊이 설명 중복, Stack 태그가 본문에 없음, date(2024-06-20)가 폴더 날짜 2025-01-28과 다름·lastmod 미갱신) |
-| content/collection/Algorithm/2025/2025-01-28-BOJ-3408/index.md | - | - | 0 | 미채점 | - | - | - |
+| content/collection/Algorithm/2025/2025-01-28-BOJ-3408/index.md | 95.8 | 2026-12-21 | 2 | 통과 | 1.3 | 1e44fdb | 없음(경미: 항목1=85 k=0일 때 +1 비용 설명 누락, 항목7=85 제목 콜론 앞 공백·폴더 날짜와 date 불일치) |
 | content/collection/Algorithm/2025/2025-02-03-BOJ-2336/index.md | - | - | 0 | 미채점 | - | - | - |
 | content/collection/Algorithm/2025/2025-02-03-BOJ-8217/index.md | - | - | 0 | 미채점 | - | - | - |
 | content/collection/Algorithm/2025/2025-02-07-BOJ-13907/index.md | - | - | 0 | 미채점 | - | - | - |
