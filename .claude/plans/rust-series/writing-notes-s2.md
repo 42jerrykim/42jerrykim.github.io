@@ -276,3 +276,8 @@
 ### 40 `roadmap-template`
 
 - **근거 ID(목차):** 전체
+
+### 08편의 근거 (2026-12-20, 열람 확인)
+
+- **ADR 형식:** [Q1] Nygard의 ADR 글.
+- **품질 속성 시나리오:** [Q2] SEI의 Quality Attribute Workshop 보고서(2003). 모바일·TV 적용은 우리의 해석이다.

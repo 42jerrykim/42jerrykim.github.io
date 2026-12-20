@@ -230,3 +230,15 @@
 | O1 | [Michael Feathers, Characterization Testing (2016-08-08)](https://michaelfeathers.silvrback.com/characterization-testing) | 특성화 테스트는 바라는 동작이 아니라 실제 동작을 기록한다. 버그로 판정하기 전까지는 테스트를 남기는 편이 낫다. 리팩터링·재작성 때 동작 변화를 바로 알 수 있다 | ✔ |
 | O2 | [Martin Fowler, Strangler Fig (2024-08-22)](https://martinfowler.com/bliki/StranglerFigApplication.html) | 일괄 교체는 대부분 실패하는 것을 봤고 기존 동작의 세부를 알아내기 어렵다. 이음새(seam)를 찾아 작은 조각씩 옮기고, 공존을 위한 과도기 코드의 비용을 감수한다 | ✔ |
 | O3 | [GitHub Scientist README](https://github.com/github/scientist) | 원본(control) 결과를 반환하면서 후보(candidate)를 함께 돌려 비교한다. 데이터를 바꾸는 메서드를 감싸기에는 안전하지 않다. 양쪽에 원본을 넣어 잡음을 먼저 재고 후보를 넣는다. 라이브러리는 Ruby이며 여기서는 개념만 쓴다 | ✔ |
+
+## 목차 보강 근거 (2026-12-20)
+
+| ID | 자료 | 확인 |
+|----|------|------|
+| L5 | [Rust API Guidelines Checklist](https://rust-lang.github.io/api-guidelines/checklist.html) | ✔ 목차 확인 |
+| L6 | [Tokio Tutorial](https://tokio.rs/tokio/tutorial) | ✔ 목차 확인 |
+| L7 | [Serde](https://serde.rs/) | ✔ 목차 확인 |
+| L8 | [The Rust Book 11장, Writing Automated Tests](https://doc.rust-lang.org/stable/book/ch11-00-testing.html) | ✔ 개요 확인 |
+| L9 | [std::net](https://doc.rust-lang.org/stable/std/net/index.html), [std::process](https://doc.rust-lang.org/stable/std/process/index.html) | ✔ 개요 확인 |
+| Q1 | [Michael Nygard, Documenting Architecture Decisions](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions) | ✔ |
+| Q2 | [SEI, Quality Attribute Workshops, Third Edition](https://www.sei.cmu.edu/library/quality-attribute-workshops-qaws-third-edition/) | ✔ 개요 확인 |
