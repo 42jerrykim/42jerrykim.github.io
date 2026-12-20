@@ -27,7 +27,7 @@ examples/rust-series/
 | 1. 형식·정적 | `cargo fmt --check`, `cargo clippy -D warnings`, `cargo check` | 모든 Rust 예제 | GitHub Actions(ubuntu) |
 | 2. 단위·문서 | `cargo test`, doctest(`compile_fail` 포함) | 개념 편(S1-01–21) | GitHub Actions |
 | 3. UB·동시성 | Miri, `loom`, ASan/UBSan/TSan(C 쪽) | unsafe·원자·FFI 편(S1-16, 18, 21, 52) | GitHub Actions(nightly 필요 시 고정 날짜) |
-| 4. 크로스·크기 | `cargo build --target thumbv7em-none-eabihf` 등, `cargo bloat`/`size` | 베어메탈 편(S1-22–25) | GitHub Actions |
+| 4. 크로스·크기 | `cargo build --target thumbv7m-none-eabi` 등, `cargo bloat`/`size` | 베어메탈 편(S1-22–25) | GitHub Actions |
 | 5. 에뮬레이션 | QEMU(Cortex-M, aarch64 베어메탈), QEMU(arm64) + 최소 rootfs | 부팅·인터럽트(S1-23, 24, 25), 서비스 통합(S1-37, 41–48) | GitHub Actions(QEMU 설치) |
 | 5a. 커널 Rust | Rust 지원으로 빌드한 리눅스 커널 + QEMU, 샘플 모듈 로드 | S1-26, 27, S2-30 | GitHub Actions(빌드 시간·캐시 필요, 별도 워크플로) |
 | 5b. JVM 상호운용 | 호스트 JVM + JNI, UniFFI Kotlin 바인딩 | S1-33, 49–51, S2-31 | GitHub Actions(JDK) |
