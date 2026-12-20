@@ -2043,3 +2043,4 @@
 | content/post/2026/2026-12-18-sjq-simdjson-jq-compatible-cli-20gbs/index.md | - | - | - | 미채점 | - | - | - |
 | content/post/2026/2026-12-19-nist-p256-cube-root-attack-rumor-nonuniform-cracks/index.md | - | - | - | 미채점 | - | - | - |
 | content/post/2026/2026-12-20-bun-compile-aot-typescript-without-jit/index.md | - | - | - | 미채점 | - | - | - |
+| content/post/2026/2026-12-21-git-3-0-sha256-reftable-readiness-check/index.md | - | - | - | 미채점 | - | - | - |
