@@ -14,6 +14,8 @@ examples/rust-series/
   Cargo.toml                 # 워크스페이스
   s1/NN-slug/                # 시리즈 1 편별 예제 (c/ + rust/)
   s2/NN-slug/                # 시리즈 2 편별 예제
+  s2/legacy-mediad/          # 시리즈 2 연속 예제의 원본(C++)과 골든 데이터
+  s2/mediad/                 # 다시 설계한 서비스(Rust), 편별 시작 코드는 태그로 구분
   tools/                     # 공통 스크립트(크기 측정, 차분 비교 하네스)
 .github/workflows/rust-examples.yml
 ```

@@ -410,3 +410,4 @@
 - **52 `latency-and-realtime-design`:** [Q3] Android 오디오의 우선순위 역전 회피 문서, [K9] Binder 꼬리 지연.
 - **53 `state-persistence-and-power-loss`:** [Q4] SQLite 원자적 커밋(뒷부분은 요약만 확인, 집필 때 다시 읽는다), [Q5] `AtomicFile`.
 - **54 `update-and-security`:** [Q6] AOSP A/B 업데이트. Android 10부터 Virtual A/B가 대체했으므로 집필 때 구분한다.
+- **46–55편의 TV 제약:** 확인한 출처가 없는 설계 가정이다. 집필 때 공개 자료(예: Android TV 호환성 문서)로 뒷받침할 수 있는 항목을 찾고, 못 찾으면 가정으로 남긴다.
