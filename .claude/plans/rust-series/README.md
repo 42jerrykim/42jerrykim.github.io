@@ -12,12 +12,14 @@
 | [detail-s1-part-0-5.md](detail-s1-part-0-5.md), [detail-s1-part-6-9.md](detail-s1-part-6-9.md) | **시리즈 1 편별 상세 목차**(다룰 내용·설명 순서·예제·검증·연결). 54·56편은 **유지로 확정** |
 | [case-design-analysis.md](case-design-analysis.md) | **사례별 설계 분석**(경계·모델·순서·검증·교훈). Binder·pvmfw·Android 상호운용·모바일 SDK·rav1d·uutils·curl·sudo-rs·ntpd-rs·zlib-rs·편집기·rscode. 직접 빌드한 것은 없음 |
 | [code-verification.md](code-verification.md) | **게시 크레이트 소스를 직접 grep한 코드 확인 기록**(✔코드/○/코드 미확인, 문서와 코드가 다른 점) |
-| [rust-architect-lessons.md](rust-architect-lessons.md) | **공개 Rust 프로젝트 설계 분석과 원칙 11개**(Bun·Mullvad·Typst·Tauri 등), 나무위키 목록 사실 확인, **새 편 제안(미반영)** |
+| [rust-architect-lessons.md](rust-architect-lessons.md) | **공개 Rust 프로젝트 설계 분석과 설계 원칙**(Bun·Mullvad·Typst·Tauri 등), 나무위키 목록 사실 확인, **새 편 제안(미반영)** |
 | [detail-s2.md](detail-s2.md) | **시리즈 2 편별 상세 목차**(00–40편) |
 | [design-perspectives.md](design-perspectives.md) | 플랫폼 서비스 설계 관점(D1–D10)과 두 시리즈 편의 대응표 |
 | [cross-links.md](cross-links.md) | 시리즈 간 교차 링크 지점 |
 | [ci-verification-plan.md](ci-verification-plan.md) | 예제 검증·CI 계획과 외부 사례 재현 계획 |
 | [sources.md](sources.md) | 조사 근거(출처 링크 목록, 직접 읽은 것/검색 결과만 확인한 것 구분) |
+| [writing-notes-s1.md](writing-notes-s1.md), [writing-notes-s2.md](writing-notes-s2.md) | 편별 근거 ID·확인 기록·집필 주의(목차에서 분리) |
+| [history.md](history.md) | 방향 수정·번호 변경 등 작업 이력 |
 
 ## 확정된 요구사항 (인터뷰 반영)
 
@@ -92,10 +94,6 @@
 - [survey-v2.md](survey-v2.md): 2026-12-19 추가 조사(23개 저장소, B/C등급)
 - [toc-v2-proposal.md](toc-v2-proposal.md): 목차 v2 제안(채택 전, 기존 목차는 유지)
 
-## 번호 체계 주의 (2026-12-19, 목차 v2 채택)
+## 번호 체계 주의
 
-시리즈 1 목차와 detail 문서, cross-links는 현재 번호(00–56)다. **survey-v2.md·architecture-matrix.md·code-verification.md·rust-architect-lessons.md·case-design-analysis.md·sources.md의 "S1 NN" 표기는 v1 번호**이므로 변환해서 읽는다: v1 번호가 17 이상이면 +1(예: v1 S1 37 = v2 S1 38). 시리즈 2 번호는 두 체계에서 같다. 전체 대응표는 [toc-v2-proposal.md](toc-v2-proposal.md).
-
-시리즈 2는 2026-12-20에 07편을 둘로 나누고(00–40) Part B의 순서를 다시 짰다. 조사 근거 문서와 toc-v2-proposal.md의 시리즈 2 번호는 그 전의 것이며 다음처럼 읽는다(이전 → 현재). 00–06 그대로, 07 → 11·12, 08 → 13, 09 → 14, 10 → 15, 11 → 10, 12 → 07, 13 → 16, 14 → 09, 15 → 17, 16 → 18, 17 → 19, 18 → 20, 19 → 21, 20 → 22, 21·22 → 23, 23 이상은 +1. 현재 08편은 새로 넣은 편이다.
-
-시리즈 1도 2026-12-20에 테스트 편(11)과 `std` 입출력 편(12)을 넣고 FFI 편을 21로 옮겼다. 조사 근거 문서와 toc-v2-proposal.md의 시리즈 1 번호는 그 전의 것이며 다음처럼 읽는다(이전 → 현재). 00–10 그대로, 11–18은 +2, 19–48은 +3, 49 → 21, 50–54는 +2.
+조사 근거 문서의 편 번호는 옛 번호다. 읽기 전에 [history.md](history.md)의 대응표를 본다.
