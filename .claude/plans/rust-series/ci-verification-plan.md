@@ -31,8 +31,8 @@ examples/rust-series/
 | 5. 에뮬레이션 | QEMU(Cortex-M, aarch64 베어메탈), QEMU(arm64) + 최소 rootfs | 부팅·인터럽트(S1-20, 21, 22), 서비스 통합(S1-34, 38–45) | GitHub Actions(QEMU 설치) |
 | 5a. 커널 Rust | Rust 지원으로 빌드한 리눅스 커널 + QEMU, 샘플 모듈 로드 | S1-23, 24, S2-30 | GitHub Actions(빌드 시간·캐시 필요, 별도 워크플로) |
 | 5b. JVM 상호운용 | 호스트 JVM + JNI, UniFFI Kotlin 바인딩 | S1-30, 46–48, S2-31 | GitHub Actions(JDK) |
-| 5c. 미디어 | GStreamer 개발 패키지 + Rust 요소 빌드·파이프라인 실행 | S1-35, 36, S2-17 | GitHub Actions(apt) |
-| 6. 차분 | C 구현을 `cc` 크레이트로 링크한 하네스에서 같은 입력을 C와 Rust에 넣어 출력 비교 | 시리즈 2 Part B(06, 17, 18) | GitHub Actions |
+| 5c. 미디어 | GStreamer 개발 패키지 + Rust 요소 빌드·파이프라인 실행 | S1-35, 36, S2-18 | GitHub Actions(apt) |
+| 6. 차분 | C 구현을 `cc` 크레이트로 링크한 하네스에서 같은 입력을 C와 Rust에 넣어 출력 비교 | 시리즈 2 Part B(06, 18, 19) | GitHub Actions |
 | 7. 성능 | `criterion` 또는 `hyperfine`, 임계값 회귀 검사(노이즈가 큰 공유 러너 한계를 명시) | 03, 17, 43 | 로컬 측정 + CI는 회귀 경고만 |
 | 8. 실보드(선택) | probe-rs, HIL | 실보드 필요한 일부 | 로컬만, 본문에 "실보드 측정" 표기 |
 

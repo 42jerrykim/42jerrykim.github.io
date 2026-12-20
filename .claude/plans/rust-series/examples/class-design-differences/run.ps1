@@ -1,6 +1,6 @@
 # C++/Rust 클래스 설계 차이 재현. 실행: pwsh -File run.ps1  (Windows, MSVC Build Tools + rustc)
 $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -all -products * -property installationPath | Select-Object -Last 1
-$out = Join-Path ([IO.Path]::GetTempPath()) "s2-class-design"; New-Item -ItemType Directory -Force $out | Out-Null
+$out = Join-Path ([IO.Path]::GetTempPath()) "class-design-differences"; New-Item -ItemType Directory -Force $out | Out-Null
 Push-Location $PSScriptRoot
 rustc --version
 foreach ($n in "drop_order","ctor_virtual","self_ref") {

@@ -34,7 +34,7 @@
 - **설명 순서:** C의 수동 `malloc/free` 문제(double free, leak) → C++ RAII·스마트 포인터 → Rust 소유권이 컴파일 타임에 그것을 강제하는 원리 → `Drop` 호출 순서.
 - **예제·사례:** C의 double free, C++ 이동 후 사용 → 같은 시나리오가 Rust에서 컴파일 오류가 되는 메시지 해설.
 - **검증:** `Drop` 순서를 출력하는 테스트, `compile_fail` doctest.
-- **연결:** 04(빌림), 12(스마트 포인터), 시리즈 2의 09편(소유권 그래프 설계)의 기반.
+- **연결:** 04(빌림), 12(스마트 포인터), 시리즈 2의 13편(소유권 그래프 설계)의 기반.
 
 ### 04. 빌림과 참조 (`borrowing-and-references`)
 - **다룰 내용:** 공유 참조(`&T`)와 가변 참조(`&mut T`), "여럿이 읽거나 하나가 쓴다" 규칙, NLL(비어휘적 라이프타임), 반복자 무효화·댕글링 포인터가 컴파일 오류가 되는 원리.
@@ -55,21 +55,21 @@
 - **설명 순서:** C의 tagged union·널 포인터·상태 플래그 → enum으로 "불가능한 상태를 표현 불가능하게" 만드는 설계 → 매칭 → 메모리 표현.
 - **예제·사례:** C tagged union → Rust enum, `size_of`로 `Option<&T>`가 포인터 크기인 것을 확인. rav1d에서 C 공용체를 태그 enum으로 바꾼 설계 판단 인용 [C10].
 - **검증:** `size_of` 단언 테스트.
-- **연결:** 시리즈 2 07·33편(관용구 변환·c2rust 정리).
+- **연결:** 시리즈 2 11·33편(관용구 변환·c2rust 정리).
 
 ### 07. 트레이트와 제네릭 (`traits-and-generics`)
 - **다룰 내용:** 트레이트, 제네릭, 단형화(monomorphization), `dyn Trait`과 vtable, 코히런스(고아 규칙), 정적·동적 디스패치의 비용.
 - **설명 순서:** C++ 템플릿·가상 함수 → Rust의 두 가지 다형성 → 크기·성능·컴파일 시간 트레이드오프 → 설계 지침.
 - **예제·사례:** C 함수 포인터 테이블/C++ 가상 함수를 trait object로 옮기고, 같은 기능을 제네릭으로도 구현해 바이너리 크기 비교.
 - **검증:** 크기·어셈블리를 직접 측정(`size`, `objdump`).
-- **연결:** 시리즈 2 07편(상속 → trait/enum).
+- **연결:** 시리즈 2 11편(상속 → trait/enum).
 
 ### 08. 오류 처리 (`error-handling`)
 - **다룰 내용:** `Result`와 `?`, 사용자 정의 오류 타입, `thiserror`/`anyhow`의 선택 기준, `panic`과 `abort`, `no_std`에서의 오류, 라이브러리와 애플리케이션의 오류 설계 차이.
 - **설명 순서:** C의 `errno`·반환 코드, C++ 예외 → `Result` 모델 → 오류 계층 설계 → panic 정책. 아키텍트 관점 박스(D2): 복구/종료 구분.
 - **예제·사례:** C `errno` 코드를 Result로 옮김. fish의 초기 `unwrap`/assert 크래시 [C7], ClickHouse의 Rust 라이브러리 panic이 서버 크래시 위험이 된 사례 [C9].
 - **검증:** panic=abort/unwind 동작 테스트.
-- **연결:** 41(오류 복구·감독), 시리즈 2 10편(오류 모델 설계).
+- **연결:** 41(오류 복구·감독), 시리즈 2 14편(오류 모델 설계).
 
 ### 09. 컬렉션·반복자·클로저 (`collections-iterators-closures`)
 - **다룰 내용:** `Vec`/`HashMap`/`BTreeMap`, 반복자 어댑터 체인, 클로저의 `Fn`/`FnMut`/`FnOnce`, 제로 비용 추상화가 실제로 제로인지 확인하는 법.
@@ -83,21 +83,21 @@
 - **설명 순서:** C 헤더/링크 모델 → 크레이트 모델 → features로 조건부 컴파일 → 의존성 관리 기본(버전 고정, 수 최소화) → 정책의 필요성.
 - **예제·사례:** feature 조합 매트릭스. ClickHouse의 의존성 수(C++ 156 vs Rust 약 672) 인용 [C9], AOSP의 `build.rs` 지양 [A2].
 - **검증:** `cargo hack`으로 feature 조합 CI.
-- **연결:** 27(AOSP 빌드), 시리즈 2 12편(크레이트 경계·의존성 정책).
+- **연결:** 27(AOSP 빌드), 시리즈 2 10편(크레이트 경계·의존성 정책).
 
 ### 11. 메모리 레이아웃과 repr (`memory-layout-and-repr`)
 - **다룰 내용:** `repr(Rust)`/`repr(C)`/`repr(packed)`/`repr(transparent)`, 정렬·패딩, 엔디안, C ABI와 레이아웃 호환.
 - **설명 순서:** C 구조체 레이아웃 → Rust가 필드 순서를 바꿀 수 있다는 점 → `repr(C)` → 빈틈을 `offset_of!`로 검증.
 - **예제·사례:** C 구조체의 `offsetof` 값과 Rust `offset_of!` 값을 양쪽 빌드로 비교.
 - **검증:** C·Rust 결과 일치 테스트를 CI에서 실행.
-- **연결:** 49(FFI·ABI), 시리즈 2 13편(와이어 호환).
+- **연결:** 49(FFI·ABI), 시리즈 2 07편(와이어 호환).
 
 ### 12. 스마트 포인터와 내부 가변성 (`smart-pointers-and-interior-mutability`)
 - **다룰 내용:** `Box`/`Rc`/`Arc`, `Cell`/`RefCell`/`Mutex`, 순환 참조와 `Weak`, 소유권 그래프를 인덱스·아레나로 설계하는 패턴.
 - **설명 순서:** C++ `unique_ptr`/`shared_ptr` 대응 → 런타임 빌림 검사 → 그래프 구조 설계 대안.
 - **예제·사례:** `shared_ptr` 순환 참조 누수 → `Weak`/아레나. rav1d의 포인터→정수 인덱스 변환 판단 인용 [C10].
 - **검증:** 누수·순환 여부 테스트(Drop 카운트).
-- **연결:** 시리즈 2 09편.
+- **연결:** 시리즈 2 13편.
 
 ## Part 2. 동시성·async·unsafe·매크로
 
@@ -106,7 +106,7 @@
 - **설명 순서:** C pthread의 데이터 레이스 → `Send`/`Sync` 정의 → 공유 상태를 `Arc<Mutex<T>>`·채널·소유권 이전으로 설계 → 데드락은 막지 못한다는 한계.
 - **예제·사례:** pthread 레이스 재현(TSan) → Rust 컴파일 거부 + 올바른 구현. fish가 `Send`/`Sync`로 멀티스레딩을 노린 동기 인용 [C7].
 - **검증:** TSan으로 C 쪽 재현, Rust 테스트.
-- **연결:** 시리즈 2 11편(동시성 모델 설계).
+- **연결:** 시리즈 2 15편(동시성 모델 설계).
 - **추가 소절 "타입으로 강제하는 동시성 규칙"(2026-12-17, 근거 rust-architect-lessons.md §8.5·8.7·8.11):** `Send`/`Sync`가 UI 규칙·락 순서까지 확장되는 사례를 읽는다. GPUI는 `ForegroundExecutor::spawn`이 `future.boxed_local()`을 받아 `!Send` future를 main thread에서만 돌리고(`gpui/src/executor.rs:345-349`) `BackgroundExecutor::spawn`은 `Send + 'static`을 요구한다(`executor.rs:135`). `LocalExecutor`는 `PhantomData<Rc<()>>`로 스스로 `!Send`가 된다(`gpui_scheduler/src/executor.rs`). Redox 커널은 락 레벨 `L1…L5`와 `CleanLockToken`으로 락 순서를 컴파일 시간에 검사한다(`sync/ordered.rs`, `compile_fail` 도크테스트 포함). 예제는 호스트에서 `Rc`를 쥔 future를 `tokio::spawn`에 넣어 컴파일 오류를 확인하는 것과, 레벨 타입 락 모사(작은 크레이트)다. 커널 안에서 실행한 것이 아니다.
 
 ### 14. 원자 연산과 메모리 순서 (`atomics-and-memory-ordering`)
@@ -134,7 +134,7 @@
   - **쓰지 않을 문장:** "`unsafe` 없이 만들어졌다", "작은 프로젝트는 대개 `unsafe`가 없다"(표본 6개, 필자가 고름).
   - **예제:** 작은 크레이트에 `#![forbid(unsafe_code)]`를 걸고 `unsafe`를 넣어 컴파일 오류를 확인한 뒤 `deny`+`#[allow]`와 비교한다(호스트 `cargo build`, CI). 본문 수치는 `cargo-geiger` 값(타깃 명시)을 쓰고, 정규식 집계는 "근사치"로만 인용하며 두 지표를 한 표에 섞지 않는다.
 - **검증:** Miri 실행 CI. 위 사례 수치는 집필 시 최신 커밋에서 다시 센다.
-- **연결:** 17(unsafe 정책), 20(MMIO), 24(커널 안전 추상화), 시리즈 2 14편(unsafe 예산), 52편(의존성의 `unsafe`는 공급망 문제).
+- **연결:** 17(unsafe 정책), 20(MMIO), 24(커널 안전 추상화), 시리즈 2 16편(unsafe 예산), 52편(의존성의 `unsafe`는 공급망 문제).
 
 ### 17. unsafe 정책과 안전 추상화 설계 (`unsafe-policy-and-safe-abstraction`) — [신규, 목차 v2 채택 2026-12-19]
 - **다룰 내용:** 16편이 "`unsafe`가 무엇을 허용하는가"라면 이 편은 "팀·프로젝트가 `unsafe`를 어떻게 통제하는가"다. 공개 프로젝트에서 읽은 정책을 네 형태로 비교하고, 자기 팀의 정책(허용 위치, `SAFETY` 주석 형식, 리뷰 규칙, 린트, `unsafe` 예산)을 쓰는 법을 다룬다.
@@ -148,7 +148,7 @@
 - **예제·사례:** 같은 소형 크레이트에 `forbid`, `deny` + 항목별 `allow`, `clippy::undocumented_unsafe_blocks`를 각각 적용해 `unsafe`를 넣었을 때 어떻게 막히는지 비교한다(호스트 `cargo build`·`cargo clippy`, CI). 16편의 강도 비교(`deny`는 풀 수 있고 `forbid`는 풀 수 없다)와 이어진다.
 - **검증:** 예제는 CI에서 실행. 외부 사례 수치는 집필 시 최신 커밋에서 다시 센다. 정책 문서의 문구는 확인일을 적는다(Chromium처럼 시기에 따라 바뀐다).
 - **쓰지 않을 문장:** "OO 프로젝트는 `unsafe`를 쓰지 않는다"(의존성 포함 여부를 밝히지 않은 주장), "SAFETY 주석 비율이 높으니 안전하다".
-- **연결:** 16(unsafe), 시리즈 2 14편(unsafe 예산), 50편(Miri·loom·퍼징), 52편(공급망).
+- **연결:** 16(unsafe), 시리즈 2 16편(unsafe 예산), 50편(Miri·loom·퍼징), 52편(공급망).
 
 ### 18. 매크로 (`macros`)
 - **다룰 내용:** `macro_rules!`, 절차 매크로 개요, `derive`, 코드 생성 도구가 왜 매크로를 쓰는가.
@@ -164,7 +164,7 @@
 - **설명 순서:** 왜 플랫폼 하부(펌웨어·커널)가 `std` 없이 도는가 → 계층별 사용 가능 기능 → 할당자·패닉 정책.
 - **예제·사례:** C 베어메탈 `main` → Rust `no_std`. Google 펌웨어 가이드의 단계(`no_std`, `GlobalAlloc`, panic handler) [C12], pVM 펌웨어 [A5].
 - **검증:** `thumbv7m-none-eabi`·aarch64 베어메탈 타깃 빌드를 CI에.
-- **연결:** 23(커널 Rust)·31(pVM)·시리즈 2 16·32편.
+- **연결:** 23(커널 Rust)·31(pVM)·시리즈 2 17·32편.
 
 ### 20. 스타트업·MMIO·하드웨어 경계 (`startup-mmio-and-hw-boundary`)
 - **다룰 내용:** 리셋부터 `main`까지, `.data/.bss` 초기화, 링커 스크립트와 메모리 맵, MMIO와 `volatile`, 레지스터를 타입으로 모델링(PAC 개념), 하드웨어 경계의 `unsafe`.
@@ -185,7 +185,7 @@
 - **설명 순서:** 크기가 왜 문제인가(pVM 펌웨어 약 460kB vs C 약 220kB이지만 비교가 공정하지 않다는 점) [A5] → 프로파일 → 측정 → 테스트 계층.
 - **예제·사례:** Google 가이드의 프로파일 [C12], 모뎀 파서 약 371KB [C13]. 직접 크기 측정.
 - **검증:** QEMU semihosting 테스트 CI, 프로파일 전후 크기 기록.
-- **연결:** 43(자원 예산), 시리즈 2 16·32편.
+- **연결:** 43(자원 예산), 시리즈 2 17·32편.
 
 ## Part 4. Linux 커널 Rust
 
@@ -210,7 +210,7 @@
 - **추가 절 검증:** 소스 인용은 해시 `db76e4b`(2026-12-16) 기준 줄 번호이므로 집필 시 최신 mainline에서 줄 번호를 다시 확인한다. 미니 예제는 호스트에서 `Mutex<Inner>` + 침습적 리스트 모사로 만들고 "커널에서 실행한 것이 아님"을 표기한다. 커널 Binder 자체는 빌드·실행하지 않았다.
 - **예제·사례:** 공개 소스의 작은 부분(예: 프로세스별 상태 소유권, 오류 경로 정리)을 읽는 분석과 유사 구조의 미니 예제(C의 `goto` 정리 체인 → Rust의 `Drop`). 코드 전체 재현은 범위 밖.
 - **검증:** 인용 수치(천 줄당 약 3.1건 취약점, 7.4 병합 등)는 집필 시 원문(LWN 기사 2건, 병합 보도) 재확인. 미니 예제는 호스트 테스트.
-- **연결:** 시리즈 2 21·30편에서 전환·컷오버 관점으로 재해석(특히 "알고리즘이 같아도 락·지연 특성이 달라져 회귀가 난다").
+- **연결:** 시리즈 2 22·30편에서 전환·컷오버 관점으로 재해석(특히 "알고리즘이 같아도 락·지연 특성이 달라져 회귀가 난다").
 - **추가(2026-12-17, 근거 rust-architect-lessons.md §8.7):** 락 순서 대조: Redox 커널은 락 레벨을 타입으로 검사(`sync/ordered.rs`)하지만 Linux `rust/kernel/sync`에는 파일 목록 기준으로 컴파일 시간 락 레벨 타입이 보이지 않고(`lockdep.rs`·`locked_by.rs`·`LockClassKey`만 확인, 내용은 미확인) Binder는 락 순서를 주석 규약(`page_range.rs:8-12`: mmap 락 → 스핀락 → LRU 스핀락, shrinker는 trylock)으로 두고 런타임 lockdep에 맡긴다. 노드 데이터는 소유 프로세스의 락으로 보호하는 `LockedBy<NodeInner, ProcessInner>`(`node.rs:207`)다. 대조는 "Redox: 타입으로 강제" 대 "Binder: 주석 + 런타임 lockdep"로 쓴다(근거 architecture-matrix.md §3). Redox의 `State::Waiting{canceling}`(`scheme/user.rs:52-62`)처럼 취소를 요청 상태에 넣는 설계도 비교 소재다.
 
 ### 26. DRM GPU 드라이버 (`drm-gpu-drivers-tyr-nova`)

@@ -1,4 +1,4 @@
-# 07·08편 재설계 비교. 원본(C++)과 재설계(Rust)에 같은 입력을 넣어 외부 출력을 비교한다.
+# 11·12편 재설계 비교. 원본(C++)과 재설계(Rust)에 같은 입력을 넣어 외부 출력을 비교한다.
 # 실행: pwsh -File compare.ps1   (Windows, MSVC Build Tools + rustc). 다르면 종료 코드 1.
 param([int]$Cases = 200, [string]$OutName = "s2-redesign")
 $ErrorActionPreference = 'Stop'
@@ -15,12 +15,12 @@ function Run($exe, $text) { @($text | & $exe) }
 function Pick($rng, [string[]]$items) { $items[$rng.Next($items.Count)] }
 
 rustc --version
-Build "s2-07-redesign"
-Build "s2-08-redesign"
-rustc --edition 2021 -D warnings --test -o "$out\s2-08-test.exe" "$PSScriptRoot\s2-08-redesign\redesign.rs"
-& "$out\s2-08-test.exe" -q | Select-String "test result" | ForEach-Object { "08 unit $($_.Line -replace ';.*finished.*','')" }
+Build "responsibility-and-type-redesign"
+Build "data-flow-and-extension-redesign"
+rustc --edition 2021 -D warnings --test -o "$out\dataflow-test.exe" "$PSScriptRoot\data-flow-and-extension-redesign\redesign.rs"
+& "$out\dataflow-test.exe" -q | Select-String "test result" | ForEach-Object { "dataflow unit $($_.Line -replace ';.*finished.*','')" }
 
-# 07: 의도한 차이는 D1(종료 시 남은 세션의 디코더 반납 출력)뿐이어야 한다.
+# 11편: 의도한 차이는 D1(종료 시 남은 세션의 디코더 반납 출력)뿐이어야 한다.
 $rng = [Random]::new(7); $fail = 0; $d1 = 0
 foreach ($case in 1..$Cases) {
     $text = (1..30 | ForEach-Object {
@@ -30,15 +30,15 @@ foreach ($case in 1..$Cases) {
             default { "$_ $id" }
         }
     }) -join "`n"
-    $a = Run "$out\s2-07-redesign-original.exe" $text
-    $b = Run "$out\s2-07-redesign-redesign.exe" $text
+    $a = Run "$out\responsibility-and-type-redesign-original.exe" $text
+    $b = Run "$out\responsibility-and-type-redesign-redesign.exe" $text
     $same = $b.Count -ge $a.Count -and (($a -join "`n") -ceq (($b | Select-Object -First $a.Count) -join "`n"))
     $extra = @($b | Select-Object -Skip $a.Count)
     if (-not $same -or ($extra | Where-Object { $_ -notmatch '^decoder- ' })) { $fail++ } elseif ($extra) { $d1++ }
 }
-"07: cases=$Cases mismatch=$fail cases_with_D1=$d1"
+"types: cases=$Cases mismatch=$fail cases_with_D1=$d1"
 
-# 08: 명령마다 마지막 amp·osd(정착된 상태)가 같아야 한다. 원본의 일시적 제한 초과(D2)는 따로 센다.
+# 12편: 명령마다 마지막 amp·osd(정착된 상태)가 같아야 한다. 원본의 일시적 제한 초과(D2)는 따로 센다.
 function Blocks($lines) {
     $blocks = @(); foreach ($l in $lines) { if ($l.StartsWith('> ')) { $blocks += ,[Collections.Generic.List[string]]::new() }; $blocks[-1].Add($l) }; ,$blocks
 }
@@ -52,8 +52,8 @@ foreach ($case in 1..$Cases) {
             default { $_ }
         }
     })
-    $a = Blocks (Run "$out\s2-08-redesign-original.exe" ($cmds -join "`n"))
-    $b = Blocks (Run "$out\s2-08-redesign-redesign.exe" ($cmds -join "`n"))
+    $a = Blocks (Run "$out\data-flow-and-extension-redesign-original.exe" ($cmds -join "`n"))
+    $b = Blocks (Run "$out\data-flow-and-extension-redesign-redesign.exe" ($cmds -join "`n"))
     $night = $false; $bad = $a.Count -ne $cmds.Count -or $b.Count -ne $cmds.Count
     for ($i = 0; -not $bad -and $i -lt $cmds.Count; $i++) {
         if ($cmds[$i] -like 'night *') { $night = $cmds[$i] -eq 'night on' }
@@ -65,5 +65,5 @@ foreach ($case in 1..$Cases) {
     }
     if ($bad) { $fail08++ }
 }
-"08: cases=$Cases mismatch=$fail08 night_limit_violations original=$oldOver redesign=$newOver"
+"dataflow: cases=$Cases mismatch=$fail08 night_limit_violations original=$oldOver redesign=$newOver"
 if ($fail -or $fail08 -or $newOver) { exit 1 }

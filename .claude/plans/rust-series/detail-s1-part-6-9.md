@@ -23,7 +23,7 @@
 - **설명 순서:** 파이프라인 개념 → Rust 바인딩 사용 → 요소 구현 → 버퍼·스레드 경계의 `unsafe`·소유권.
 - **예제·사례:** 호스트에서 최소 Rust 요소(예: 패스스루 필터)를 빌드해 파이프라인에서 실행. 사례로 webOS OSE에서 Rust GStreamer 플러그인으로 SoC 벤더 요소를 묶으려 한 발표 [G4]를 소개하되 결과는 알 수 없다고 밝힌다. 출처 [G1](집필 전 직접 열람 필요).
 - **검증:** GStreamer 개발 패키지를 설치한 CI에서 파이프라인 실행.
-- **연결:** 13편, 36편, 시리즈 2 17편.
+- **연결:** 13편, 36편, 시리즈 2 18편.
 - **추가 소절 "요소당 스레드 대신 공유 실행기"(2026-12-17, 근거 code-verification.md §17.4):** `gst-plugins-rs/generic/threadshare`는 이름 붙은 `Context`마다 전용 스레드에서 루프를 돌리고 `Future`를 올린다(`runtime/executor/mod.rs:10-25`). reactor·scheduler·timer를 자체 구현하며 `async-task`·`polling`·`flume`·`slab`을 쓴다. 이 크레이트의 `unsafe`는 42블록이다. 같은 저장소 `net/rtp`는 86,631줄에 61블록, `net/ndi`는 63블록(+fn 26)이다. 예제는 호스트에서 소수 스레드로 다수 소켓 요소를 돌리는 모사이며 TV 단말 성능이나 스레드 절감 효과는 측정하지 않았다고 쓴다.
 
 ### 36. 코덱·파서 설계 (`codec-and-parser-design`)
@@ -31,7 +31,7 @@
 - **설명 순서:** 파서가 취약점의 주요 원천이라는 일반론(출처 확인 후) → 안전한 파서 설계 → 성능 대응 → 사례.
 - **예제·사례:** 작은 파서(예: 간단한 컨테이너 포맷)를 C와 Rust로 작성해 경계 검사 비용을 직접 측정, 퍼징. rav1d는 c2rust 변환 후 약 6% 느림·예상 7인월이 20인월 이상 [C10], CrabbyAVIF는 libavif 호환 C API 제공 [A6].
 - **검증:** 퍼징·벤치(환경 명시).
-- **연결:** 시리즈 2 17편.
+- **연결:** 시리즈 2 18편.
 - **추가 소절 "재작성 후에도 남는 어셈블리"(2026-12-17, 근거 code-verification.md §17.4):** rav1d는 `src/`에 `.S`·`.asm` 91개를 두고 `asm` 기능을 기본으로 켠다(`Cargo.toml:41-48`). README는 x86에 `nasm`, arm·riscv64에 nightly를 요구한다. 병렬 디코딩에서 서로소 영역 가변 접근은 `DisjointMut`(`src/disjoint_mut.rs`)로 하고 디버그에서 검사한다. 저장소 전체 `unsafe`는 정규식 근사로 302블록·fn 290이고 `src/`는 토큰 491개다(정의 주의). 성능은 측정하지 않았다. 이력이 없어 "점진 재작성 순서"는 미확인이다.
 
 ## Part 7. 플랫폼 서비스 설계 심화
@@ -42,7 +42,7 @@
 - **설명 순서:** 서비스의 정의와 제약 → 10개 관점의 질문 목록 → ADR 템플릿 → 안티패턴.
 - **예제·사례:** 요구사항 → 관점별 질문표 → ADR 예시 1건. 참고 [C17][T10].
 - **검증:** 질문표·ADR이 38~45편과 일관되는지 상호 점검.
-- **연결:** 38~45편의 총론, 시리즈 2 15편.
+- **연결:** 38~45편의 총론, 시리즈 2 09편.
 
 ### 38. 프로세스·스레드·async 모델 (`process-thread-async-model`)
 - **다룰 내용:** 서비스를 프로세스로 분리할지, 스레드 vs async, tokio `current_thread`와 멀티스레드 선택, 블로킹 호출 격리, 저사양 단말에서의 런타임 비용.
@@ -51,7 +51,7 @@
 - **추가 소절 "백프레셔 정책"(2026-12-17, 근거 rust-architect-lessons.md §7.2(b)):** 같은 이벤트 루프를 정반대로 설계한 두 사례를 읽는다. Mullvad 데몬은 단일 소유 루프(`while let Some(event) = self.rx.next().await`)에 `mpsc::unbounded` 큐(`lib.rs:694`)라 백프레셔가 없고(단순함·데드락 회피 대신 폭주 시 메모리 무한), Helix는 용량 128 bounded 채널 + `try_send` 실패 시 `send_timeout(10ms)` 후 **메시지 드롭**(`helix-event/src/debounce.rs`)으로 UI가 멈추지 않게 한다. 판단 기준(드롭 가능한 이벤트인가, 순서·유실이 허용되는가)은 우리의 해석이며, 예제는 두 정책을 호스트 테스트로 비교한다. `unbounded` 사용 줄 수 grep(Mullvad 47·Helix 14·Pumpkin 39)은 의도를 말해 주지 않으므로 싣지 않거나 "근사치"로 표기한다.
 - **추가 소절 "조정자 + 프로세스/스레드 이중 모드"(2026-12-17, 근거 rust-architect-lessons.md §8.5–8.6):** Servo의 `Constellation`(`constellation.rs:313`)은 파이프라인과 IPC로 통신하며 멀티프로세스를 기능 플래그(`multiprocess`)와 런타임 옵션(`constellation.rs:683`)의 이중 스위치로 둔다. `GenericSender<T>`(`components/shared/base/generic_channel/mod.rs:90`)는 `IpcSender`와 `crossbeam` 변형을 **비공개 enum**으로 감싸 프로세스 모드에서 스레드용 채널을 만들 수 없게 막는다(`mod.rs:94-96`). GPUI는 UI 스레드 규칙을 `Send` 경계가 다른 두 실행기로 구현한다. 예제는 같은 코어를 스레드 모드·프로세스 모드로 돌리는 작은 서비스(호스트)이며 성능 비교는 측정해서 환경과 함께 기록한다.
 - **검증:** 직접 측정, 수치는 환경 명시.
-- **연결:** 13·15편 선행, 시리즈 2 11편.
+- **연결:** 13·15편 선행, 시리즈 2 15편.
 - **추가 소절 "기다리지 않는다를 지키는 세 방식"(2026-12-19, 근거 architecture-matrix.md §12.2):** (1) 린트 금지(Zed `disallowed-methods`, sdk-internal `await-holding-invalid-types`), (2) 런타임 감시(GPUI hang monitor → Zed `hang_telemetry`, Servo `background_hang_monitor`의 transient/permanent 타임아웃), (3) 오프로드 관습(Zed `SyntaxSnapshot::drop` 전용 스레드, Helix job). 예제는 호스트에서 메인 루프의 정지를 재는 작은 감시 스레드이며 임계값은 측정 후 정한다고 쓴다.
 - **추가(2026-12-19, 근거 architecture-matrix.md §16):** 규칙의 한계 소절: Zed는 2025-09 프로세스 생성 금지 린트를 도입했으나 예외 표기(`allow(disallowed_methods)` 64곳, 사유 문구 필수)가 필요했고 린트가 막지 않는 `block_on`이 이후에 들어왔다. hang 수정 커밋 비율은 감소하지 않았다(탐지 증가와 구분 불가). 글은 "규칙+탐지+예외 사유 기록" 세트로 쓴다.
 
@@ -69,7 +69,7 @@
 - **예제·사례:** 직렬화 스키마 호환 테스트(구 버전 메시지 수용). 출처 [A1][T9][T10].
 - **추가 소절 "로컬 IPC의 신뢰 경계는 무엇이 강제하는가"(2026-12-17, 근거 rust-architect-lessons.md §8.1·8.7):** Mullvad 관리 인터페이스는 Unix 소켓 권한이 경계다. `MULLVAD_MANAGEMENT_SOCKET_GROUP`이 있으면 `0o600`으로 만든 뒤 그룹에 `0o760`으로 풀고(`mullvad-management-interface/src/lib.rs:187-193,216-219`), 없으면 `allow_everyone_create()` + `0o766`(`lib.rs:226`)이며 gRPC 서버 스트림의 `connect_info`는 `None`이라(`lib.rs:237-239`) **호출자별 인가는 없다.** 권한이 느슨하게 생성되던 경쟁이 권고 `GHSA-p9rr-wc9m-qmwg`로 수정됐다(`CHANGELOG.md:246-248`). 대조: Redox는 커널 `trait KernelScheme`(`scheme/mod.rs:579`)이 기본 `EOPNOTSUPP`이고 유저공간 서버 요청을 `UserInner`의 `WaitQueue`·상태 슬랩으로 중개한다(`scheme/user.rs:42-62`, 나머지 경로는 미확인). 예제는 소켓을 `0o600` → `0o760`으로 푸는 순서와 `SO_PEERCRED` 호출자 확인을 호스트에서 비교한다(Unix 한정).
 - **검증:** 호환성 테스트 CI.
-- **연결:** 28편, 시리즈 2 13편.
+- **연결:** 28편, 시리즈 2 07편.
 - **추가 소절 "경계를 타입으로 모으기"(2026-12-19, 근거 architecture-matrix.md §11.1):** Linux `UserSlice`(사용자 메모리 접근의 단일 입구, 이중 가져오기는 호출자 책임이라는 문서 예제), kov/curl `ForOrigin<T>`+`OriginTrusted`(읽기는 토큰이 있어야 컴파일). 예제는 호스트에서 같은 모양의 타입(토큰 없이는 읽을 수 없는 래퍼)을 만들어 컴파일 오류를 확인하는 것으로 제한하고, 커널 안에서 실행한 것이 아니라고 쓴다.
 - **추가(2026-12-19, 근거 architecture-matrix.md §15.2):** 반례: Pumpkin은 패킷 전체 크기는 디코더 한 곳(`MAX_PACKET_DATA_SIZE`)에서 걸러도 필드 길이 한도 검사가 32개 파일에 흩어져 있다. 새 패킷 추가 시 검사를 빠뜨리지 않게 타입으로 모으는 설계를 연습 문제로 둔다.
 
@@ -167,7 +167,7 @@
 - **설명 순서:** 측정 설계 → 병목 분석 → 최적화 → 회귀 방지.
 - **예제·사례:** 동일 알고리즘 C vs Rust 벤치(플랫폼·컴파일러·플래그 명시). 사례 인용 [C10][C1][M4].
 - **검증:** 직접 측정.
-- **연결:** 시리즈 2 03·19편.
+- **연결:** 시리즈 2 03·20편.
 - **추가(2026-12-18, 근거 architecture-matrix.md §10.2):** uv와 Polars의 "설계 장치"를 목록으로 쓴다: uv `rkyv` 캐시, `LinkMode` 폴백 체인(`uv-fs/src/link.rs`), `astral-pubgrub`; Polars 최적화 패스 파일 35개와 `polars-stream`. 대가도 같이 쓴다: Polars `unsafe` 3,304블록. 속도 배수는 출처 인용으로만 두고 "설계 대 언어" 기여도는 측정하지 않았다고 밝힌다. uv `BENCHMARKS.md`의 "Linux는 hardlink"와 코드 기본값(Clone)이 다르다는 점을 "문서도 가설" 사례로 쓴다.
 
 ### 52. 공급망과 크레이트 거버넌스 (`supply-chain-and-crate-governance`) — [유지 확정]
@@ -182,7 +182,7 @@
 - **소스 확인 반영(2026-12-17 소스 확인, code-verification.md §7·8):** `unsafe` 격리의 예로 Mullvad를 "모범"으로 들지 않는다(`forbid`/`deny` 0개, 경계 크레이트에 몰려 있을 뿐 강제 장치 없음). 강제 장치가 있는 예는 kov/curl(워크스페이스 `deny` + 모듈 opt-in + `curl-core` `forbid`)과 Bun·Servo(`deny` + 항목별 `#[expect(unsafe_code)]`). 사례 표에 Redox는 GitHub 저장소가 빌드 시스템이므로 커널(gitlab `redox-os/kernel`)을 기준으로 쓴다. Pumpkin은 wasmtime 기반 Wasm 플러그인 호스트 구조를 포함한다. Uzu의 바인딩은 uniffi·napi만 확인(pyo3는 미확인).
 - **예제·사례:** 순수 코어 크레이트 + 환경 포트(trait) + 얇은 바이너리로 나눈 작은 서비스를 직접 구현해 `cargo test`로 코어를 하네스 없이 검증. 사례 분석은 [rust-architect-lessons.md](rust-architect-lessons.md)·[case-design-analysis.md](case-design-analysis.md)에서 가져오되 읽지 못한 부분은 "읽지 못함"으로 표기.
 - **검증:** 사례 수치는 출처의 주장으로 표기, 직접 빌드하지 않은 프로젝트는 명시. 예제는 CI.
-- **연결:** 16편, 37편, 38~45편(관점 심화와 중복하지 않고 "코드 구조 읽는 법"에 한정), 49편, 시리즈 2 12·23편.
+- **연결:** 16편, 37편, 38~45편(관점 심화와 중복하지 않고 "코드 구조 읽는 법"에 한정), 49편, 시리즈 2 10·23편.
 - **추가(2026-12-17, 근거 architecture-matrix.md §9):** 8개 저장소 비교표(계층·상태·오류·동시성·영속화·테스트·결정 기록·문서 불일치)를 본문의 중심 자료로 쓴다. 표의 "—"(미확인 칸)는 지우지 않고 남긴다. 문서-코드 불일치 4건(Mullvad, Servo, matrix, app-services)을 "문서도 가설로 읽는다" 사례로 쓴다.
 
 ### 54. 캡스톤: 플랫폼 서비스와 SDK (`capstone-platform-service-and-sdk`) — [유지 확정]
