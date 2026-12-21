@@ -240,14 +240,14 @@
 
 | 제안 | 근거 | 영향 편 | 크기 |
 |---|---|---|---|
-| Mullvad를 "unsafe 격리 모범"으로 쓴 부분을 "상태 기계 + 경계 집중, 강제 장치 없음"으로 정정 | §7.1 | S1 52편, `rust-architect-lessons.md` 원칙 3 | 작음(문구) |
-| Binder 서술 정정: Rust 모듈 + C glue 884줄, unsafe 최다는 `page_range.rs` | §7.2 | S1 24편, S2 20·29편 | 작음 |
-| Bun 수치는 "저자 주장 / 우리 집계"를 병기, `PORTING.md` 직접 열람 불가 표시 | §7.3 | S2 16·17·22편 | 작음 |
-| kov/curl의 unsafe 예산 장치(workspace deny, 모듈 opt-in, core forbid)를 S2 설계 편의 대표 예제로 승격 | §7.4 | S2 07·08편 또는 설계 편 | 중간(편 내용 재배치) |
+| Mullvad를 "unsafe 격리 모범"으로 쓴 부분을 "상태 기계 + 경계 집중, 강제 장치 없음"으로 정정 | §7.1 | S1 60편, `rust-architect-lessons.md` 원칙 3 | 작음(문구) |
+| Binder 서술 정정: Rust 모듈 + C glue 884줄, unsafe 최다는 `page_range.rs` | §7.2 | S1 33편, S2 24·31편 | 작음 |
+| Bun 수치는 "저자 주장 / 우리 집계"를 병기, `PORTING.md` 직접 열람 불가 표시 | §7.3 | S2 18·21·20편 | 작음 |
+| kov/curl의 unsafe 예산 장치(workspace deny, 모듈 opt-in, core forbid)를 S2 설계 편의 대표 예제로 승격 | §7.4 | S2 11–13편 또는 설계 편 | 중간(편 내용 재배치) |
 | GPUI 서술에서 "Zed 저장소 내 crates/gpui" 표현 제거, 별도 저장소 `zed-industries/gpui` 링크 | §7.5 | S1 해당 편 | 작음 |
-| Zed `sandbox_linux`(seccomp 브로커)를 에이전트/플러그인 격리 사례로 추가 | §7.5 | S1 37–44 중 보안 편 | 작음, 내용을 읽은 뒤 결정 |
+| Zed `sandbox_linux`(seccomp 브로커)를 에이전트/플러그인 격리 사례로 추가 | §7.5 | S1 46–51·54·55 중 보안 편 | 작음, 내용을 읽은 뒤 결정 |
 | Servo의 Android·OpenHarmony CI를 "모바일/TV 플랫폼 이식" 사례로 추가 | §7.7 | S1 모바일 Part | 작음 |
-| 커널 Rust 편에 "비 async 동시성(스핀락·침습적 리스트)" 절 추가 | §7.2 | S1 24편 | 중간. **사용자 승인 후 `detail-s1-part-0-5.md`·`series-1-rust-programming.md`에 반영함** |
+| 커널 Rust 편에 "비 async 동시성(스핀락·침습적 리스트)" 절 추가 | §7.2 | S1 33편 | 중간. **사용자 승인 후 `detail-s1-part-0-5.md`·`series-1-rust-programming.md`에 반영함** |
 
 범위 밖으로 남은 항목: Binder 성능, Zed `sandbox_linux`·`remote_server` 내부, Redox 스킴 IPC 내부, Uzu의 pyo3, Pumpkin Wasm 호스트 내부, Mullvad 방화벽 구현, 그리고 §9의 모든 빌드·테스트.
 

@@ -2,6 +2,8 @@
 
 ## 번호 대응
 
+> 2026-12-21: 조사 근거 문서(survey-v2·case-design-analysis·code-verification·rust-architect-lessons)와 집필 메모의 편 번호를 아래 규칙으로 현재 번호(시리즈 1 00–61, 시리즈 2 00–41)로 바꿨다. 줄마다 그 줄을 쓴 커밋으로 당시 번호 체계를 정했고, 범위는 편마다 옮긴 뒤 다시 묶었다. 그때의 변경을 적은 줄과 toc-v2-proposal.md는 당시 번호 그대로다. 아래 문단들은 당시의 기록이다.
+
 시리즈 1 목차와 detail 문서, cross-links는 현재 번호(00–56)다. **survey-v2.md·architecture-matrix.md·code-verification.md·rust-architect-lessons.md·case-design-analysis.md·sources.md의 "S1 NN" 표기는 v1 번호**이므로 변환해서 읽는다: v1 번호가 17 이상이면 +1(예: v1 S1 37 = v2 S1 38). 시리즈 2 번호는 두 체계에서 같다. 전체 대응표는 [toc-v2-proposal.md](toc-v2-proposal.md).
 
 시리즈 2는 2026-12-20에 07편을 둘로 나누고(00–40) Part B의 순서를 다시 짰다. 조사 근거 문서와 toc-v2-proposal.md의 시리즈 2 번호는 그 전의 것이며 다음처럼 읽는다(이전 → 현재). 00–06 그대로, 07 → 11·12, 08 → 13, 09 → 14, 10 → 15, 11 → 10, 12 → 07, 13 → 16, 14 → 09, 15 → 17, 16 → 18, 17 → 19, 18 → 20, 19 → 21, 20 → 22, 21·22 → 23, 23 이상은 +1. 현재 08편은 새로 넣은 편이다.

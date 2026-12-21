@@ -57,7 +57,13 @@ examples/rust-series/
 4. 결과를 표로 정리한다: 출처 주장값 / 우리 측정값 / 환경 / 차이 원인 추정.
 5. 재현 등급을 붙인다: A(전체 재현) / B(부분 재현) / C(개념 재현) / D(재현 불가, 인용만).
 
+## CI 운영 전략
+
+- **워크플로를 둘로 나눈다.** 기본 CI(`rust-examples.yml`)는 모든 PR에서 빠르게 돈다: `cargo fmt --check`, `cargo clippy -- -D warnings`, `cargo test`(doctest 포함), C/C++ 원본과의 차분 비교(계층 1·2·6). 무거운 계층(5a 커널 Rust, 5 QEMU, 5b JVM, 5c GStreamer, 3의 nightly 도구)은 별도 워크플로로 두고 해당 경로가 바뀔 때(`paths` 필터)와 수동 실행(`workflow_dispatch`), 주 1회 정기 실행으로만 돌린다. 무거운 워크플로의 실패는 기본 CI를 막지 않고, 해당 편을 게시하기 전에만 통과를 요구한다.
+- **툴체인을 고정한다.** 예제 디렉터리 루트에 `rust-toolchain.toml`을 두어 stable 버전과 `rustfmt`·`clippy` 구성요소를 못 박는다. 새 stable이 나오면 버전을 올리는 PR을 따로 만들어 경고·출력 변화를 한 번에 확인한다. nightly가 필요한 Miri·sanitizer 작업은 날짜를 고정한 nightly를 그 워크플로 안에서만 쓴다.
+- **본문에 버전을 적는다.** 예제를 싣는 편은 검증에 쓴 Rust·C/C++ 컴파일러 버전과 커밋을 적는다. C++ 쪽은 러너 이미지 버전에 따라 바뀌므로 컴파일러 버전을 로그로 남긴다.
+
 ## 이번 목차 작업에서 한 검증과 하지 않은 검증
 
-- 한 것: 출처 본문을 열어 핵심 주장·수치를 확인한 항목(sources.md ✔), 기존 컬렉션 규칙(00 챕터, slug, 이론 우선) 조사.
-- 하지 않은 것: 코드 실행, HTTP 상태 확인(작업 환경 네트워크 제한), 내부 링크 slug 확정, `data/tags.yaml` 기반 태그 선정(본문 집필 단계에서 수행).
+- 한 것: 출처 본문을 열어 핵심 주장·수치를 확인한 항목(sources.md ✔), 기존 컬렉션 규칙(00 챕터, slug, 이론 우선) 조사, `examples/`의 시리즈 2 11·12편 재설계 비교 예제(C++ 원본과 Rust 재설계)를 로컬에서 빌드·실행하고 `compare.ps1`로 표준 출력 차분 테스트(의도한 차이 D1·D2 외 불일치 없음, 결함을 넣은 사본에서 비교기가 실패하는지도 확인), `examples/class-design-differences/`의 언어 차이 재현(`run.ps1`, 결과는 `result.txt`).
+- 하지 않은 것: CI 구성과 CI에서의 실행(위 예제도 로컬 Windows에서만 실행), 편별 예제 코드 작성, 모든 출처의 HTTP 상태 확인, 내부 링크 slug 확정, `data/tags.yaml` 기반 태그 선정(본문 집필 단계에서 수행).

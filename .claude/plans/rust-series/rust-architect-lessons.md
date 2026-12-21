@@ -38,59 +38,59 @@
 - **어려움:** 에이전트가 컴파일만 통과시키려고 함수를 스텁으로 둠(리뷰어가 거부), git 충돌, I/O 포화. 의미 회귀 19건: `debug_assert!` 안의 부수효과가 릴리스에서 사라짐, `bytemuck`가 홀수 길이 슬라이스에서 패닉(Zig는 말미 바이트를 조용히 무시), 자리표시 블록 크기 64가 파일명 인터닝 상한을 840만→27만으로 낮춤(Zig ReleaseFast는 경계 검사가 없었는데 Rust 릴리스는 유지), `comptime` 서식 문자열을 매크로로 대체.
 - **소스 확인(2026-12-17, code-verification.md §7.3):** HEAD는 `.zig` 0개·`.rs` 5,539개이고 크레이트 153개(블로그 "약 100"은 이식 직후 수치로 보임). `PORTING.md`·`LIFETIMES.tsv`는 HEAD 트리에 없다(이력은 shallow clone이라 미확인). 본문에서 "저장소에서 볼 수 있다"고 쓰지 않는다.
 - **논란:** Zig 창시자 Andrew Kelley가 "100만 줄을 리뷰 없이 출하"를 비판([InfoQ 요약](https://www.infoq.com/news/2026/09/bun-ai-rewrite-zig-rust-4-months/)). 대규모 AI 생성 코드의 장기 유지보수성은 미지수다.
-- **쓰는 편:** S2-16~17(검증·오라클), S2-20(컷오버), S2-37(도구), S2-03(조직·책임). 교훈: **언어 중립 오라클**, 포팅 규칙 문서(`PORTING.md`)와 수명 표(`LIFETIMES.tsv`)를 먼저, 구현자와 리뷰어 분리, "릴리스 vs 디버그 의미 차이"가 회귀의 원천.
+- **쓰는 편:** S2-18·21(검증·오라클), S2-24(컷오버), S2-39(도구), S2-03(조직·책임). 교훈: **언어 중립 오라클**, 포팅 규칙 문서(`PORTING.md`)와 수명 표(`LIFETIMES.tsv`)를 먼저, 구현자와 리뷰어 분리, "릴리스 vs 디버그 의미 차이"가 회귀의 원천.
 
 ### 3.2 Tauri — [process model](https://v2.tauri.app/concept/process-model/) ✔
 코어(Rust) 프로세스가 유일하게 전체 OS 접근을 갖고 창·트레이·전역 상태를 관리, OS 내장 WebView(WebView2/WKWebView/webkitgtk, 동적 링크)를 별도 프로세스로 띄운다. 모든 IPC는 코어를 거쳐 가로채거나 걸러낼 수 있어 **코어가 신뢰 경계**이다. 비즈니스 로직과 비밀은 코어에 두고 입력은 정제한다. 명령·이벤트·격리 패턴·플러그인 세부는 이번 글에 없다(○).
-- **쓰는 편:** S1-37~39(신뢰 경계, 서비스 vs UI), S1-46(모바일 셸).
+- **쓰는 편:** S1-46~48(신뢰 경계, 서비스 vs UI), S1-57(모바일 셸).
 
 ### 3.3 Mullvad VPN — [architecture.md](https://github.com/mullvad/mullvadvpn-app/blob/main/docs/architecture.md) ✔
 **상주 프로세스 설계의 모범 문서.** (2026-12-17 소스 확인 정정: "액터 시스템"은 프레임워크가 아니라 채널·태스크 패턴이고, Error 상태의 전면 차단은 `allow_lan`·허용 호스트 예외가 있으며 Android에서는 이 경로가 없다. code-verification.md §7.1) 데몬이 보안 보장을 지키고 GUI·CLI는 관리 인터페이스(데스크톱은 Unix 도메인 소켓 위 gRPC, Android는 JNI)로 명령하며 상태 변화를 구독한다. 데몬은 **액터 시스템**으로 다수 클라이언트를 비동기로 처리하고 두 층(Mullvad: API·릴레이 선택, Talpid: 터널 상태 기계·방화벽·DNS·분할 터널)으로 나뉜다. 터널 상태는 Disconnected/Connecting/Connected/Disconnecting/**Error**이며 Error에서는 누수를 막으려 OS가 모든 연결을 차단한다. 플랫폼별 오프라인 감지(Windows 기본 경로·전원, Linux 라우팅, macOS SCDynamicStore, Android ConnectivityManager, iOS NWPathMonitor). 권한 분리·방화벽 세부는 글에 없다(○).
-- **쓰는 편:** S1-37~44(D2 오류·복구: "실패하면 닫는다(fail-closed)", D5 IPC 경계, D6 수명주기, D7 상태 구독), S1-46(Android JNI).
+- **쓰는 편:** S1-46~51·54·55(D2 오류·복구: "실패하면 닫는다(fail-closed)", D5 IPC 경계, D6 수명주기, D7 상태 구독), S1-57(Android JNI).
 
 ### 3.4 Typst — [architecture.md](https://github.com/typst/typst/blob/main/docs/dev/architecture.md) ✔
 크레이트를 `typst-syntax`·`-eval`·`-layout`·`-library`·exporters(`-pdf/-svg/-render`)·`-ide`로 분리. 4단계 파이프라인(파싱 → 평가 → 레이아웃 → 내보내기). **파싱은 순수 함수이며 실패하지 않는다**(구문 오류는 트리의 오류 노드, 하이라이트·IDE도 같은 파서). 환경 의존 I/O는 `World` 인터페이스 뒤로 숨겨 다양한 환경에서 컴파일러를 돌린다. 증분 컴파일은 `comemo`(Typst용으로 만든 프레임워크)로 파일·클로저 호출·요소 단위 메모이제이션, 이것이 가능한 이유는 **함수가 순수**하기 때문. 레이아웃은 불안정하면 최대 5회 반복.
-- **쓰는 편:** S1 설계 편(순수 코어 + 환경 포트), S2-11(모듈 경계), S1-44(D9 테스트 용이성).
+- **쓰는 편:** S1 설계 편(순수 코어 + 환경 포트), S2-10(모듈 경계), S1-55(D9 테스트 용이성).
 
 ### 3.5 Cranelift / regalloc2 — [Chris Fallin, regalloc2](https://cfallin.org/blog/2022/06/09/cranelift-regalloc2/) ✔
 재작성 교훈 모음: 재작성 하나가 **퍼징 우선**으로 개발됐다(무작위 SSA 프로그램 생성기, 검증기, 기호적 검사기가 "정답 판정기"; 단위 테스트 없이 퍼저 입력만으로 시작). 한 번에 옮기려던 직접 이식이 타입 오류 547개에서 멈춰, **호환 shim으로 기존 할당기 안에서 점진적으로** 옮겼다. 컴파일 시간 약 20% 감소, 코드 품질 최대 10~20% 개선(저자 주장). 추정이 크게 빗나갔다고 "호프스태터의 법칙"으로 인정.
-- **쓰는 편:** S2-17(오라클 우선), S2-32·S2-18(호환 shim과 일정 추정).
+- **쓰는 편:** S2-21(오라클 우선), S2-34·S2-22(호환 shim과 일정 추정).
 
 ### 3.6 Polars — [블로그](https://pola.rs/posts/i-wrote-one-of-the-fastest-dataframe-libraries) ✔
 Arrow(참조 카운트·불변 버퍼)로 복사·슬라이스를 싸게, 결측은 유효성 비트맵. 병렬화에서 파티션 후 동기화나 공유 mutex를 버리고 **스레드마다 `hash % 스레드 수`가 자기 것인 키만 보관하는 락 없는 해싱**. 게으른(lazy) API로 논리 계획을 최적화(조건 밀어내리기). 교훈: 하드웨어(캐시, 분기 예측, SIMD)에 맞춘 설계, 컬럼 지향. rayon, 스트리밍 엔진, Python 바인딩, `unsafe` 정책은 이 글에 없다(○).
-- **쓰는 편:** S1-16·S1-50(병렬·성능 설계), S1-47(Python 바인딩은 별도 확인 필요).
+- **쓰는 편:** S1-21·S1-26(병렬·성능 설계), S1-58(Python 바인딩은 별도 확인 필요).
 
 ### 3.7 uv — [Nesbitt 분석(제3자)](https://nesbitt.io/2025/12/26/how-uv-got-so-fast) ✔
 **빠른 이유의 상당 부분은 Rust가 아니라 설계**라는 주장: PEP 518/517/621/658로 setup.py 없이 메타데이터를 읽고, 레거시 동작(egg, pip.conf, 기본 바이트코드 컴파일)을 버리고, 휠 zip 중앙 디렉터리만 HTTP range로 읽고, 병렬 다운로드, 하드링크 전역 캐시, PubGrub(충돌 기반 절 학습) 해석기. Rust 특화 이점: rkyv 제로카피 역직렬화, GIL 없는 스레드 병렬, 인터프리터 기동 없음, 버전을 u64에 압축(90% 이상). 제3자 글이라 1차 확인이 필요하다.
-- **쓰는 편:** S2-02(Rust가 필요한가: 설계 vs 언어), S1-50(성능), S2-05(범위: 무엇을 하지 않을 것인가).
+- **쓰는 편:** S2-02(Rust가 필요한가: 설계 vs 언어), S1-26(성능), S2-05(범위: 무엇을 하지 않을 것인가).
 
 ### 3.8 Deno — [deno_core](https://docs.rs/crate/deno_core/latest) ✔(얇음)
 V8 바인딩(`rusty_v8`) 위의 `JsRuntime`, Rust 함수를 `extension!` 매크로와 `deno_ops`로 JS에 노출, `run_event_loop`를 호출자가 tokio 등 실행기 안에서 구동한다. 스냅샷·권한 모델·안전 경계는 이 페이지에 없다(○).
-- **쓰는 편:** S1-37(런타임 임베딩), S1-48(FFI·플러그인 경계).
+- **쓰는 편:** S1-46(런타임 임베딩), S1-24(FFI·플러그인 경계).
 
 ### 3.9 InfluxDB 3 — [FDAP 글](https://www.influxdata.com/blog/flight-datafusion-arrow-parquet-fdap-architecture-influxdb/) ✔, [The New Stack](https://thenewstack.io/influxdb-v3-why-rust-beat-go-for-time-series-database/) ✔
 Go에서 Rust로 **재작성**(약 4년 반, 2020년 시작). 이유는 "Go의 한계가 아니라 아키텍처적 고려": 기성 쿼리 엔진(DataFusion)을 통합하려 했고 C와의 상호운용이 더 좋았다고 대표가 말한다. 무한 카디널리티·SQL·컴퓨트와 저장 분리가 목표. FDAP(Flight·DataFusion·Arrow·Parquet) 재사용으로 직접 만들지 않을 것을 정했다. 한계: 이 두 글은 GC 정지·async·단점을 다루지 않고, "큰 베팅이 성공할지 불확실"하다고만 인정.
-- **쓰는 편:** S2-02(재작성 결정의 이유는 "재사용 가능한 Rust 생태계"일 수 있다), S2-38.
+- **쓰는 편:** S2-02(재작성 결정의 이유는 "재사용 가능한 Rust 생태계"일 수 있다), S2-40.
 
 ### 3.10 Wasmer — [2019 글](https://blog.wasmer.io/a-webassembly-compiler-tale-9ef37aa3b537) ✔
 런타임 API를 중간 표현과 독립시켜 **백엔드(Singlepass/Cranelift/LLVM)를 사용자 코드 변경 없이 교체**. 작업 부하별 선택(빠른 컴파일 vs 최적 실행). 2019년 글이라 현재와 다를 수 있다.
-- **쓰는 편:** S1-48(트레이트 경계로 교체 가능한 백엔드), S2-26.
+- **쓰는 편:** S1-24(트레이트 경계로 교체 가능한 백엔드), S2-28.
 
 ### 3.11 Redox — [왜 Rust](https://doc.redox-os.org/book/ch01-06-why-rust.html) ✔
 마이크로커널로 구성요소를 격리, `unsafe`는 분리·표시·최소화(가능하면 제거). 스킴·유저스페이스 드라이버 구조는 이 페이지에 없다(○).
-- **쓰는 편:** S1-18~21(베어메탈 축소판), S1-25.
+- **쓰는 편:** S1-27~30(베어메탈 축소판), S1-34.
 
 ### 3.12 Ruff / ty — [DeepWiki 개요](https://deepwiki.com/astral-sh/ruff) ✔(얇음)
 Cargo 워크스페이스 안의 `ruff_python_parser`·`ruff_python_ast`·`ruff_python_semantic`, 증분 계산은 Salsa(`ruff_db`). 규칙 등록·테스트·퍼징 설계는 이 글에 없다(○).
-- **쓰는 편:** S1 크레이트 설계, S2-17.
+- **쓰는 편:** S1 크레이트 설계, S2-21.
 
 ### 3.13 Tree-sitter — [implementation](https://tree-sitter.github.io/tree-sitter/implementation) ✔(얇음)
 **핵심 런타임은 순수 C**이며 임베드용 `tree_sitter/api.h`가 인터페이스이고, 문법 생성기 CLI(`generate`)가 Rust다(`grammar.js`를 node로 JSON화, Rust에서 변환해 `parser.c` 생성). 즉 "작은 안정 C 코어 + Rust 도구" 조합이다. 증분 파싱·GLR 설명은 이 페이지에 없다.
-- **쓰는 편:** S2-23~27(C 코어를 유지하는 선택지의 근거), S1-48.
+- **쓰는 편:** S2-25~29(C 코어를 유지하는 선택지의 근거), S1-24.
 
 ### 3.14 rhwp — [DeepWiki](https://deepwiki.com/edwardkim/rhwp) ✔
 HWP 5.0·HWPX를 **단일 중간 표현(IR)**으로 읽고 쓰고 렌더링(SVG/Canvas). 변경은 CQRS식 `DocumentCore`. Rust 코어를 WASM으로 컴파일해 `@rhwp/core`·`@rhwp/editor` npm 패키지와 웹 편집기, Hancom 호환 계층 `hwpctl`을 얹는다. 개발 방식은 "Hyper-Waterfall"과 AI 페어 프로그래밍으로 적혀 있다. 코드 규모·테스트는 글에 없다.
-- **쓰는 편:** S2-26(포맷 파서 재작성 사례), S1-47(WASM 경계).
+- **쓰는 편:** S2-28(포맷 파서 재작성 사례), S1-58(WASM 경계).
 
 ### 3.15 이미 다룬 것: Helix, Zed, Alacritty 등
 Helix·Zed·Xi는 `case-design-analysis.md` §8.2. Alacritty는 검색 결과만 확인했고(○) 설계를 단정하지 않는다.
@@ -115,10 +115,10 @@ Actix, Rocket, Leptos, AppFlowy, ArtCraft, iced, slint, Ribir, freya(웹·GUI �
 ## 6. 시리즈 반영 (2026-12-17 Jerry 승인으로 **반영 완료**; 아래 번호는 새 번호 기준이며 제안 1~4는 S2-22, S2-19, S1-52, S2-02에 대응)
 
 **기존 편 보강(작은 변경, 승인되면 바로 반영):**
-- S1-37~44: Mullvad(fail-closed 상태 기계, 액터 데몬), ntpd-rs, Tauri(신뢰 경계)를 박스 "아키텍트 관점" 근거로.
-- S1-50: uv(설계 vs 언어)·Polars(락 없는 병렬) 성능 사례.
-- S1-48: Wasmer(백엔드 교체)·Tree-sitter(C 코어 유지)·rhwp(WASM) 경계 사례.
-- S2-16~17: Bun(언어 중립 오라클), Cranelift(퍼징 우선, shim), kov/curl(인벤토리·DIVERGENCE·교차 통과 조건).
+- S1-46~51·54·55: Mullvad(fail-closed 상태 기계, 액터 데몬), ntpd-rs, Tauri(신뢰 경계)를 박스 "아키텍트 관점" 근거로.
+- S1-26: uv(설계 vs 언어)·Polars(락 없는 병렬) 성능 사례.
+- S1-24: Wasmer(백엔드 교체)·Tree-sitter(C 코어 유지)·rhwp(WASM) 경계 사례.
+- S2-18·21: Bun(언어 중립 오라클), Cranelift(퍼징 우선, shim), kov/curl(인벤토리·DIVERGENCE·교차 통과 조건).
 - S2-02: InfluxDB(재사용 생태계), uv(설계 vs 언어), Zig 선택 사례.
 
 **새 편 제안(목차 변경이므로 보고 후 승인 필요):**
@@ -155,19 +155,19 @@ Actix, Rocket, Leptos, AppFlowy, ArtCraft, iced, slint, Ribir, freya(웹·GUI �
 ### 7.2 신규 설계 분석 (시리즈에 교훈이 큰 순)
 
 **Uzu (온디바이스 추론)** — [README](https://raw.githubusercontent.com/trymirai/uzu/main/README.md) ✔
-핵심은 Rust 크레이트이고 바인딩이 **Swift·Kotlin(uniffi-rs), Python(pyo3), TypeScript(napi-rs)**로 나뉜다. 백엔드는 Metal, Vulkan(실험, Metal만큼 안정적이지 않다고 스스로 적음), CPU. Android는 Kotlin 바인딩으로 arm64, Vulkan 1.3, minSdk 31. 개발 작업은 `cargo tools` 한 명령으로 설치·빌드·테스트·예제를 여러 언어에 걸쳐 묶는다. 모델은 별도 도구로 자체 형식으로 내보낸다. **한 Rust 코어를 모바일·데스크톱·웹에 UniFFI/pyo3/napi-rs로 노출**하는 구조라 우리 S1-45~47, S2-30의 최신 근거다. 내부 아키텍처 문서는 읽지 못했다(○).
+핵심은 Rust 크레이트이고 바인딩이 **Swift·Kotlin(uniffi-rs), Python(pyo3), TypeScript(napi-rs)**로 나뉜다. 백엔드는 Metal, Vulkan(실험, Metal만큼 안정적이지 않다고 스스로 적음), CPU. Android는 Kotlin 바인딩으로 arm64, Vulkan 1.3, minSdk 31. 개발 작업은 `cargo tools` 한 명령으로 설치·빌드·테스트·예제를 여러 언어에 걸쳐 묶는다. 모델은 별도 도구로 자체 형식으로 내보낸다. **한 Rust 코어를 모바일·데스크톱·웹에 UniFFI/pyo3/napi-rs로 노출**하는 구조라 우리 S1-56~58, S2-32의 최신 근거다. 내부 아키텍처 문서는 읽지 못했다(○).
 
 **OpenShell (NVIDIA 에이전트 샌드박스)** — [개요](https://docs.nvidia.com/openshell/latest/about/overview.html) ✔
-정책을 계층별로 강제한다. 파일시스템은 Landlock, 프로세스는 비특권 신원과 seccomp, 네트워크는 허용 목적지만 열고 **런타임에 다시 불러올 수 있다**. 제공자 자격 증명은 에이전트에게 **불투명한 자리표시자**만 보이고 승인된 엔드포인트에서만 풀린다. 정책은 선언적 YAML. 구현 언어와 프로세스·프록시 모델은 개요에 없다(Rust 여부는 이 페이지로 확인하지 못했고 목록 글의 분류에 의존한다). "생성 시 고정되는 제약 vs 런타임 변경 가능한 제약"의 구분이 설계 포인트다. → S1-37~44의 D8(보안·격리), D5.
+정책을 계층별로 강제한다. 파일시스템은 Landlock, 프로세스는 비특권 신원과 seccomp, 네트워크는 허용 목적지만 열고 **런타임에 다시 불러올 수 있다**. 제공자 자격 증명은 에이전트에게 **불투명한 자리표시자**만 보이고 승인된 엔드포인트에서만 풀린다. 정책은 선언적 YAML. 구현 언어와 프로세스·프록시 모델은 개요에 없다(Rust 여부는 이 페이지로 확인하지 못했고 목록 글의 분류에 의존한다). "생성 시 고정되는 제약 vs 런타임 변경 가능한 제약"의 구분이 설계 포인트다. → S1-46~51·54·55의 D8(보안·격리), D5.
 
 **MXC (Microsoft 실행 컨테이너)** — [README](https://raw.githubusercontent.com/microsoft/mxc/main/README.md) ✔
-앱에 **라이브러리로 내장**되는 SDK이고 하나의 격리 모델 아래 OS별 백엔드(Windows: processcontainer 기본, Windows Sandbox, microvm 등 / Linux: bubblewrap 기본, lxc / macOS: seatbelt)를 교체한다. SDK는 Rust(`mxc-sdk`), .NET, Node. 코어 런타임이 Rust이고 정책은 파일시스템·네트워크·UI. 여러 백엔드가 실험 상태이고 계약 버전이 알파라서 성숙도 주의. Wasmer의 백엔드 교체(§3.10)와 같은 구조다. → S1-48, S2-26.
+앱에 **라이브러리로 내장**되는 SDK이고 하나의 격리 모델 아래 OS별 백엔드(Windows: processcontainer 기본, Windows Sandbox, microvm 등 / Linux: bubblewrap 기본, lxc / macOS: seatbelt)를 교체한다. SDK는 Rust(`mxc-sdk`), .NET, Node. 코어 런타임이 Rust이고 정책은 파일시스템·네트워크·UI. 여러 백엔드가 실험 상태이고 계약 버전이 알파라서 성숙도 주의. Wasmer의 백엔드 교체(§3.10)와 같은 구조다. → S1-24, S2-28.
 
 **Monty (Pydantic Python 하위집합 샌드박스)** — [README](https://raw.githubusercontent.com/pydantic/monty/main/README.md) ✔
-컨테이너 대신 **Rust로 만든 인터프리터**로 격리한다. 기본적으로 파일시스템·환경 변수·네트워크가 없고 호출자가 넘긴 함수·마운트로만 호스트에 닿는다. 시작 시간 1ms 미만이라는 주장은 풀이 있을 때의 수치로 자기 보고다. Python·JS·Rust 바인딩. 자원 한도·스냅샷은 문서에 링크만 있고 이 글에서 읽지 못했다. → 플러그인·확장 경계 설계(S1-48).
+컨테이너 대신 **Rust로 만든 인터프리터**로 격리한다. 기본적으로 파일시스템·환경 변수·네트워크가 없고 호출자가 넘긴 함수·마운트로만 호스트에 닿는다. 시작 시간 1ms 미만이라는 주장은 풀이 있을 때의 수치로 자기 보고다. Python·JS·Rust 바인딩. 자원 한도·스냅샷은 문서에 링크만 있고 이 글에서 읽지 못했다. → 플러그인·확장 경계 설계(S1-24).
 
 **Pumpkin (Minecraft 서버)** — [제3자 문서](https://www.mintlify.com/Pumpkin-MC/Pumpkin/development/architecture) ✔
-크레이트 분할(`pumpkin`, `-protocol`, `-world`, `-data`, `-config`, `-inventory`, `-util`, `-macros`), **Tokio(네트워크·파일·타이머)와 Rayon(청크 생성 등 CPU 작업)의 혼합 모델**로 Rayon 호출이 Tokio 안에서 막히지 않게 `mpsc` 채널로 결과를 넘긴다. 공유 상태는 DashMap·Arc·원자값, 종료는 TaskTracker·CancellationToken. 플러그인은 `libloading` 동적 로드(Rust ABI 불안정은 이 문서에 설명이 없다). 틱 루프는 문서에 없다. → S1-15~16(async와 병렬 혼용), S1-48.
+크레이트 분할(`pumpkin`, `-protocol`, `-world`, `-data`, `-config`, `-inventory`, `-util`, `-macros`), **Tokio(네트워크·파일·타이머)와 Rayon(청크 생성 등 CPU 작업)의 혼합 모델**로 Rayon 호출이 Tokio 안에서 막히지 않게 `mpsc` 채널로 결과를 넘긴다. 공유 상태는 DashMap·Arc·원자값, 종료는 TaskTracker·CancellationToken. 플러그인은 `libloading` 동적 로드(Rust ABI 불안정은 이 문서에 설명이 없다). 틱 루프는 문서에 없다. → S1-19·21(async와 병렬 혼용), S1-24.
 
 **읽지 못함(○):** Bevy(ECS), egui(즉시 모드), CUA, Moli, XERJ, HydraDB, dbx, ai-memory, Skills Manager, FluxDown, OpenCADStudio, OmnySSH. 목록 글 설명에만 근거하며 설계를 단정하지 않는다.
 
@@ -179,8 +179,8 @@ Actix, Rocket, Leptos, AppFlowy, ArtCraft, iced, slint, Ribir, freya(웹·GUI �
 
 ### 7.4 시리즈 반영 (제안, §6에 더해)
 - 신규 편 제안 3("공개 Rust 프로젝트의 구조 읽기")의 사례 표에 샌드박스 3종과 Uzu를 포함. 새 편은 추가하지 않는다.
-- S1-37~44 D8 박스에 OpenShell(계층별 강제, 런타임 변경 가능성)을 근거로 추가 제안.
-- S2-30(모바일 SDK)에 Uzu(uniffi-rs로 Swift·Kotlin, pyo3, napi-rs)를 최신 사례로 추가 제안.
+- S1-46~51·54·55 D8 박스에 OpenShell(계층별 강제, 런타임 변경 가능성)을 근거로 추가 제안.
+- S2-32(모바일 SDK)에 Uzu(uniffi-rs로 Swift·Kotlin, pyo3, napi-rs)를 최신 사례로 추가 제안.
 
 ---
 
@@ -225,28 +225,28 @@ Actix, Rocket, Leptos, AppFlowy, ArtCraft, iced, slint, Ribir, freya(웹·GUI �
 - **Helix:** 자체 취소 프리미티브 `TaskHandle`/`cancelable_future`(`helix-event/src/cancel.rs`): `tokio::select!{ biased; 취소 => None, 작업 => Some }`. 원자 상태 + `Notify`로 직접 구현했다는 주석(메모리 절약 근거)이 있다.
 - **Pumpkin:** 전역 `STOP_INTERRUPT: LazyLock<CancellationToken>`(`pumpkin-core/src/lib.rs:211`) + 연결별 `close_token`. 패킷 처리 루프가 `select!`로 close 신호와 패킷 읽기를 경합시킨다(`net/java/mod.rs:930`). `CancellationToken` 사용 62곳.
 - **kov/curl:** `select!`·토큰·`spawn` 모두 0. **async를 쓰지 않는 동기 다중 루프 엔진**이다(`ENGINE.md`의 multi loop). libcurl C ABI를 맞추려는 선택으로 보이나 이유는 문서에서 확인하지 않았다.
-- **정리:** 같은 "취소"를 (1) 순서 있는 종료 시퀀스, (2) 직접 만든 취소 핸들, (3) 전역+연결별 토큰, (4) async 자체를 안 씀으로 푼다. 시리즈 1 37–40편은 "토큰을 쓴다"가 아니라 **취소 단위(프로세스/연결/작업)와 순서를 먼저 정하라**고 써야 한다.
+- **정리:** 같은 "취소"를 (1) 순서 있는 종료 시퀀스, (2) 직접 만든 취소 핸들, (3) 전역+연결별 토큰, (4) async 자체를 안 씀으로 푼다. 시리즈 1 46–49편은 "토큰을 쓴다"가 아니라 **취소 단위(프로세스/연결/작업)와 순서를 먼저 정하라**고 써야 한다.
 
 **(d) 오류 모델 — 확인, 관례와 다른 곳이 있다**
 - **Mullvad:** 크레이트마다 `thiserror` 열거형(소스 139개 파일), 로그에서 `talpid_error::ErrorExt::display_chain`으로 원인 사슬을 펼친다(`talpid-error/src/lib.rs`, `impl<E: Error> ErrorExt for E`). "라이브러리는 thiserror, 말단은 anyhow" 관례에 가깝다.
 - **Helix:** 라이브러리 성격의 `helix-core`·`helix-lsp`·`helix-loader`·`helix-event`가 모두 **`anyhow`에 의존**하고 `thiserror`는 워크스페이스에 있으나 일부 크레이트(`helix-dap` 등)만 쓴다. **"라이브러리는 thiserror" 관례를 따르지 않는다.**
 - **Zed:** `anyhow` 사용 소스 696개 vs `thiserror` 30개.
 - **Binder:** `BinderError{reply, source, line}`로 사용자 공간 응답 코드와 errno, **발생 위치**를 함께 싣는다(`error.rs`).
-- **정리:** "라이브러리=thiserror, 앱=anyhow"는 일반 지침일 뿐 읽은 프로젝트 중 일부만 따른다. 시리즈 1의 오류 편(40편 등)은 관례를 규칙처럼 쓰지 말고 **"호출자가 분기해야 하는가"** 를 기준으로 쓴다(이 판단 기준 자체는 코드가 아니라 우리의 해석이다).
+- **정리:** "라이브러리=thiserror, 앱=anyhow"는 일반 지침일 뿐 읽은 프로젝트 중 일부만 따른다. 시리즈 1의 오류 편(49편 등)은 관례를 규칙처럼 쓰지 말고 **"호출자가 분기해야 하는가"** 를 기준으로 쓴다(이 판단 기준 자체는 코드가 아니라 우리의 해석이다).
 
 ### 7.3 목차·원칙 문구 제안 (아직 반영하지 않음)
 
 | 제안 | 근거 | 대상 | 크기 |
 |---|---|---|---|
-| §5 원칙 1을 "의존 방향과 `unsafe` 소유를 크레이트로 가른다(포트는 trait일 수도 크레이트일 수도 있다)"로 수정 | 7.1-1 | 이 문서 §5, S1-52편 | 작음(문구) |
-| 원칙 5에서 kov/curl을 제외하고 "줄 번역이 아니라 명세 추출" 전략으로 분리 서술 | 7.1-5 | 이 문서 §5, S2-17·22편 | 작음 |
-| 원칙 6을 "누수 방지가 기본, 플랫폼 능력·종료 원인별 예외를 명시"로 수정하고 `shutdown.rs`의 플랫폼별 차이를 예로 | 7.1-6 | 이 문서 §5, S1-40편 | 작음 |
-| S1-38(수명 주기)에 "종료 순서와 취소 단위" 소절 추가: Mullvad `finalize` 순서, Helix `TaskHandle`, Pumpkin 토큰, kov/curl 동기 엔진 대비 | 7.2(c) | S1-38 또는 37 | 중간(소절 추가, 편수 불변) |
-| S1-37(프로세스·스레드·async 모델)에 "백프레셔 정책" 소절: unbounded(Mullvad) vs bounded+드롭(Helix) | 7.2(b) | S1-37 | 중간(소절) |
-| S1-40(오류 복구)에 오류 모델 비교 소절: 관례가 지켜지는 곳·아닌 곳, `BinderError`의 위치 정보 | 7.2(d) | S1-40 | 작음~중간 |
-| S2-07·08(설계 이전) 중 상태 모델 편에 "enum + 선형 값 + 세대 ID" 사례로 kov/curl `ENGINE.md` 추가 | 7.2(a) | S2 설계 편 | 작음 |
+| §5 원칙 1을 "의존 방향과 `unsafe` 소유를 크레이트로 가른다(포트는 trait일 수도 크레이트일 수도 있다)"로 수정 | 7.1-1 | 이 문서 §5, S1-60편 | 작음(문구) |
+| 원칙 5에서 kov/curl을 제외하고 "줄 번역이 아니라 명세 추출" 전략으로 분리 서술 | 7.1-5 | 이 문서 §5, S2-21·20편 | 작음 |
+| 원칙 6을 "누수 방지가 기본, 플랫폼 능력·종료 원인별 예외를 명시"로 수정하고 `shutdown.rs`의 플랫폼별 차이를 예로 | 7.1-6 | 이 문서 §5, S1-49편 | 작음 |
+| S1-47(수명 주기)에 "종료 순서와 취소 단위" 소절 추가: Mullvad `finalize` 순서, Helix `TaskHandle`, Pumpkin 토큰, kov/curl 동기 엔진 대비 | 7.2(c) | S1-47 또는 37 | 중간(소절 추가, 편수 불변) |
+| S1-46(프로세스·스레드·async 모델)에 "백프레셔 정책" 소절: unbounded(Mullvad) vs bounded+드롭(Helix) | 7.2(b) | S1-46 | 중간(소절) |
+| S1-49(오류 복구)에 오류 모델 비교 소절: 관례가 지켜지는 곳·아닌 곳, `BinderError`의 위치 정보 | 7.2(d) | S1-49 | 작음~중간 |
+| S2-11–13(설계 이전) 중 상태 모델 편에 "enum + 선형 값 + 세대 ID" 사례로 kov/curl `ENGINE.md` 추가 | 7.2(a) | S2 설계 편 | 작음 |
 
-**위 제안 7건은 사용자 승인 후 모두 반영했다**(§5 원칙 1·5·6 문구, `detail-s1-part-6-9.md`의 37·38·40·52편, `detail-s2.md` 8편, 두 시리즈 목차 표).
+**위 제안 7건은 사용자 승인 후 모두 반영했다**(§5 원칙 1·5·6 문구, `detail-s1-part-6-9.md`의 46·47·49·60편, `detail-s2.md` 13편, 두 시리즈 목차 표).
 
 미검증으로 남은 것: 원칙 2의 강제 방식, 8·9, Zed·GPUI 계열의 UI 스레드 규칙, ntpd-rs의 패닉 선택(1차 tarball에서 `forbid(unsafe_code)`만 확인), Mullvad 관리 인터페이스의 소켓 권한. 이들은 글에서 ○로 쓴다.
 
@@ -268,7 +268,7 @@ Actix, Rocket, Leptos, AppFlowy, ArtCraft, iced, slint, Ribir, freya(웹·GUI �
 
 - **Linux:** `talpid-core/src/firewall/linux.rs`의 `apply_policy`(`145-151`)는 nftables 테이블을 `PolicyBatch`로 만들어 netlink로 한 번에 보내고(`send_and_process`, `200-222`가 시퀀스 번호별로 ACK를 검증) 뒤이어 `verify_tables`(`150`, 정의 `227`)로 적용 결과를 다시 확인한다. `Blocked` 정책은 허용 엔드포인트 규칙을 추가하고 "Important to drop DNS before allowing LAN"(`linux.rs:711`)이라는 순서 주석과 함께 DNS 차단을 LAN 허용 앞에 둔다. **트랜잭션 + 사후 검증 + 규칙 순서의 명시**가 설계 패턴이다.
 - **정리 책임:** Linux에는 `Firewall`에 `Drop` 구현이 없다(`impl Drop for Firewall`은 `firewall/windows/mod.rs:284`에만). 규칙 제거는 `reset_policy`(`linux.rs:154`)를 명시적으로 호출해야 하고 호출 위치는 `disconnected_state.rs:99`다. Windows의 `Drop`은 오히려 **끝날 때 차단을 남긴다**: `BlockingPersistent`/`BlockingUntilReboot`(`windows/mod.rs:284-298` 주석 "If the blocked policy is in effect, keep blocking after shutting down"). 부팅 초기용 `mullvad-daemon/src/early_boot_firewall.rs`도 있다.
-- **교훈(우리의 해석):** 커널이 소유한 보안 상태(방화벽 규칙)는 **프로세스가 죽어도 남아야 의미가 있다.** 그래서 `Drop`으로 자원을 정리한다는 일반 관례가 여기서는 반대다. 시리즈 1의 자원·수명 글(38편)은 "RAII가 정리해 주는 자원"과 "일부러 남기는 자원"을 구분해 써야 하고, 후자는 §7.1-6에서 본 종료 원인별 예외와 이어진다.
+- **교훈(우리의 해석):** 커널이 소유한 보안 상태(방화벽 규칙)는 **프로세스가 죽어도 남아야 의미가 있다.** 그래서 `Drop`으로 자원을 정리한다는 일반 관례가 여기서는 반대다. 시리즈 1의 자원·수명 글(47편)은 "RAII가 정리해 주는 자원"과 "일부러 남기는 자원"을 구분해 써야 하고, 후자는 §7.1-6에서 본 종료 원인별 예외와 이어진다.
 
 ### 8.3 프로세스 샌드박스 — Zed `sandbox_linux` (확인, 설계 읽음)
 
@@ -277,7 +277,7 @@ Actix, Rocket, Leptos, AppFlowy, ArtCraft, iced, slint, Ribir, freya(웹·GUI �
 - **경쟁 조건 방어:** 감독자가 `/proc/<tid>`를 읽은 뒤 행동하기 전에 `still_valid()`(`broker.rs:225-239`, `SECCOMP_IOCTL_NOTIF_ID_VALID`)로 대상이 여전히 같은 syscall에 막혀 있는지 확인한다("a recycled tid can't feed us another process's data"). 파일은 감독자가 열어 `SECCOMP_IOCTL_NOTIF_ADDFD` + `SECCOMP_ADDFD_FLAG_SEND`로 **원자적으로 대상에 주입**한다(`broker.rs:1405-1415`).
 - **한계가 코드에 명시됨:** `seccomp.rs:43-45` 주석 "Anything else that writes (e.g. `fchownat`, `setxattr`, `mknodat`) isn't trapped yet and fails against the read-only mounts. TODO: broker every write-capable path syscall." 즉 **쓰기는 일부 syscall만 중개**하고 나머지는 읽기 전용 마운트에 의존한다.
 - **테스트·규모:** `src` 8,147줄(`policy.rs` 1,588, `broker.rs` 1,451, `net.rs` 1,445), `#[test]`는 `policy.rs` 12개·`dns.rs` 2개를 확인했다. **실행해 보지 않았다.** Linux 전용(`#![cfg(target_os = "linux")]`)이라 Android·모바일에서는 해당 없음.
-- **교훈:** 같은 이름의 "샌드박스"라도 Zed(감독자가 syscall을 중개), Servo(gaol 프로필, 아래 8.6), Mullvad(없음)의 강도가 다르다. 시리즈 1 43편은 "무엇을 중개하고 무엇을 막고 무엇을 모르는가"의 3분법으로 쓴다.
+- **교훈:** 같은 이름의 "샌드박스"라도 Zed(감독자가 syscall을 중개), Servo(gaol 프로필, 아래 8.6), Mullvad(없음)의 강도가 다르다. 시리즈 1 54편은 "무엇을 중개하고 무엇을 막고 무엇을 모르는가"의 3분법으로 쓴다.
 
 ### 8.4 상주 서비스 구조 — Zed `remote_server` (확인, 일부)
 
@@ -285,7 +285,7 @@ Actix, Rocket, Leptos, AppFlowy, ArtCraft, iced, slint, Ribir, freya(웹·GUI �
 - **분리된 데몬 + 재접속 프록시:** `Run`은 pid 파일과 stdin/stdout/stderr용 **세 개의 소켓**을 받는다(`server.rs:69-80`). 클라이언트 쪽 `Proxy`(`execute_proxy`, `server.rs:909`)가 pid 파일을 확인해(`check_pid_file`, `1241`) 서버가 없으면 띄우고(`SpawnServer`) 있으면 붙으며, 다른 서버가 떠 있으면 죽인다(`kill_running_server`, `1077`). 오류 열거형 `ExecuteProxyError`(`870`)가 이 단계를 `thiserror`로 구분한다.
 - **유휴 종료:** `start_server`의 `IDLE_TIMEOUT = 10분`(`server.rs:441`)—연결이 없으면 서버가 스스로 종료한다. 이벤트는 `mpsc::unbounded`(`server.rs:443-444`)다.
 - **테스트로 고정한 장애:** `rpc_responds_when_stderr_is_blocked`, `ping_is_handled_while_stdout_is_blocked`(`server.rs:1444`, `1507`)는 **소켓 백프레셔 상황에서도 RPC가 응답해야 한다**는 요구를 `#[gpui::test]`로 재현한다(주석 "Windows did not reproduce socket backpressure").
-- **교훈:** 상주 서비스의 수명 주기(38편)는 "프로세스를 띄운다/끈다"가 아니라 **pid 파일 + 소켓 + 유휴 타이머 + 재접속**의 조합이다. 단 Zed의 `remote_server`는 모바일·TV 서비스와 직접 대응하지 않으므로 38편에서는 "구조 예"로만 쓴다.
+- **교훈:** 상주 서비스의 수명 주기(47편)는 "프로세스를 띄운다/끈다"가 아니라 **pid 파일 + 소켓 + 유휴 타이머 + 재접속**의 조합이다. 단 Zed의 `remote_server`는 모바일·TV 서비스와 직접 대응하지 않으므로 47편에서는 "구조 예"로만 쓴다.
 
 ### 8.5 UI 스레드 규칙과 테스트 — GPUI (확인)
 
@@ -308,7 +308,7 @@ Actix, Rocket, Leptos, AppFlowy, ArtCraft, iced, slint, Ribir, freya(웹·GUI �
 - **스킴 = 커널과 유저공간 서버의 계약:** `scheme/mod.rs`의 `trait KernelScheme: Send + Sync + 'static`(`mod.rs:579`)이 `kopenat`·`kfmap`·`kfunmap` 등을 정의하고 기본 구현은 `EOPNOTSUPP`를 돌려준다(**지원하지 않는 연산이 기본**). 유저공간 스킴은 `UserInner`(`scheme/user.rs:42`)가 `WaitQueue<Sqe>`로 요청을 받고 요청별 상태를 `enum State { Waiting{..., canceling}, Responded(Response), Fmap(..), Placeholder }`(`user.rs:52-62`)로 슬랩에 둔다. **`canceling` 플래그가 상태에 있다**(취소를 상태 기계에 넣은 예).
 - **규모:** 커널 크레이트 `unsafe` 764블록(약 44,000줄, code-verification.md §7.8). `scheme/`는 7,656줄.
 - **읽지 못한 것:** 스킴 요청이 유저공간 서버로 건네지는 실제 경로(`user.rs` 나머지), 스킴 간 권한 검사. 이들은 ○다.
-- **교훈:** 락 순서를 **문서·리뷰가 아니라 컴파일러가 검사**하게 만드는 사례는 시리즈 1의 동시성 편(13편)·커널 편(23·24편)에서 "락 순서 타입" 소절로 쓸 수 있다. Binder(8.x)의 스핀락+침습 리스트(§7.2)와 대조한다: 리눅스 Rust 커널은 락 레벨 타입이 없다(`rust/kernel/sync`는 읽지 않음).
+- **교훈:** 락 순서를 **문서·리뷰가 아니라 컴파일러가 검사**하게 만드는 사례는 시리즈 1의 동시성 편(17편)·커널 편(32·33편)에서 "락 순서 타입" 소절로 쓸 수 있다. Binder(8.x)의 스핀락+침습 리스트(§7.2)와 대조한다: 리눅스 Rust 커널은 락 레벨 타입이 없다(`rust/kernel/sync`는 읽지 않음).
 
 ### 8.8 패닉 정책 — ntpd-rs (확인), 저장소 구조 변화 (확인)
 
@@ -344,7 +344,7 @@ Actix, Rocket, Leptos, AppFlowy, ArtCraft, iced, slint, Ribir, freya(웹·GUI �
 | Helix | `#[test]` 444 + `tokio::test` 198 | — | — |
 | Linux `rust/kernel` | `#[test]` 51 + `Kconfig.test`, `rust/kernel/kunit.rs` | KUnit(커널 안에서 실행, 이번엔 안 돌림) | — |
 
-- **교훈:** 서비스 테스트(44편)는 "단위 / 결정적 시뮬레이션 / 실제 환경(VM) / 오라클·퍼징"의 4층으로 나누어 쓰고, 각 층의 **실행 비용과 재현성**을 비교한다(비용 수치는 측정하지 않았다).
+- **교훈:** 서비스 테스트(55편)는 "단위 / 결정적 시뮬레이션 / 실제 환경(VM) / 오라클·퍼징"의 4층으로 나누어 쓰고, 각 층의 **실행 비용과 재현성**을 비교한다(비용 수치는 측정하지 않았다).
 
 ### 8.11 반복 관찰: "불변식을 타입으로" 모음 (확인)
 

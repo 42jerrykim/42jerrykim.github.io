@@ -2,7 +2,7 @@
 
 목차([series-1-rust-programming.md](series-1-rust-programming.md))와 상세 목차에서 옮긴 근거 ID, 확인 기록, 집필 주의다. 근거 ID는 [sources.md](sources.md)를 본다. 아래 문장은 옮기기 전 원문 그대로이며, 상세 문서의 현재 문장과 다르면 사실 확인에는 이 문서를, 구성에는 상세 문서를 따른다.
 
-**편 번호 주의:** 제목의 번호는 현재 번호지만, 아래 원문 속 "NN편"·"S1-NN"은 57편 체계의 번호다. [history.md](history.md)의 대응표로 읽는다.
+**편 번호:** 2026-12-21에 이 문서의 편 번호를 현재 번호로 바꿨다. 다만 "신규", "분할", "재구성", "이전 제목"처럼 그때의 변경을 적은 줄은 당시 번호 그대로 두었다. 대응표는 [history.md](history.md)에 있다.
 
 ## 전체에 걸친 메모
 
@@ -29,26 +29,26 @@
 ### 설계 분석 반영 (Part 4~5)
 
 사례별 설계 근거는 [case-design-analysis.md](case-design-analysis.md)를 본다.
-- **S1-26~29 (커널 Rust):** Binder의 경계 설계를 예제 골격으로 쓴다. binderfs는 C로 남기고 본체만 Rust, 호출 대상 서브시스템은 추상화(abstractions)+C 헬퍼+bindings 3층, 소유권을 포인터 타입(`Arc`·`Option`)에 담는 방식, 마지막 패치에서 C를 삭제하는 교체 순서(§1).
-- **S1-28:** 꼬리 지연·tracepoint 사실상 API·KASLR/CFI/PGO·vendor hook 한계를 "무엇이 어려웠나" 절로(§1). RFC의 벤치(평균 −2~+1.4%, 64 KB에서 3–5% 느림)는 저자 측정이라고 표기.
-- **S1-30~33 (Android):** 상호운용은 "FFI 경계에 집중", bindgen·cxx·AIDL 네이티브의 역할 분담, 타입 커버리지 81~90% 분석 방법, 함정(오버로딩·`std::string` 값 전달·HIDL)을 쓴다(§3).
+- **S1-31~34 (커널 Rust):** Binder의 경계 설계를 예제 골격으로 쓴다. binderfs는 C로 남기고 본체만 Rust, 호출 대상 서브시스템은 추상화(abstractions)+C 헬퍼+bindings 3층, 소유권을 포인터 타입(`Arc`·`Option`)에 담는 방식, 마지막 패치에서 C를 삭제하는 교체 순서(§1).
+- **S1-33:** 꼬리 지연·tracepoint 사실상 API·KASLR/CFI/PGO·vendor hook 한계를 "무엇이 어려웠나" 절로(§1). RFC의 벤치(평균 −2~+1.4%, 64 KB에서 3–5% 느림)는 저자 측정이라고 표기.
+- **S1-35~38 (Android):** 상호운용은 "FFI 경계에 집중", bindgen·cxx·AIDL 네이티브의 역할 분담, 타입 커버리지 81~90% 분석 방법, 함정(오버로딩·`std::string` 값 전달·HIDL)을 쓴다(§3).
 
 ### 설계 분석 반영 (Part 6~9)
 
 근거: [case-design-analysis.md](case-design-analysis.md). 직접 빌드·실행한 사례는 없다.
-- **S1-34·22~25 (펌웨어):** pvmfw의 설정 데이터 덧붙임 구조, 입력 비신뢰 검증, 페이지 테이블·MMIO가 만드는 `unsafe`, 바이너리 약 2배 크기와 저자의 해명(§2).
-- **S1-38:** gst-plugin-rs의 플러그인별 크레이트·cargo-c 빌드(§8.4)와 webOS Rust GStreamer 발표(초록만, G4)를 함께 다룬다.
-- **S1-41~48 (플랫폼 서비스):** ntpd-rs의 순수 프로토콜 크레이트 + OS 접점에만 unsafe, 잘못된 상태에서는 시계를 틀리게 돌리느니 중단하는 선택(D2·D6); rscode·fresh의 "UI 스레드는 기다리지 않고 메시지로 회수"(D1); Xi의 프로세스 분리 실패 교훈(§8.2). 편집기 사례는 서비스 설계 비유임을 밝힌다.
-- **S1-49~51 (모바일 SDK):** Bitwarden 4계층 크레이트와 도메인 오류 열거형을 경계에서 한 번 변환, matrix-rust-sdk가 UniFFI 비동기를 직접 기여한 점, Mux의 UniFFI 없는 3중 바인딩, libsignal의 생성형 브리지(§4).
-- **S1-53 (성능):** zlib-rs의 다중 버전 디스패치·fallthrough 부재·LLVM 플래그, rav1d 최적화 기법(사전 슬라이싱 등)(§5, §8.3).
+- **S1-39·27~30 (펌웨어):** pvmfw의 설정 데이터 덧붙임 구조, 입력 비신뢰 검증, 페이지 테이블·MMIO가 만드는 `unsafe`, 바이너리 약 2배 크기와 저자의 해명(§2).
+- **S1-43:** gst-plugin-rs의 플러그인별 크레이트·cargo-c 빌드(§8.4)와 webOS Rust GStreamer 발표(초록만, G4)를 함께 다룬다.
+- **S1-46~51·54·55 (플랫폼 서비스):** ntpd-rs의 순수 프로토콜 크레이트 + OS 접점에만 unsafe, 잘못된 상태에서는 시계를 틀리게 돌리느니 중단하는 선택(D2·D6); rscode·fresh의 "UI 스레드는 기다리지 않고 메시지로 회수"(D1); Xi의 프로세스 분리 실패 교훈(§8.2). 편집기 사례는 서비스 설계 비유임을 밝힌다.
+- **S1-56~58 (모바일 SDK):** Bitwarden 4계층 크레이트와 도메인 오류 열거형을 경계에서 한 번 변환, matrix-rust-sdk가 UniFFI 비동기를 직접 기여한 점, Mux의 UniFFI 없는 3중 바인딩, libsignal의 생성형 브리지(§4).
+- **S1-26 (성능):** zlib-rs의 다중 버전 디스패치·fallthrough 부재·LLVM 플래그, rav1d 최적화 기법(사전 슬라이싱 등)(§5, §8.3).
 
 ### 승인된 보강 (2026-12-17, 3차 조사 반영)
 
 - **신규:** 55편(공개 Rust 프로젝트의 구조 읽기), 캡스톤은 56편으로 이동.
-- **S1-41~48:** Mullvad(채널로 메시지를 주고받는 태스크 구조, `self: Box<Self>`를 소비하는 터널 상태 기계. "액터 프레임워크"는 쓰지 않음. fail-closed는 `allow_lan`·허용 호스트 예외가 있고 Android는 경로가 다름 (2026-12-17 소스 확인, code-verification.md §7.1), Tauri(코어가 신뢰 경계), OpenShell(계층별 강제, 생성 시 고정 vs 런타임 변경, 자격 증명 자리표시자), ntpd-rs [N22][N23][N32].
-- **S1-21:** Wasmer·MXC(교체 가능한 격리·컴파일 백엔드), Tree-sitter(C 코어 + Rust 도구), Monty(인터프리터 격리), rhwp(WASM), Pumpkin(`libloading` 플러그인) [N27][N28][N32][N33].
-- **S1-53:** uv(설계 vs 언어), Polars(락 없는 병렬), zlib-rs, Pumpkin의 Tokio+Rayon 경계 [N26][N33].
-- **S1-49~51:** Uzu(한 Rust 코어 + uniffi-rs·pyo3·napi-rs, `cargo tools`로 다중 언어 빌드 일원화) [N31].
+- **S1-46~51·54·55:** Mullvad(채널로 메시지를 주고받는 태스크 구조, `self: Box<Self>`를 소비하는 터널 상태 기계. "액터 프레임워크"는 쓰지 않음. fail-closed는 `allow_lan`·허용 호스트 예외가 있고 Android는 경로가 다름 (2026-12-17 소스 확인, code-verification.md §7.1), Tauri(코어가 신뢰 경계), OpenShell(계층별 강제, 생성 시 고정 vs 런타임 변경, 자격 증명 자리표시자), ntpd-rs [N22][N23][N32].
+- **S1-24:** Wasmer·MXC(교체 가능한 격리·컴파일 백엔드), Tree-sitter(C 코어 + Rust 도구), Monty(인터프리터 격리), rhwp(WASM), Pumpkin(`libloading` 플러그인) [N27][N28][N32][N33].
+- **S1-26:** uv(설계 vs 언어), Polars(락 없는 병렬), zlib-rs, Pumpkin의 Tokio+Rayon 경계 [N26][N33].
+- **S1-56~58:** Uzu(한 Rust 코어 + uniffi-rs·pyo3·napi-rs, `cargo tools`로 다중 언어 빌드 일원화) [N31].
 
 ## 편별
 
@@ -59,7 +59,7 @@
 ### 01 `toolchain-and-cargo`
 
 - **근거 ID(목차):** [L4][A2]
-- **예제·사례:** 같은 `hello`를 gcc/clang과 Cargo로 빌드해 비교, 호스트와 aarch64 타깃 빌드. 사례는 AOSP가 Cargo 대신 Soong을 쓰는 이유(예고만, 30편에서 상세) [A2].
+- **예제·사례:** 같은 `hello`를 gcc/clang과 Cargo로 빌드해 비교, 호스트와 aarch64 타깃 빌드. 사례는 AOSP가 Cargo 대신 Soong을 쓰는 이유(예고만, 35편에서 상세) [A2].
 
 ### 02 `types-and-control-flow`
 
@@ -153,7 +153,7 @@
 - **근거 사례(survey-v2.md §4, §7.7, §9; 수치는 정규식 근사이므로 본문에서는 집필 시 재집계):**
   - **문서로 의무화:** Tock의 Safety 주석 규칙(원래 `CodeReview.md`, 2026-12-09 `UnsafeCode.md`로 분리)은 모든 `unsafe`에 Safety 주석을 요구(MUST)하고 선언·트레이트 구현·블록별 템플릿을 준다. Linux `Documentation/rust/coding-guidelines.rst`는 `// SAFETY:` 주석 의무를 서술하고 `# Safety` 섹션(호출자·구현자 계약)과 구분하며, 최상위 `Makefile:509`가 `-Wclippy::undocumented_unsafe_blocks`를 켠다. `rust/kernel`은 `// SAFETY` 2,309줄 대 `unsafe {` 1,926줄(근사). Chromium HEAD `docs/rust/unsafe.md`는 `allow_unsafe = true` 옵트인과 `SAFETY:` 주석을 요구하고 안전 주석 강제 clippy 린트는 계획 단계로 적는다(별도 승인 그룹은 없음, 확인일 2026-12-19).
   - **구조로 격리:** Tock 캡슐 크레이트(`core`, `extra` 등)는 `#![forbid(unsafe_code)]`이고 `unsafe`는 커널 쪽에 모은다. 민감 연산은 `unsafe trait` 능력 토큰(12종, 2018-06 `unsafe fn`을 대체)을 인자로 받게 해 "권한"을 타입으로 표현한다(survey-v2 §13.1).
-  - **전면 배제:** linkerd2-proxy는 93k줄에 `forbid(unsafe_code)` 파일 70개. (18편의 bat·tokei는 "자체 코드 0"의 소규모 사례이며 의존성의 `unsafe`는 별개다.)
+  - **전면 배제:** linkerd2-proxy는 93k줄에 `forbid(unsafe_code)` 파일 70개. (21편의 bat·tokei는 "자체 코드 0"의 소규모 사례이며 의존성의 `unsafe`는 별개다.)
   - **경계 문서화와 미완 인정:** wasmtime은 `wasmtime` 크레이트를 "거의 100% 안전한 API"로 설명하면서 내부 크레이트 간 안전/비안전 경계는 "잘 정의되지 않았다"고 문서가 인정한다(`docs/contributing-architecture.md`).
   - **주석 준수의 실제:** keystore2는 `// SAFETY` 19줄 대 `unsafe {` 140줄, AVF는 396 대 394(근사). 정책이 있어도 준수율은 프로젝트마다 다르다는 관찰로만 쓰고 우열 비교는 하지 않는다.
 
@@ -217,7 +217,7 @@
 - **근거 ID(목차):** [K1][K2][K3]
 - **다룰 내용:** Android Binder 드라이버를 C에서 Rust로 재작성한 5년+의 경과와 설계 교훈. 동기(Binder가 취약점 밀도가 높은 구성요소이고 알려진 취약점의 절반 이상이 use-after-free였다는 발표 내용), Rust 설계의 이점(소유권이 타입으로 드러나고 오류 경로 정리가 자동화됨), 결과(성능 C와 동등, 크기 비슷, `unsafe`는 binderfs 연동·workqueue 추상화에 집중이라는 발표 요약 [K8]. 단 2026-12-17 소스 확인에서 binderfs는 C로 남아 있고 `unsafe` 최다 파일은 `page_range.rs`였다. 본문은 발표 요약과 소스 확인을 구분해 쓴다. code-verification.md §7.2). 그리고 실제 전환의 어려움: 처리량보다 꼬리 지연이 문제였고(같은 알고리즘인데 락 처리 차이로 지연 증가 → 스핀락 전환·락 밖으로 작업 이동), tracepoint가 사실상 API가 되어 보존해야 했으며, KASLR·CFI·PGO와의 호환, 일부 벤더 훅 재현 불가로 벤더가 C를 유지하는 문제 [K9].
 - **설명 순서:** Binder의 역할과 규모 → 재작성 동기 → 설계(소유권·오류 경로·`unsafe` 위치) → **비 async 동시성 절**(아래) → 성능 이슈(꼬리 지연) → 호환성 문제(tracepoint·벤더 훅) → 배포 정책(신규 기능은 Rust에만, 7.4가 Rust Binder를 요구하는 첫 버전, 오래된 안정 커널은 C 유지) → "논리 오류는 Rust도 막지 못한다"(발표 중 발견된 Rust 버전 버그 사례) [K8][K1][K2].
-- **추가 절 "비 async 동시성: 스핀락·침습적 리스트·대기 큐"(2026-12-17 추가, 근거 code-verification.md §7.2):** 커널 드라이버는 async/await가 아니라 락으로 보호한 구조체와 대기 큐로 동시성을 다룬다는 점을 Binder 소스로 설명한다. 읽을 부분: (1) `process.rs:456` `inner: SpinLock<ProcessInner>`와 `ProcessInner`(`process.rs:116`)의 `RBTree`·`List` 필드, 락 안에서만 상태에 접근시키는 구조. (2) `ListArc`(침습적 리스트 + 참조 카운트, `node.rs`·`process.rs`·`thread.rs`에서 사용)가 "한 객체가 동시에 한 리스트에만 속한다"는 불변식을 타입으로 강제하는 방식. (3) `thread.rs`의 `CondVar`로 일을 기다리는 구조. (4) `error.rs`의 `BinderError`가 errno 대신 BR_* 응답 코드를 싣고 `#[track_caller]`로 발생 위치를 담는 설계. 대비로 17편의 일반 Rust async 모델(`Future`, 실행기)과 무엇이 다른지(블로킹 허용 여부, 할당 실패 처리, 락 순서)를 표로 정리한다. 이 절은 본문 분량이 늘어 편이 길어지면 28편 안에서 소절로 두고, 독립 편으로는 분리하지 않는다.
+- **추가 절 "비 async 동시성: 스핀락·침습적 리스트·대기 큐"(2026-12-17 추가, 근거 code-verification.md §7.2):** 커널 드라이버는 async/await가 아니라 락으로 보호한 구조체와 대기 큐로 동시성을 다룬다는 점을 Binder 소스로 설명한다. 읽을 부분: (1) `process.rs:456` `inner: SpinLock<ProcessInner>`와 `ProcessInner`(`process.rs:116`)의 `RBTree`·`List` 필드, 락 안에서만 상태에 접근시키는 구조. (2) `ListArc`(침습적 리스트 + 참조 카운트, `node.rs`·`process.rs`·`thread.rs`에서 사용)가 "한 객체가 동시에 한 리스트에만 속한다"는 불변식을 타입으로 강제하는 방식. (3) `thread.rs`의 `CondVar`로 일을 기다리는 구조. (4) `error.rs`의 `BinderError`가 errno 대신 BR_* 응답 코드를 싣고 `#[track_caller]`로 발생 위치를 담는 설계. 대비로 19편의 일반 Rust async 모델(`Future`, 실행기)과 무엇이 다른지(블로킹 허용 여부, 할당 실패 처리, 락 순서)를 표로 정리한다. 이 절은 본문 분량이 늘어 편이 길어지면 33편 안에서 소절로 두고, 독립 편으로는 분리하지 않는다.
 - **추가 절 검증:** 소스 인용은 해시 `db76e4b`(2026-12-16) 기준 줄 번호이므로 집필 시 최신 mainline에서 줄 번호를 다시 확인한다. 미니 예제는 호스트에서 `Mutex<Inner>` + 침습적 리스트 모사로 만들고 "커널에서 실행한 것이 아님"을 표기한다. 커널 Binder 자체는 빌드·실행하지 않았다.
 - **추가(2026-12-17, 근거 rust-architect-lessons.md §8.7):** 락 순서 대조: Redox 커널은 락 레벨을 타입으로 검사(`sync/ordered.rs`)하지만 Linux `rust/kernel/sync`에는 파일 목록 기준으로 컴파일 시간 락 레벨 타입이 보이지 않고(`lockdep.rs`·`locked_by.rs`·`LockClassKey`만 확인, 내용은 미확인) Binder는 락 순서를 주석 규약(`page_range.rs:8-12`: mmap 락 → 스핀락 → LRU 스핀락, shrinker는 trylock)으로 두고 런타임 lockdep에 맡긴다. 노드 데이터는 소유 프로세스의 락으로 보호하는 `LockedBy<NodeInner, ProcessInner>`(`node.rs:207`)다. 대조는 "Redox: 타입으로 강제" 대 "Binder: 주석 + 런타임 lockdep"로 쓴다(근거 architecture-matrix.md §3). Redox의 `State::Waiting{canceling}`(`scheme/user.rs:52-62`)처럼 취소를 요청 상태에 넣는 설계도 비교 소재다.
 
@@ -379,7 +379,7 @@
 - **이전 제목:** 54. 공급망과 크레이트 거버넌스 (`supply-chain-and-crate-governance`) — [유지 확정]
 - **다룰 내용(현재 안):** 크레이트 선택 기준, `cargo-audit/deny/vet`, 의존성 수 관리, Android의 크레이트 반입 정책과 비교.
 - **예제·사례:** 정책 파일 적용 CI. 출처 [C9][P3][A2].
-- **메모:** 시리즈 2 38편과 겹치므로 54편은 "도구·정책 설명"을 시리즈 2 38편에 위임하고, 모바일·TV 플랫폼 개발자 관점(크레이트 크기·AOSP 반입 정책 비교·서비스 단말의 의존성 예산)에 집중하도록 범위를 좁힌다.
+- **메모:** 시리즈 2 39편과 겹치므로 59편은 "도구·정책 설명"을 시리즈 2 39편에 위임하고, 모바일·TV 플랫폼 개발자 관점(크레이트 크기·AOSP 반입 정책 비교·서비스 단말의 의존성 예산)에 집중하도록 범위를 좁힌다.
 
 ### 60 `reading-public-rust-architectures`
 

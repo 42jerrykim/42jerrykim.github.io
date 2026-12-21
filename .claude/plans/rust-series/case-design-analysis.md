@@ -23,7 +23,7 @@
 - **어려웠던 것(2026):** 5년 이상. 처리량이 아니라 **꼬리 지연**이 문제였다(프레임 예산 16 ms를 넘긴 우선순위 역전 사례). 알고리즘이 같았는데 락 처리 차이로 지연이 달라, 락 밖으로 작업을 빼고 스핀락으로 바꿨다(C는 이미 스핀락이어서 Rust가 의도적으로 다르게 가다가 되돌린 셈). 작은 C 함수 호출 경계가 병목이었고 Rust로 옮기면 코드가 중복된다. tracepoint가 사실상 API가 되어 복제해야 했고, 내부 참조 카운트 값이 달라져 그 값을 읽던 클라이언트가 깨졌다. KASLR·CFI·PGO와 함께 동작해야 했고 vendor hook을 Rust에서 재현하지 못해 일부 벤더는 C에 남는다. 추상화 유지보수는 Rust 기술이 부족한 개발자 문제로 남는다. 논리 오류는 여전히 가능(양쪽에 영향을 준 버그가 학회 중 발견됨).
 - **포기·유예:** binderfs, 일부 디버그 기능(상류 제출 전 추가 계획), XArray.
 - **출처에 없음:** 락 계층의 상세 설계, 범위 할당기 내부, CI 구성. 커널 소스(`drivers/android/binder/`)를 직접 읽어야 하며 이번에는 목록만 확인했다(○).
-- **쓰는 편:** S1-22~25(커널 Rust), S1-24, S2-20, S2-29.
+- **쓰는 편:** S1-31~34(커널 Rust), S1-33, S2-24, S2-31.
 
 ## 2. pVM 펌웨어(pvmfw)와 Android의 베어메탈 Rust
 
@@ -36,7 +36,7 @@
 - **크기:** Rust 펌웨어 바이너리가 C의 약 두 배(저자는 부트 체인 전체로는 구성요소를 줄여 비슷했다고 설명). 크기가 중요하면 의존성 선택, 문자열 포맷팅 회피, 크기 최적화가 필요.
 - **지원 한계:** Arm·RISC-V는 양호, Hexagon DSP 같은 코어는 뒤처진다. Trusty는 Rust TA를 지원하고 KeyMint 참조 TA가 Rust다.
 - **출처에 없음:** pvmfw의 `no_std`·할당기 세부, QEMU 테스트 구성. README는 개발 워크플로(pvmfw-tool, run-microdroid --protected)만 설명한다.
-- **쓰는 편:** S1-18~21(베어메탈, 축소), S1-30, S2-31.
+- **쓰는 편:** S1-27~30(베어메탈, 축소), S1-39, S2-33.
 
 ## 3. Android의 Rust/C++ 상호운용 설계
 
@@ -47,7 +47,7 @@
 - **분석 방법:** 상위 라이브러리의 `objdump` 미정의 심볼로 필요한 타입을 조사했다. 상위 10개 라이브러리의 타입 81%가 처음 세 범주, 87%가 네 범주까지 포함(모듈 88%/90%). 헤더 전용 함수는 이 분석에 잡히지 않는다.
 - **함정:** `std::string` 값 전달은 cxx 미지원, 메서드 오버로딩은 bindgen·cxx 모두 약해 StatsD는 수작업 인터페이스를 만들었다. mutex·`native_handle`·`std::locale&`는 의도적으로 미지원, HIDL 미지원(AIDL로 이전). 수작업 C 래퍼가 최후 수단(profcollectd).
 - **빌드 패턴:** Soong 모듈 유형 `rust_binary`/`rust_library`/`rust_ffi`/`rust_ffi_shared`/`aidl_interface`. 로깅은 `liblogger`+`log` 매크로로 logcat 출력. JNI는 `jni` 크레이트와 `rust_ffi_shared`. cxx는 `cxxbridge`를 `genrule`로 두 번(소스·헤더) 돌려 `cc_library_static`에 묶고 `static_libs`로 연결. AIDL Rust 백엔드는 `backend.rust.enabled: true`이며 기본값이 아니다. 비동기는 tokio 변형이 있고 `join_thread_pool` 주위에 `block_in_place`가 필요하다(중첩 `block_on` 패닉 방지).
-- **쓰는 편:** S1-26~29, S1-48, S2-23~28.
+- **쓰는 편:** S1-35~38, S1-24, S2-25~30.
 
 ## 4. 모바일 SDK: Bitwarden, Fullstory, Mux, matrix-rust-sdk, libsignal
 
@@ -73,7 +73,7 @@
 ### Fullstory — [Rust at Fullstory Part 2](https://www.fullstory.com/blog/rust-at-fullstory-part-2-mobile-sdk/) ✔(이전 라운드)
 - `shared-core`/`shared-android`/`shared-ios`/`shared-mock` 분할, tokio 대신 futures ThreadPool.
 
-**모바일 SDK 공통 교훈:** 경계를 얇게(코어 소유·플랫폼 통합은 클라이언트), 오류는 도메인 열거형으로 감싸 경계에서 한 번 변환, 비동기와 콜백은 바인딩 도구의 성숙도에 좌우(matrix가 직접 기여한 이유), 바인딩 코드는 생성하거나 래퍼로 감싼다. 쓰는 편: S1-45~47, S2-30.
+**모바일 SDK 공통 교훈:** 경계를 얇게(코어 소유·플랫폼 통합은 클라이언트), 오류는 도메인 열거형으로 감싸 경계에서 한 번 변환, 비동기와 콜백은 바인딩 도구의 성숙도에 좌우(matrix가 직접 기여한 이유), 바인딩 코드는 생성하거나 래퍼로 감싼다. 쓰는 편: S1-56~58, S2-32.
 
 ## 5. 재작성 사례: rav1d, rust-coreutils(uutils), curl+hyper
 
@@ -84,7 +84,7 @@
 - **검증:** 기존 dav1d 테스트를 매 커밋 CI로 실행, 디버그 빌드의 대여 추적. 차분 테스트·적합성 결과는 글에 없다.
 - **공수:** 추정 약 7인월, 실제 20인월 이상(3명). 성능은 약 6% 느림.
 - **성능 원인(상세):** 초기 변환본이 3.8% 느렸다. 경계 검사는 1% 미만, 명령 수는 7% 더 많음. 패닉 경로가 큰 함수의 스택 사용을 키워 스필·분기 예측 실패를 유발(패닉 하나를 없애 `decode_coefs` 스택 296→232 바이트). 해법: 루프 전 사전 슬라이싱, 범위 타입+`assert_unchecked`, 오류 경로를 `#[inline(never)]` 함수로, `MaybeUninit`·`alloc_zeroed`, `try_lock`, 어셈블리 디스패치는 열거형 match보다 함수 포인터가 빨라 유지. 최대 약 11%→6% 미만.
-- **쓰는 편:** S2-16(미디어 컴포넌트 재작성), S2-32(c2rust), S2-37.
+- **쓰는 편:** S2-18(미디어 컴포넌트 재작성), S2-34(c2rust), S2-39.
 
 ### rust-coreutils (uutils) — [논문 "Rust Coreutils" (arXiv 2608.07135)](https://arxiv.org/pdf/2608.07135) ✔
 - **경계·구조:** 유틸리티당 패키지 102개 + 공용 `uucore`(파일시스템·로케일·프로세스·오류). 정적 링크로 100개 이상 중복을 피하려고 BusyBox식 멀티콜 바이너리가 `argv[0]`으로 분기: 설치 크기 172 MiB→14 MiB(GNU 6.7 MiB).
@@ -93,13 +93,13 @@
 - **공급망:** 런타임 외부 크레이트 110개(개발 포함 213) 대 GNU의 개발 도구 약 15개. 의존성 심사와 방치 크레이트 포크로 대응.
 - **동기:** 논문은 GNU coreutils CVE 11건 중 메모리 안전 버그가 2건뿐이라고 밝히며 메모리 안전이 원래 동기가 아니라고 한다. 감사 결과(113건)는 이 논문에 없고 이전 라운드의 2차 출처(SWAC)에서만 나온 숫자이므로 S2에서 "논문이 아닌 2차 출처의 주장"으로 구분해 표기한다. 또 "Ubuntu 감사에서 113건"은 논문에서 확인되지 않았다.
 - **미대체:** GNU가 기준이며 diffutils·findutils·sed가 다음 대상. Ubuntu는 기기별로 GNU로 되돌리는 스위치를 유지.
-- **쓰는 편:** S2-20, S2-37, S2-38.
+- **쓰는 편:** S2-24, S2-39, S2-40.
 
 ### curl + hyper — [dropping hyper](https://daniel.haxx.se/blog/2024/12/21/dropping-hyper/) ✔
 - **경계:** libcurl(C)과 hyper(Rust) 사이에 C 바인딩 접착 계층, 선택식 HTTP/1 백엔드(libcurl이 네이티브 대신 쓸 수 있음). 테스트 스위트는 백엔드와 무관하게 "거의 전부" 동일하게 돌았다(백엔드 교체 가능성의 증거).
 - **실패:** 처음 95%는 쉬웠고 마지막 몇 %의 마찰이 컸다. 사용자 수요 없음, C와 Rust를 모두 아는 개발자 부족, 유지 비용. 2024-12-21 제거, 8.12.0에 없음. 부수 효과로 HTTP 파싱이 더 엄격해졌고 hyper도 피드백을 받았다. rustls(TLS)·quiche(QUIC)는 실험 백엔드로 남았다(내부 API가 더 깔끔하다고 설명).
 - **출처에 없음:** 접착 계층·빌드·CI 상세(2020년 글 "rust-in-curl-with-hyper"에 있을 수 있음 ○).
-- **교훈:** 점진 전환의 마지막 5%와 인력 시장·수요가 기술보다 먼저 막는다. 쓰는 편: S2-02, S2-05, S2-33.
+- **교훈:** 점진 전환의 마지막 5%와 인력 시장·수요가 기술보다 먼저 막는다. 쓰는 편: S2-02, S2-05, S2-35.
 
 ---
 
@@ -114,7 +114,7 @@
 | 대상 | 이유 | 대체 |
 |---|---|---|
 | 커널 소스 `drivers/android/binder/` 구조 | 이번에는 검색 결과 목록(git.zx2c4.com 미러)만 확인 | 집필 단계에서 저장소를 직접 읽는다 |
-| Rust-for-Linux 문서(RFL) | 미독 | S1-22~23 집필 시 |
+| Rust-for-Linux 문서(RFL) | 미독 | S1-31·32 집필 시 |
 | matrix-rust-sdk의 비동기 런타임 | 슬라이드에 이름 없음 | 소스 확인 필요 |
 | libsignal 브리지 내부, swift/README | README 수준만 | 소스 확인 필요 |
 | Bitwarden 비동기·테스트·버전 규칙 | 하위 페이지 미독 | 해당 하위 페이지 |
@@ -133,23 +133,23 @@ Jerry가 준 예시 [rokartur/rscode](https://github.com/rokartur/rscode)부터 
 - **프로세스·스레드:** 한 프로세스가 모든 창을 소유하고 창마다 자식 프로세스(Bun 확장 호스트, pty별 셸, 검색당 ripgrep, 웹뷰). 규칙은 "GPUI 메인 스레드는 다른 프로세스를 기다리지 않는다". 호스트 연결은 전용 `exthost-session` 스레드가 소유하고, 결과는 채널·`cx.spawn`으로 메인에 돌려준다. 락은 짧게, await·호스트 호출 중에는 잡지 않는다.
 - **경계(IPC):** 확장 호스트와 Unix 소켓 + 업스트림 프레임·RPC 프로토콜. 호출은 세션 스레드 직접 응답 / 메인으로 전달 / 메인이 문서 상태를 읽을 때까지 차단의 세 경로. 송신은 워크벤치 순서대로 큐잉. 위치는 내부 char, 호스트 경계에서 UTF-16.
 - **오류·테스트:** `anyhow::Result` 또는 크레이트별 오류, 있을 수 없는 값은 기본값으로 숨기지 않고 바로 써서 테스트가 실패하게 한다. 이식된 모듈은 업스트림 테스트 이름을 유지, 버그 수정에는 실패하는 테스트를 요구, `ledger`로 진행 상태를 검사하는 CI(`cargo test --workspace`를 macOS arm64·Linux x64/arm64에서).
-- **쓰는 편:** S2-11(경계·모듈 설계), S2-16, S2-17(원본을 오라클로 삼는 검증), S1-37~44(프로세스 모델).
+- **쓰는 편:** S2-10(경계·모듈 설계), S2-18, S2-21(원본을 오라클로 삼는 검증), S1-46~51·54·55(프로세스 모델).
 
 ### 8.2 편집기: Helix, Zed, Xi, fresh
 - **Helix** ✔([architecture.md](https://git.bendn.org/helix/plain/docs/architecture.md?h=v0.0.5), 구버전 v0.0.5 문서): 6개 크레이트(core·syntax·lsp·view·term·tui). core는 CodeMirror 6 기반의 함수형 편집 원시, 대부분의 연산이 새 복사본을 반환. 버퍼는 ropey `Rope`(복제가 싸서 스냅샷이 쉬움), 편집은 OT식 `Transaction`(역변환으로 undo, 선택·마크 위치 보정). 비동기 모델은 이 문서에 없음.
 - **Zed** ✔([rope/SumTree](https://zed.dev/blog/zed-decoded-rope-sumtree)): 버퍼는 B+ 트리 SumTree 위의 Rope. 요약값이 합산되어 오프셋·행·UTF-16을 O(log n)에 탐색. 동시 접근이 필수 요건이라 영속·copy-on-write 트리와 `Arc` 참조 카운트로 스냅샷이 참조 카운트 증가일 뿐이며, 편집마다 스냅샷을 백그라운드 스레드의 Tree-sitter 재파싱에 넘긴다.
-- **Xi 회고** ✔([Raph Levien, 2020](https://raphlinus.github.io/xi/2020/06/27/xi-retrospective.html)): **프론트엔드·코어 프로세스 분리는 실패**(비동기 IPC 때문에 줄바꿈·스크롤·갱신 경쟁이 어려웠고 스크롤에만 수개월), 비동기는 "복잡도 승수". 구문 강조용 플러그인 프로세스는 성공. JSON-RPC는 마찰(serde가 바이너리를 키움). 모놀리식이 커뮤니티 기여에 유리할 수 있다는 교훈. 이 글은 **프로세스 경계를 긋는 설계의 실패 사례**로 S1-37, S2-10에 쓴다.
+- **Xi 회고** ✔([Raph Levien, 2020](https://raphlinus.github.io/xi/2020/06/27/xi-retrospective.html)): **프론트엔드·코어 프로세스 분리는 실패**(비동기 IPC 때문에 줄바꿈·스크롤·갱신 경쟁이 어려웠고 스크롤에만 수개월), 비동기는 "복잡도 승수". 구문 강조용 플러그인 프로세스는 성공. JSON-RPC는 마찰(serde가 바이너리를 키움). 모놀리식이 커뮤니티 기여에 유리할 수 있다는 교훈. 이 글은 **프로세스 경계를 긋는 설계의 실패 사례**로 S1-46, S2-15에 쓴다.
 - **fresh** ✔([ARCHITECTURE.md 0.1.56](https://docs.rs/crate/fresh-editor/0.1.56/source/docs/ARCHITECTURE.md)): 메인 스레드가 입력·프레임·상태·렌더링을 맡고 Tokio가 LSP·파일·PTY I/O를 맡아 매 루프마다 `process_async_messages`로 결과를 회수. TypeScript 플러그인은 별도 스레드에서 훅을 큐로 받고 `PluginCommand`로 되돌려 효과가 한 프레임 늦을 수 있음. 오류·테스트는 문서에 없음.
-- 공통 교훈: **UI 스레드는 기다리지 않고 결과는 메시지로 회수**(rscode·fresh), **스냅샷이 싼 불변 자료구조**(Helix·Zed), **프로세스 분리는 비용이 크다**(Xi). TV·모바일 UI 서비스 설계(S1-37~39)에 대응.
+- 공통 교훈: **UI 스레드는 기다리지 않고 결과는 메시지로 회수**(rscode·fresh), **스냅샷이 싼 불변 자료구조**(Helix·Zed), **프로세스 분리는 비용이 크다**(Xi). TV·모바일 UI 서비스 설계(S1-46~48)에 대응.
 
 ### 8.3 C/C++ 시스템 도구를 Rust로 다시 쓴 것
-- **sudo-rs** ✔([Three years of Rusty sudo](https://trifectatech.org/blog/three-years-of-rusty-sudo/)): 기능을 의도적으로 줄여(LDAP·원격 로그·메일·세션 재생 제외) 공격면을 줄였고 포함 기준을 CONTRIBUTING에 문서화. 권한 전환은 클로저 기반 헬퍼로 오류 검사를 일관되게. 요청한 감사에서 상대 경로 순회가 나와 원본과 함께 타임스탬프 파일을 재설계(sudo 1.9.15·sudo-rs 0.2.1). 다른 권고 4건 중 CVE-2025-64517(부분 인증 우회)을 저자들이 "Rust는 만능이 아니다"의 예로 든다. 교훈: **재작성은 기능 범위를 다시 정하는 기회**이고 메모리 안전 말고도 로직 버그가 있다. 배포판 교체(Debian·Fedora·Arch)는 여전히 어렵다. 쓰는 편: S2-05~06(범위), S2-20.
-- **ntpd-rs** ✔([Prossimo 글](https://www.memorysafety.org/blog/memory-safe-ntp/), [감사 보고](https://tweedegolf.nl/en/blog/94/report-ntp-security-audit/)): 프로토콜 로직을 `ntp-proto`에 **순수 함수**로 분리(네트워크·시계 변경 없음 → 테스트 용이), `unsafe`는 OS와 닿는 곳(UDP 소켓 설정·시계 조정)에만 두고 안전 인터페이스로 감쌌다. 시스템 계층은 tokio·clap. 원본(ntpd·chrony)을 포팅하지 않고 **명세만으로** 구현했고 명세를 코드로 옮기는 일이 예상보다 어려웠다. 2023년 감사(Radically Open Security, NLnet 지원): 심각한 문제 없음, 대부분 DoS(`unwrap`, 도달 불가로 여긴 설정 조합), IPv6 속도 제한이 약함. **잘못된 상태에서는 시계를 잘못 돌리기보다 패닉(중단)하는 쪽을 의도적으로 선택**. 키 자료는 `zeroize`로 지우되 Rust의 move가 사본을 남길 수 있음. 감사 후 첫 CVE는 NTS 경로의 범위 밖 읽기였고 패닉으로 이어짐. 이것은 **상주 프로세스(daemon) 설계의 가장 좋은 공개 근거**여서 D2(오류·복구)·D6(수명주기)에 쓴다. 쓰는 편: S1-37~44, S2-14.
-- **zlib-rs** ✔([zlib-rs is faster than C](https://trifectatech.org/blog/zlib-rs-is-faster-than-c/)): zlib 호환 C API(`libz-rs-sys`, cdylib)로 드롭인, Rust 사용자는 `flate2`의 `zlib-rs` 기능. Rust에 다중 버전 디스패치가 없어 기본 구현 + SIMD 변형을 직접 구현(수동 `unsafe`), 런타임 검사는 최대한 드물게. C `switch` fallthrough가 없어 작은 청크 성능이 떨어졌고 LLVM 플래그(`-enable-dfa-jump-thread`)로 대부분 회복. 벤치(저자 측정): 압축 해제는 zlib-ng보다 대부분 빠르고(1 KB 청크 약 13%), 압축은 레벨별로 −3~6%에서 +14%까지 혼재. 일부 gzip API 미구현. 교훈: **API 호환 계층 + 내부 재작성**, 벤치마크 대시보드로 회귀 추적. 쓰는 편: S2-26~27(C ABI 노출), S1-50(성능). 테스트·퍼징 설계는 이 글에 없음(○).
+- **sudo-rs** ✔([Three years of Rusty sudo](https://trifectatech.org/blog/three-years-of-rusty-sudo/)): 기능을 의도적으로 줄여(LDAP·원격 로그·메일·세션 재생 제외) 공격면을 줄였고 포함 기준을 CONTRIBUTING에 문서화. 권한 전환은 클로저 기반 헬퍼로 오류 검사를 일관되게. 요청한 감사에서 상대 경로 순회가 나와 원본과 함께 타임스탬프 파일을 재설계(sudo 1.9.15·sudo-rs 0.2.1). 다른 권고 4건 중 CVE-2025-64517(부분 인증 우회)을 저자들이 "Rust는 만능이 아니다"의 예로 든다. 교훈: **재작성은 기능 범위를 다시 정하는 기회**이고 메모리 안전 말고도 로직 버그가 있다. 배포판 교체(Debian·Fedora·Arch)는 여전히 어렵다. 쓰는 편: S2-05·06(범위), S2-24.
+- **ntpd-rs** ✔([Prossimo 글](https://www.memorysafety.org/blog/memory-safe-ntp/), [감사 보고](https://tweedegolf.nl/en/blog/94/report-ntp-security-audit/)): 프로토콜 로직을 `ntp-proto`에 **순수 함수**로 분리(네트워크·시계 변경 없음 → 테스트 용이), `unsafe`는 OS와 닿는 곳(UDP 소켓 설정·시계 조정)에만 두고 안전 인터페이스로 감쌌다. 시스템 계층은 tokio·clap. 원본(ntpd·chrony)을 포팅하지 않고 **명세만으로** 구현했고 명세를 코드로 옮기는 일이 예상보다 어려웠다. 2023년 감사(Radically Open Security, NLnet 지원): 심각한 문제 없음, 대부분 DoS(`unwrap`, 도달 불가로 여긴 설정 조합), IPv6 속도 제한이 약함. **잘못된 상태에서는 시계를 잘못 돌리기보다 패닉(중단)하는 쪽을 의도적으로 선택**. 키 자료는 `zeroize`로 지우되 Rust의 move가 사본을 남길 수 있음. 감사 후 첫 CVE는 NTS 경로의 범위 밖 읽기였고 패닉으로 이어짐. 이것은 **상주 프로세스(daemon) 설계의 가장 좋은 공개 근거**여서 D2(오류·복구)·D6(수명주기)에 쓴다. 쓰는 편: S1-46~51·54·55, S2-09.
+- **zlib-rs** ✔([zlib-rs is faster than C](https://trifectatech.org/blog/zlib-rs-is-faster-than-c/)): zlib 호환 C API(`libz-rs-sys`, cdylib)로 드롭인, Rust 사용자는 `flate2`의 `zlib-rs` 기능. Rust에 다중 버전 디스패치가 없어 기본 구현 + SIMD 변형을 직접 구현(수동 `unsafe`), 런타임 검사는 최대한 드물게. C `switch` fallthrough가 없어 작은 청크 성능이 떨어졌고 LLVM 플래그(`-enable-dfa-jump-thread`)로 대부분 회복. 벤치(저자 측정): 압축 해제는 zlib-ng보다 대부분 빠르고(1 KB 청크 약 13%), 압축은 레벨별로 −3~6%에서 +14%까지 혼재. 일부 gzip API 미구현. 교훈: **API 호환 계층 + 내부 재작성**, 벤치마크 대시보드로 회귀 추적. 쓰는 편: S2-28·29(C ABI 노출), S1-26(성능). 테스트·퍼징 설계는 이 글에 없음(○).
 - **uutils/rust-coreutils**: 섹션 5.
 
 ### 8.4 미디어·시스템 영역
-- **gst-plugin-rs** ✔([GitHub 미러](https://github.com/sdroege/gst-plugin-rs), 프로젝트는 GitLab으로 이전): 범주별 디렉터리(analytics·audio·generic·mux·net·text·utils·video) 아래 플러그인마다 독립 크레이트(Rust 프로젝트가 직접 의존·정적 링크 가능). 빌드는 `cargo-c`(`cargo cbuild`/`cinstall`로 C 라이브러리·pkg-config 생성)와 meson, `GST_PLUGIN_PATH`+`gst-inspect-1.0`으로 확인. `gstreamer-rs`와 별도 저장소·릴리스 주기로 gtk-rs·GNOME 주기에 맞춘다. 플러그인에는 RTP·RTSP·WebRTC·HLS/DASH·QUIC·FLV/MP4 먹서와 dav1d·rav1e 등이 있다. webOS Rust 플러그인 발표(G4)가 기댄 생태계의 실체다. 쓰는 편: S1-34, S2-16, S1-48. CI 구성은 문서에 없음(○, `.gitlab-ci.yml` 존재만 확인).
+- **gst-plugin-rs** ✔([GitHub 미러](https://github.com/sdroege/gst-plugin-rs), 프로젝트는 GitLab으로 이전): 범주별 디렉터리(analytics·audio·generic·mux·net·text·utils·video) 아래 플러그인마다 독립 크레이트(Rust 프로젝트가 직접 의존·정적 링크 가능). 빌드는 `cargo-c`(`cargo cbuild`/`cinstall`로 C 라이브러리·pkg-config 생성)와 meson, `GST_PLUGIN_PATH`+`gst-inspect-1.0`으로 확인. `gstreamer-rs`와 별도 저장소·릴리스 주기로 gtk-rs·GNOME 주기에 맞춘다. 플러그인에는 RTP·RTSP·WebRTC·HLS/DASH·QUIC·FLV/MP4 먹서와 dav1d·rav1e 등이 있다. webOS Rust 플러그인 발표(G4)가 기댄 생태계의 실체다. 쓰는 편: S1-43, S2-18, S1-24. CI 구성은 문서에 없음(○, `.gitlab-ci.yml` 존재만 확인).
 - ○ 검색 결과만 확인: RidgeRun GstD Rust API, glide(GStreamer 미디어 플레이어), ripgrep·fd·bat 등 CLI 목록([awesome-alternatives-in-rust](https://github.com/1History/awesome-alternatives-in-rust) 등), [JetBrains 2026-08 Ubuntu Rust 글](https://blog.jetbrains.com/rust/2026/08/26/ubuntu-rust/), Firefox의 zlib-rs 사용([Phoronix](https://phoronix.com/news/mozilla-firefox-zlib-rs-usage)).
 
 ### 8.5 읽지 못한 것 / 한계
@@ -168,10 +168,10 @@ GeekNews(news.hada.io)는 요약·댓글 모음이라 **GeekNews 글은 발견 �
 
 | GeekNews | 내용 | 원문 | 우리 쓰임 |
 |---|---|---|---|
-| [#4080](https://news.hada.io/topic?id=4080) 리눅스 커널 Rust 지원 RFC (2021) | 커널 핵심을 다시 쓰지 않고 드라이버 같은 **잎(leaf) 모듈**부터 Rust로. 단점으로 C 도구 투자, LLVM 단일 구현, 비표준화, 컴파일 속도, nightly 의존, `core`/`alloc` 과다 포함을 든다 | [lkml 원문](https://lkml.org/lkml/2021/4/14/1023) ○ (접근 차단: Anubis 페이지, 요약만 ✔) | S1-22, S2-02 "잎부터" 근거 |
-| [#19346](https://news.hada.io/topic?id=19346) Greg K-H "새 코드를 Rust로" (2025-02) | 버그 대부분이 단순 실수(오류 경로 정리·use-after-free)라는 15년 경험, 3천만 줄 C는 못 바꾸니 **새 코드(드라이버)부터**, Rust로 내부 API를 명확히 정의하면 C 사용자에게도 이득. 댓글 쟁점: 내부 ABI 진화 제약, 포크 논쟁, 커뮤니티 합의가 핵심 변수 | [lore 원문](https://lore.kernel.org/rust-for-linux/2025021954-flaccid-pucker-f7d9@gregkh/) ○ (robots로 읽지 못함, GeekNews 요약만) | S1-22, S2-03(조직·합의) |
-| [#8192](https://news.hada.io/topic?id=8192) Rust for Professionals (2023) | 다른 언어 경험자를 위한 Rust 입문 비교 가이드. 재작성 사례 없음 | [overexact.com](https://overexact.com/rust-for-professionals/) ○ | S1-01~12 학습 자료 후보 |
-| [#37377](https://news.hada.io/topic?id=37377) 실제로 등장한 curl의 Rust 재작성들 (2026-11) | AI 에이전트가 curl을 Rust로 재작성한 두 프로젝트(urlx, kov/curl). 3주 남짓 사이 원본에 300+ 커밋, 200+ 버그 수정이 들어가 재작성본이 못 따라감. 올해 curl 취약점 81건 중 14건(17.3%)이 메모리 안전 언어로 피할 수 있었을 것, 나머지 67건은 Rust에도 남음 | [Stenberg 원문](https://daniel.haxx.se/blog/2026/11/17/actual-curl-rewrites-in-rust/) ✔ | S2-02, S2-05, S2-20, S2-38 |
+| [#4080](https://news.hada.io/topic?id=4080) 리눅스 커널 Rust 지원 RFC (2021) | 커널 핵심을 다시 쓰지 않고 드라이버 같은 **잎(leaf) 모듈**부터 Rust로. 단점으로 C 도구 투자, LLVM 단일 구현, 비표준화, 컴파일 속도, nightly 의존, `core`/`alloc` 과다 포함을 든다 | [lkml 원문](https://lkml.org/lkml/2021/4/14/1023) ○ (접근 차단: Anubis 페이지, 요약만 ✔) | S1-31, S2-02 "잎부터" 근거 |
+| [#19346](https://news.hada.io/topic?id=19346) Greg K-H "새 코드를 Rust로" (2025-02) | 버그 대부분이 단순 실수(오류 경로 정리·use-after-free)라는 15년 경험, 3천만 줄 C는 못 바꾸니 **새 코드(드라이버)부터**, Rust로 내부 API를 명확히 정의하면 C 사용자에게도 이득. 댓글 쟁점: 내부 ABI 진화 제약, 포크 논쟁, 커뮤니티 합의가 핵심 변수 | [lore 원문](https://lore.kernel.org/rust-for-linux/2025021954-flaccid-pucker-f7d9@gregkh/) ○ (robots로 읽지 못함, GeekNews 요약만) | S1-31, S2-03(조직·합의) |
+| [#8192](https://news.hada.io/topic?id=8192) Rust for Professionals (2023) | 다른 언어 경험자를 위한 Rust 입문 비교 가이드. 재작성 사례 없음 | [overexact.com](https://overexact.com/rust-for-professionals/) ○ | S1-01~10·15·16 학습 자료 후보 |
+| [#37377](https://news.hada.io/topic?id=37377) 실제로 등장한 curl의 Rust 재작성들 (2026-11) | AI 에이전트가 curl을 Rust로 재작성한 두 프로젝트(urlx, kov/curl). 3주 남짓 사이 원본에 300+ 커밋, 200+ 버그 수정이 들어가 재작성본이 못 따라감. 올해 curl 취약점 81건 중 14건(17.3%)이 메모리 안전 언어로 피할 수 있었을 것, 나머지 67건은 Rust에도 남음 | [Stenberg 원문](https://daniel.haxx.se/blog/2026/11/17/actual-curl-rewrites-in-rust/) ✔ | S2-02, S2-05, S2-24, S2-40 |
 
 **#37377 원문에서 읽은 것(✔):** kov/curl은 C 약 185,000줄을 Rust 약 340,000줄로 에이전트가 옮겼다(Stenberg가 직접 센 값). 비용 $8,600은 "API였다면 들었을 비용"이며 구독으로 돌렸다는 댓글이 있다. Stenberg의 결론은 "코드를 한 번 쓰는 것은 어려운 부분이 아니었다, 유지보수·커뮤니티·수십 년의 ABI/API 안정성이 경쟁력"이며 어떤 언어로든 재작성을 믿지 않고 지속적 개선을 선호한다.
 
@@ -181,19 +181,19 @@ GeekNews(news.hada.io)는 요약·댓글 모음이라 **GeekNews 글은 발견 �
 
 | GeekNews | 원문 | 핵심 | 확인 | 쓰는 편 |
 |---|---|---|---|---|
-| [#17572](https://news.hada.io/topic?id=17572) | [gaultier, 성공적인 Rust 재작성에서 배운 것](https://gaultier.github.io/blog/lessons_learned_from_a_successful_rust_rewrite.html) | C++ 라이브러리를 **공개 C API를 고정한 채 함수 단위로** 100% Rust로. 진행 중에도 기능 추가 가능(병행 코드베이스보다 매끄러움). `Option` 등을 `repr(C)`로 복제해야 하고 cbindgen이 불안정. `unsafe`는 진입점에 가둠. Miri는 C/어셈블리 호출 코드를 못 돌려 feature flag로 분리, Valgrind는 별칭 문제를 못 잡는다. `Drop` RAII를 못 써 `scopeguard`, 할당자는 컴파일 타임 고정이라 아레나가 아쉬움. 죽은 코드 1/3~1/2 삭제, 테스트 프레임워크 호평. "FFI가 많으면 순수 Rust와 다른 언어", 비슷한 작업이면 Zig 고려, 입문자는 FFI 없는 프로젝트부터 | ✔ | S2-23~27, S1-48, S2-02 |
-| [#21807](https://news.hada.io/topic?id=21807) | [tmux-rs](https://richardscollin.github.io/tmux-rs/) | tmux 약 67,000줄 C를 약 81,000줄 Rust로 6개월 취미 포팅. c2rust 결과는 3배 크고 상수 이름이 사라져 **버리고 손으로** 번역(c2rust는 빌드·실행 타당성 확인에만 유용). **함수 단위**로 C 본문을 주석 처리하고 `extern "C"` Rust로 대체해 링크. 빌드는 autotools+정적 라이브러리에서 Rust 바이너리+`cc` 크레이트로 방향 반전. 버그: 헤더 선언 누락으로 포인터 절단, 구조체 필드 `*` 하나 누락으로 오프셋 전체 어긋남(컴파일러가 못 잡음). `goto`→라벨 블록/루프, 침입형 리스트·RB 트리 매크로→제네릭 트레이트+이터레이터, yacc→lalrpop. 지금은 100% `unsafe` raw pointer이고 safe 전환이 다음 목표. 검증 테스트 스위트는 글에 없음 | ✔ | S2-32, S2-23, S1-48 |
-| [#8195](https://news.hada.io/topic?id=8195) | [quick-lint-js, C++ vs Rust 빌드 시간](https://quick-lint-js.com/blog/cpp-vs-rust-build-times/) | 일부를 Rust로 다시 써 비교했고 Rust가 비슷하거나 더 느리고 코드가 더 길어 **나머지는 포팅하지 않기로** 함 | ○ (GeekNews 요약만) | S2-02(포기 사례), S2-18 |
-| [#15493](https://news.hada.io/topic?id=15493) | [Zig vs Rust at work](https://ludwigabap.bearblog.dev/zig-vs-rust-at-work-the-choice-we-made/) | 수억 명 서비스의 C/C++ 코드베이스 회사가 C 상호운용·**엔지니어 확장성(채용·유지)**을 이유로 Zig 선택 | ○ | S2-02(대안 비교), S2-36 |
-| [#26941](https://news.hada.io/topic?id=26941) | [Ladybird Adopting Rust](https://ladybird.org/posts/adopting-rust/) | **C11과 중복.** 이번에 원문을 읽어 보강: Swift는 C++ 상호운용이 부족해 탈락. 바이트 동일 출력이 요건(AST·바이트코드 일치, test262 52,898건과 회귀 12,461건 무회귀), **순수 포팅 먼저·단순화는 C++ 파이프라인 폐기 후**, 코드는 일부러 C++ 패턴(레지스터 할당)을 따라 관용적 Rust가 아님, 사람이 주도하는 수백 프롬프트 + 적대적 리뷰 여러 라운드, C++이 주 언어이고 이식은 장기 부업 | ✔ | S2-16~17 |
-| [#18029](https://news.hada.io/topic?id=18029) | [Goodbye Rust (r/rust)](https://old.reddit.com/r/rust/comments/1h15md8/goodbye_rust_i_wish_you_success_but_im_back_to_c/) | 코드 전환이 아니라 개인의 커리어 이동. 채용 시장에서 Rust는 도메인 지식 우선의 부가 기술이라는 주장 | ○ | S2-35(채용·교육) 인용 주의 |
-| [#22613](https://news.hada.io/topic?id=22613) | [Niko, Rust 2025: 기초 소프트웨어](https://smallcultfollowing.com/babysteps/blog/2025/03/10/rust-2025-intro/) | 목표를 "기초 소프트웨어"로. 댓글: 사실상 `extern "C"`뿐인 ABI가 동적 라이브러리·점진 전환의 제약(crABI·WASM Components 거론), 자기 참조·orphan rule·부분 빌림 | ○ | S2-23~24, S1-48 |
+| [#17572](https://news.hada.io/topic?id=17572) | [gaultier, 성공적인 Rust 재작성에서 배운 것](https://gaultier.github.io/blog/lessons_learned_from_a_successful_rust_rewrite.html) | C++ 라이브러리를 **공개 C API를 고정한 채 함수 단위로** 100% Rust로. 진행 중에도 기능 추가 가능(병행 코드베이스보다 매끄러움). `Option` 등을 `repr(C)`로 복제해야 하고 cbindgen이 불안정. `unsafe`는 진입점에 가둠. Miri는 C/어셈블리 호출 코드를 못 돌려 feature flag로 분리, Valgrind는 별칭 문제를 못 잡는다. `Drop` RAII를 못 써 `scopeguard`, 할당자는 컴파일 타임 고정이라 아레나가 아쉬움. 죽은 코드 1/3~1/2 삭제, 테스트 프레임워크 호평. "FFI가 많으면 순수 Rust와 다른 언어", 비슷한 작업이면 Zig 고려, 입문자는 FFI 없는 프로젝트부터 | ✔ | S2-25~29, S1-24, S2-02 |
+| [#21807](https://news.hada.io/topic?id=21807) | [tmux-rs](https://richardscollin.github.io/tmux-rs/) | tmux 약 67,000줄 C를 약 81,000줄 Rust로 6개월 취미 포팅. c2rust 결과는 3배 크고 상수 이름이 사라져 **버리고 손으로** 번역(c2rust는 빌드·실행 타당성 확인에만 유용). **함수 단위**로 C 본문을 주석 처리하고 `extern "C"` Rust로 대체해 링크. 빌드는 autotools+정적 라이브러리에서 Rust 바이너리+`cc` 크레이트로 방향 반전. 버그: 헤더 선언 누락으로 포인터 절단, 구조체 필드 `*` 하나 누락으로 오프셋 전체 어긋남(컴파일러가 못 잡음). `goto`→라벨 블록/루프, 침입형 리스트·RB 트리 매크로→제네릭 트레이트+이터레이터, yacc→lalrpop. 지금은 100% `unsafe` raw pointer이고 safe 전환이 다음 목표. 검증 테스트 스위트는 글에 없음 | ✔ | S2-34, S2-25, S1-24 |
+| [#8195](https://news.hada.io/topic?id=8195) | [quick-lint-js, C++ vs Rust 빌드 시간](https://quick-lint-js.com/blog/cpp-vs-rust-build-times/) | 일부를 Rust로 다시 써 비교했고 Rust가 비슷하거나 더 느리고 코드가 더 길어 **나머지는 포팅하지 않기로** 함 | ○ (GeekNews 요약만) | S2-02(포기 사례), S2-22 |
+| [#15493](https://news.hada.io/topic?id=15493) | [Zig vs Rust at work](https://ludwigabap.bearblog.dev/zig-vs-rust-at-work-the-choice-we-made/) | 수억 명 서비스의 C/C++ 코드베이스 회사가 C 상호운용·**엔지니어 확장성(채용·유지)**을 이유로 Zig 선택 | ○ | S2-02(대안 비교), S2-38 |
+| [#26941](https://news.hada.io/topic?id=26941) | [Ladybird Adopting Rust](https://ladybird.org/posts/adopting-rust/) | **C11과 중복.** 이번에 원문을 읽어 보강: Swift는 C++ 상호운용이 부족해 탈락. 바이트 동일 출력이 요건(AST·바이트코드 일치, test262 52,898건과 회귀 12,461건 무회귀), **순수 포팅 먼저·단순화는 C++ 파이프라인 폐기 후**, 코드는 일부러 C++ 패턴(레지스터 할당)을 따라 관용적 Rust가 아님, 사람이 주도하는 수백 프롬프트 + 적대적 리뷰 여러 라운드, C++이 주 언어이고 이식은 장기 부업 | ✔ | S2-18·21 |
+| [#18029](https://news.hada.io/topic?id=18029) | [Goodbye Rust (r/rust)](https://old.reddit.com/r/rust/comments/1h15md8/goodbye_rust_i_wish_you_success_but_im_back_to_c/) | 코드 전환이 아니라 개인의 커리어 이동. 채용 시장에서 Rust는 도메인 지식 우선의 부가 기술이라는 주장 | ○ | S2-37(채용·교육) 인용 주의 |
+| [#22613](https://news.hada.io/topic?id=22613) | [Niko, Rust 2025: 기초 소프트웨어](https://smallcultfollowing.com/babysteps/blog/2025/03/10/rust-2025-intro/) | 목표를 "기초 소프트웨어"로. 댓글: 사실상 `extern "C"`뿐인 ABI가 동적 라이브러리·점진 전환의 제약(crABI·WASM Components 거론), 자기 참조·orphan rule·부분 빌림 | ○ | S2-25·26, S1-24 |
 | [#22668](https://news.hada.io/topic?id=22668) | jyn.dev "The core of Rust" | 개념이 맞물린 언어 설계 → 학습 장벽 | ○ | S1 Part 1 도입 |
-| [#20903](https://news.hada.io/topic?id=20903) | corrode "학습 곡선 평탄화" | 첫 주 async 회피, 작게 시작해 `clone` 허용, 타입으로 불변식 표현 | ○ | S1-01 학습 전략, S2-35 |
+| [#20903](https://news.hada.io/topic?id=20903) | corrode "학습 곡선 평탄화" | 첫 주 async 회피, 작게 시작해 `clone` 허용, 타입으로 불변식 표현 | ○ | S1-01 학습 전략, S2-37 |
 | [#18648](https://news.hada.io/topic?id=18648) | Rust 게임 개발 1년 후 | Rust 게임 프로젝트 여럿 중단, 엔진·코어에는 적합하나 애플리케이션 레이어는 비추천이라는 댓글 | ○ | S2-02(적합 영역) |
-| [#21401](https://news.hada.io/topic?id=21401) | Rust에 베팅한 지 10년 | async 복잡도(`'static`, 취소 안전성), Embassy 대안 | ○ | S1-15(async) |
+| [#21401](https://news.hada.io/topic?id=21401) | Rust에 베팅한 지 10년 | async 복잡도(`'static`, 취소 안전성), Embassy 대안 | ○ | S1-19(async) |
 | [#20760](https://news.hada.io/topic?id=20760) | [Collabora, Godbolt가 C++로 Rust를 설득](https://www.collabora.com/news-and-blog/blog/2025/05/06/matt-godbolt-sold-me-on-rust-by-showing-me-c-plus-plus/) | newtype·`Result`로 "구성상 올바름" | ○ | S1 타입 설계 |
-| [#24366](https://news.hada.io/topic?id=24366) | [Google, move fast and fix things](https://security.googleblog.com/2025/11/rust-in-android-move-fast-fix-things.html) | **P1과 중복.** 이번에 원문(blog.google 판)을 읽어 보강: 메모리 안전 취약점이 전체의 20% 미만, C/C++ 약 1,000건/MLOC 대비 Rust 추정 0.2건/MLOC(약 500만 줄에 1건, 근접 사고 CrabbyAVIF CVE-2025-48530이 Scudo 가드 페이지로 악용 불가). 롤백률 약 4배 낮음, 수정 약 20% 적음, 리뷰 시간 약 25% 짧음, Rust 코드의 약 4%가 `unsafe`, Android 6.12 커널이 첫 Rust 활성화. **신규·활발한 코드에 집중하고 기존 재작성은 안 한다**. 댓글 비판: 신규 vs 노후 코드 비교는 공정하지 않다 | ✔ | S2-01, S2-38 |
+| [#24366](https://news.hada.io/topic?id=24366) | [Google, move fast and fix things](https://security.googleblog.com/2025/11/rust-in-android-move-fast-fix-things.html) | **P1과 중복.** 이번에 원문(blog.google 판)을 읽어 보강: 메모리 안전 취약점이 전체의 20% 미만, C/C++ 약 1,000건/MLOC 대비 Rust 추정 0.2건/MLOC(약 500만 줄에 1건, 근접 사고 CrabbyAVIF CVE-2025-48530이 Scudo 가드 페이지로 악용 불가). 롤백률 약 4배 낮음, 수정 약 20% 적음, 리뷰 시간 약 25% 짧음, Rust 코드의 약 4%가 `unsafe`, Android 6.12 커널이 첫 Rust 활성화. **신규·활발한 코드에 집중하고 기존 재작성은 안 한다**. 댓글 비판: 신규 vs 노후 코드 비교는 공정하지 않다 | ✔ | S2-01, S2-40 |
 | [#25381](https://news.hada.io/topic?id=25381), [#18617](https://news.hada.io/topic?id=18617), [#1004](https://news.hada.io/topic/1004.md) | AWS SES 서버(Axum), 한국 Rust 커뮤니티(Django), RiiR 방법(2019) | 새 프로젝트·도구 소개. 재작성 설계 정보 없음 | ○ | 사용 안 함(참고) |
 
 ### 9.3 기존 sources와의 대조
