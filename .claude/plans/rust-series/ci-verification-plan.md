@@ -66,4 +66,5 @@ examples/rust-series/
 ## 이번 목차 작업에서 한 검증과 하지 않은 검증
 
 - 한 것: 출처 본문을 열어 핵심 주장·수치를 확인한 항목(sources.md ✔), 기존 컬렉션 규칙(00 챕터, slug, 이론 우선) 조사, `examples/`의 시리즈 2 11·12편 재설계 비교 예제(C++ 원본과 Rust 재설계)를 로컬에서 빌드·실행하고 `compare.ps1`로 표준 출력 차분 테스트(의도한 차이 D1·D2 외 불일치 없음, 결함을 넣은 사본에서 비교기가 실패하는지도 확인), `examples/class-design-differences/`의 언어 차이 재현(`run.ps1`, 결과는 `result.txt`).
-- 하지 않은 것: CI 구성과 CI에서의 실행(위 예제도 로컬 Windows에서만 실행), 편별 예제 코드 작성, 모든 출처의 HTTP 상태 확인, 내부 링크 slug 확정, `data/tags.yaml` 기반 태그 선정(본문 집필 단계에서 수행).
+- 2026-12-21 추가: 기본 CI 초안 `.github/workflows/rust-examples.yml`과 `examples/rust-toolchain.toml`(1.100.1)을 만들었다. 지금 예제는 저장소 구성안의 `examples/rust-series/`가 아니라 `.claude/plans/rust-series/examples/`에 있고, 본문 집필 때 옮긴다. 로컬(Windows)에서 같은 단계를 실행해 통과를 확인했으나 Linux 경로(g++ 빌드, 소켓 모드, ASan·UBSan)는 CI에서 처음 확인된다.
+- 하지 않은 것: CI에서의 실행 결과 확인(이 문서를 쓴 시점), 편별 예제 코드 작성, 모든 출처의 HTTP 상태 확인, 내부 링크 slug 확정, `data/tags.yaml` 기반 태그 선정(본문 집필 단계에서 수행).

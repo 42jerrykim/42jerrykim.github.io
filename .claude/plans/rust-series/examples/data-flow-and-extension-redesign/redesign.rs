@@ -31,7 +31,11 @@ mod volume {
 
     impl Volume {
         pub fn new() -> Self {
-            Volume { level: 10, muted: false, night: false }
+            Volume {
+                level: 10,
+                muted: false,
+                night: false,
+            }
         }
 
         pub fn apply(&mut self, command: Command) -> Output {
@@ -44,7 +48,11 @@ mod volume {
             if self.night {
                 self.level = self.level.min(NIGHT_LIMIT);
             }
-            Output { amp: if self.muted { 0 } else { self.level }, shown: self.level, muted: self.muted }
+            Output {
+                amp: if self.muted { 0 } else { self.level },
+                shown: self.level,
+                muted: self.muted,
+            }
         }
     }
 

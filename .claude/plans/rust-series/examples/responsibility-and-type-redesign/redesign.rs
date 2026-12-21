@@ -28,7 +28,10 @@ mod decoder {
             }
             self.0.set(self.0.get() + 1);
             println!("decoder+ {owner} used={}", self.0.get());
-            Some(DecoderLease { used: Rc::clone(&self.0), owner })
+            Some(DecoderLease {
+                used: Rc::clone(&self.0),
+                owner,
+            })
         }
     }
 
@@ -69,7 +72,11 @@ mod session {
                 Media::Video(_) => "video",
             };
             println!("open {id} {kind}");
-            Session { id, playback: Playback::Stopped, _media: media }
+            Session {
+                id,
+                playback: Playback::Stopped,
+                _media: media,
+            }
         }
 
         pub fn play(&mut self) {

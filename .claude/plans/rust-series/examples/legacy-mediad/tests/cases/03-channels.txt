@@ -1,0 +1,20 @@
+chan add 5 News
+chan add 7 Movies
+prog add 5 101 Morning News
+prog add 5 102 Weather
+prog add 7 201 Classic Film
+list
+prog show 101
+prog add 5 101 Duplicate Id
+list
+prog del 101
+list
+prog show 101
+chan del 7
+list
+prog show 201
+prog add 7 202 After Delete
+prog add 9 301 No Channel
+prog del 999
+chan del x
+chan rename 5 Info

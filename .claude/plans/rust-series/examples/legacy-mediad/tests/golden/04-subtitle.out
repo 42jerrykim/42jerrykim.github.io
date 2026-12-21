@@ -1,0 +1,22 @@
+=== run 1 exit=0
+> sub 1000 2000 5 Hello
+cue 1000 2000 Hello
+.
+> sub 1500 2500 200 a long line that is longer than sixty four bytes so the copy stops at the text buffer size
+cue 1500 2500 a long line that is longer than sixty four bytes so the copy sto
+.
+> sub 2000 3000 20 Hi
+cue 2000 3000 Hi\x00long line that is
+.
+> sub 3000 4000 2 OK
+cue 3000 4000 OK
+.
+> sub 5000 4000 2 OK
+error cue 2
+.
+> sub 6000 7000 2 OK
+error cue 2
+.
+> sub 7000 8000 abc OK
+error cue 1
+.

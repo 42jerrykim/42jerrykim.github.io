@@ -1,0 +1,19 @@
+# 컴파일되어야 하는 예제만 담는다. 컴파일이 실패해야 하는 *_err.rs는 run.ps1이 따로 확인한다.
+[package]
+name = "class-design-differences"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+autobins = false
+
+[[bin]]
+name = "drop_order"
+path = "drop_order.rs"
+
+[[bin]]
+name = "self_ref"
+path = "self_ref.rs"
+
+[[bin]]
+name = "friend_ok"
+path = "friend_ok.rs"

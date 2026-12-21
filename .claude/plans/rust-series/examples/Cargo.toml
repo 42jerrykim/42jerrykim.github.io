@@ -1,0 +1,12 @@
+# 시리즈 예제 워크스페이스. 기본 CI(.github/workflows/rust-examples.yml)가 fmt·clippy·test를 돌린다.
+[workspace]
+resolver = "2"
+members = [
+    "responsibility-and-type-redesign",
+    "data-flow-and-extension-redesign",
+    "class-design-differences",
+]
+
+[workspace.package]
+edition = "2021"
+publish = false

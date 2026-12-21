@@ -1,0 +1,2 @@
+*.sh text eol=lf
+legacy-mediad/tests/** text eol=lf

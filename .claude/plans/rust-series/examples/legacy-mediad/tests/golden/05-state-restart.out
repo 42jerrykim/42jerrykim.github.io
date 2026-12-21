@@ -1,0 +1,47 @@
+=== run 1 exit=0
+> state
+state none
+.
+> set 40
+amp 40
+osd 40
+.
+> night on
+amp 40
+amp 30
+osd 30
+osd 30
+.
+> open audio 1
+open 1 audio
+.
+> play 1
+play 1
+.
+> state
+state volume=30 muted=0 night=1 last=1
+.
+> status
+status 30 0 1 1
+.
+=== run 2 exit=0
+> status
+status 30 0 1 0
+.
+> state
+state volume=30 muted=0 night=1 last=1
+.
+> unmute
+amp 30
+osd 30
+.
+=== run 3 exit=0
+> set 90
+amp 90
+amp 30
+osd 30
+osd 30
+.
+> state
+state volume=30 muted=0 night=1 last=1
+.

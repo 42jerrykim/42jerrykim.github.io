@@ -1,12 +1,13 @@
 # 11·12편 재설계 비교. 원본(C++)과 재설계(Rust)에 같은 입력을 넣어 외부 출력을 비교한다.
-# 실행: pwsh -File compare.ps1   (Windows, MSVC Build Tools + rustc). 다르면 종료 코드 1.
+# 실행: pwsh -File compare.ps1   (Windows는 MSVC Build Tools, Linux는 g++. 둘 다 rustc 필요). 다르면 종료 코드 1.
 param([int]$Cases = 200, [string]$OutName = "s2-redesign")
 $ErrorActionPreference = 'Stop'
-$vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -all -products * -property installationPath | Select-Object -Last 1
+if ($IsWindows) { $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -all -products * -property installationPath | Select-Object -Last 1 }
 $out = Join-Path ([IO.Path]::GetTempPath()) $OutName; New-Item -ItemType Directory -Force $out | Out-Null
 
 function Build($dir) {
-    $log = & "$PSScriptRoot\cpp.cmd" "$vs" "$PSScriptRoot\$dir\original.cpp" "$out\$dir-original.exe"
+    if ($IsWindows) { $log = & "$PSScriptRoot\cpp.cmd" "$vs" "$PSScriptRoot\$dir\original.cpp" "$out\$dir-original.exe" }
+    else { $log = g++ -std=c++17 -O1 -Wall -Wextra -Werror -o "$out/$dir-original.exe" "$PSScriptRoot/$dir/original.cpp" 2>&1 }
     if ($LASTEXITCODE -ne 0) { throw "C++ build failed: $dir`n$log" }
     rustc --edition 2021 -D warnings -o "$out\$dir-redesign.exe" "$PSScriptRoot\$dir\redesign.rs"
     if ($LASTEXITCODE -ne 0) { throw "Rust build failed: $dir" }

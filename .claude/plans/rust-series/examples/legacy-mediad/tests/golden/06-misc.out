@@ -1,0 +1,21 @@
+=== run 1 exit=0
+> hello
+error unknown-command
+.
+> status
+status 10 0 0 0
+.
+>    
+error unknown-command
+.
+> list
+.
+> prog
+error usage
+.
+> chan
+error usage
+.
+> state
+state volume=10 muted=0 night=0 last=0
+.

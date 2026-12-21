@@ -1,0 +1,5 @@
+# 예제 검증에 쓰는 Rust 버전을 고정한다. 올릴 때는 이 파일만 바꾸는 PR을 따로 만든다.
+[toolchain]
+channel = "1.100.1"
+components = ["rustfmt", "clippy"]
+profile = "minimal"
