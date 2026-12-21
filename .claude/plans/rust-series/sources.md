@@ -13,13 +13,13 @@
 |----|------|-----------|------|
 | P1 | [Rust in Android: move fast and fix things (Google, 2025-11-13)](https://blog.google/security/rust-in-android-move-fast-fix-things/) | 2025년 Android 메모리 안전 취약점 비중 20% 미만, Rust 변경의 롤백률 약 4배 낮음, 리뷰 시간 약 25% 단축, 첫 Rust 메모리 안전 CVE(CVE-2025-48530) | ✔ |
 | P2 | [Rust fact vs. fiction: 5 Insights from Google's Rust journey in 2022](https://opensource.googleblog.com/2023/06/rust-fact-vs-fiction-5-insights-from-googles-rust-journey-2022.html) | 학습 기간, 생산성, 코드 품질에 대한 Google 내부 설문 | ○ |
-| P3 | [CISA 외, The Case for Memory Safe Roadmaps (2023-12)](https://www.cisa.gov/resources-tools/resources/case-memory-safe-roadmaps) | 소프트웨어 제조사에 메모리 안전 로드맵 수립 권고 | ○ |
+| P3 | [CISA 외, The Case for Memory Safe Roadmaps (2023-12)](https://www.cisa.gov/resources-tools/resources/case-memory-safe-roadmaps) | 소프트웨어 제조사에 메모리 안전 로드맵 수립 권고 | ✔ 2026-12-19 PDF 직접 파싱(survey-v2 §10.3). 2023-12 문서이며 2025-06 CSI 본문은 아님 |
 | P4 | [Chrome, Memory safety for web fonts (2025-03-19)](https://developer.chrome.com/blog/memory-safety-fonts) | FreeType을 Rust 기반 Skrifa로 교체 | ○ |
-| P5 | [LKML, rust: conclude the Rust experiment](https://lkml.iu.edu/hypermail/linux/kernel/2512.1/06411.html), [LWN 기사](https://lwn.net/Articles/1049831/) | 리눅스 커널 Rust 지원 '실험' 종료 | ○ |
+| P5 | [LKML, rust: conclude the Rust experiment](https://lkml.iu.edu/hypermail/linux/kernel/2512.1/06411.html), [LWN 기사](https://lwn.net/Articles/1049831/) | 리눅스 커널 Rust 지원 '실험' 종료 | ✔ 2026-12-19 LKML 원문 대조(survey-v2 §9): Miguel Ojeda, 2025-12-12, 문서의 "The Rust experiment" 절 삭제 |
 | P6 | [Rust for Linux, Android Binder Driver](https://rust-for-linux.com/android-binder-driver) | C Binder 드라이버를 Rust로 재작성 | ○ |
 | P7 | [The Register, Microsoft is busy rewriting core Windows code in Rust (2023-04-27)](https://www.theregister.com/2023/04/27/microsoft_windows_rust/) | DWriteCore, win32kbase_rs | ○ |
-| P8 | [InfoWorld, Microsoft is not rewriting Windows in Rust](https://www.infoworld.com/article/4111553/microsoft-is-not-rewriting-windows-in-rust.html) | 'C/C++ 2030년까지 제거' 발언 정정 경위 | ○ |
-| P9 | [DARPA TRACTOR (Translating All C to Rust)](https://www.darpa.mil/research/programs/translating-all-c-to-rust) | C→Rust 자동 변환 연구 프로그램 | ○ |
+| P8 | [InfoWorld, Microsoft is not rewriting Windows in Rust](https://www.infoworld.com/article/4111553/microsoft-is-not-rewriting-windows-in-rust.html) | 'C/C++ 2030년까지 제거' 발언 정정 경위 | ✔ 2026-12-21 원문 확인: Peter Sayer, 2025-12-24. "2030년까지 C/C++ 제거"는 Microsoft 엔지니어 Galen Hunt의 채용 공고·LinkedIn 글에서 나왔고, 본인이 "연구 프로젝트"이며 Windows 전략이 아니라고 정정 |
+| P9 | [DARPA TRACTOR (Translating All C to Rust)](https://www.darpa.mil/research/programs/translating-all-c-to-rust) | C→Rust 자동 변환 연구 프로그램 | ✔ 2026-12-21 원문 확인: TRACTOR(PM Stephen Kuhn)의 목표는 숙련 개발자 수준 품질의 C→Rust 자동 번역, 정적·동적 분석과 LLM 결합, 평가는 MIT Lincoln Lab. 게시일 표시 없음 |
 | P10 | [2024 State of Rust Survey Results](https://blog.rust-lang.org/2025/02/13/2024-State-Of-Rust-Survey-results/) | 사용 현황, 어려움 | ○ |
 | P11 | [Rust for Embedded Systems: Current State and Open Problems (arXiv:2311.05063)](https://arxiv.org/abs/2311.05063) | 임베디드 Rust 연구 정리, 개발자 설문 | ○ |
 | P12 | [Derek Molloy, The State of Rust for Embedded Development in Mid-2026](https://derekmolloy.ie/the-state-of-rust-for-embedded-development-in-mid-2026/) | Embassy 사실상 기본값, probe-rs, 무선 스택 공백, Embassy vs Zephyr 플래시/RAM 실측 | ✔ |
@@ -29,11 +29,11 @@
 | ID | 출처 | 유형 | 핵심 내용 | 확인 |
 |----|------|------|-----------|------|
 | C1 | [Cloudflare, How we built Pingora (2022-09-14)](https://blog.cloudflare.com/how-we-built-pingora-the-proxy-that-connects-cloudflare-to-the-internet/) | 전면 재작성(신규 설계) | NGINX 수정·포크·Envoy 이전과 비교 후 자체 개발, 프로세스→스레드 모델로 연결 재사용률 상승, CPU 약 70%·메모리 약 67% 절감 | ✔ |
-| C2 | [Arti 1.0.0 is released (Tor Project)](https://forum.torproject.org/t/arti-1-0-0-is-released-our-rust-tor-implementation-is-ready-for-production-use/4446) | 전면 재작성 | C Tor를 Rust로 재구현 | ○ |
-| C3 | [Dropbox, Rewriting the heart of our sync engine](https://dropbox.tech/infrastructure/rewriting-the-heart-of-our-sync-engine), [Testing sync at Dropbox](https://dropbox.tech/infrastructure/-testing-our-new-sync-engine) | 전면 재작성(Python→Rust) | 재작성 결정 근거, 테스트 가능성 중심 설계, 무작위 테스트 | ○ |
-| C4 | [Ubuntu, Carefully But Purposefully Oxidising Ubuntu](https://discourse.ubuntu.com/t/carefully-but-purposefully-oxidising-ubuntu/56995), [sudo-rs 기본 채택](https://discourse.ubuntu.com/t/adopting-sudo-rs-by-default-in-ubuntu-25-10/60583), [rust-coreutils 업데이트](https://discourse.ubuntu.com/t/an-update-on-rust-coreutils/80773) | 전면 재작성 후 교체 | 기존 C 도구와 동작 호환성 확보, 배포판 단위 교체 | ○ |
+| C2 | [Arti 1.0.0 is released (Tor Project)](https://forum.torproject.org/t/arti-1-0-0-is-released-our-rust-tor-implementation-is-ready-for-production-use/4446) | 전면 재작성 | C Tor를 Rust로 재구현 | ✔ 2026-12-21 원문 확인: nickm, 2022-09-02. C Tor 클라이언트와 비슷한 수준으로 "프로덕션 준비", 1.0.0 시점의 공백은 onion 서비스·브리지·바이너리 크기 |
+| C3 | [Dropbox, Rewriting the heart of our sync engine](https://dropbox.tech/infrastructure/rewriting-the-heart-of-our-sync-engine), [Testing sync at Dropbox](https://dropbox.tech/infrastructure/-testing-our-new-sync-engine) | 전면 재작성(Python→Rust) | 재작성 결정 근거, 테스트 가능성 중심 설계, 무작위 테스트 | ✔ 2026-12-21 원문 확인: Sujay Jayakar 2020-03-09(약 4년, 데이터 모델을 점진 수정으로 못 바꿔 재작성), Isaac Goldberg 2020-04-20(모든 무작위 시험은 결정적·재현 가능, 시드 출력, 매일 밤 수천만 회 실행). 출시 순서·병행 운영 방법은 글에 없음 |
+| C4 | [Ubuntu, Carefully But Purposefully Oxidising Ubuntu](https://discourse.ubuntu.com/t/carefully-but-purposefully-oxidising-ubuntu/56995), [sudo-rs 기본 채택](https://discourse.ubuntu.com/t/adopting-sudo-rs-by-default-in-ubuntu-25-10/60583), [rust-coreutils 업데이트](https://discourse.ubuntu.com/t/an-update-on-rust-coreutils/80773) | 전면 재작성 후 교체 | 기존 C 도구와 동작 호환성 확보, 배포판 단위 교체 | ✔ 2026-12-21 원문 확인: jnsgruk, 2025-03-12. uutils를 25.10 기본으로 삼는 **목표**와 전환 도구 `oxidizr`. 동기는 성능이 아니라 안정성·안전 |
 | C5 | [카카오, 카카오워크 메시징 엔진의 Rust 교체 개발 사례 (if(kakao) 2024)](https://speakerdeck.com/kakao/ifkakao24-68) | 운영 중 서비스 엔진 교체 | C++ 메시징 엔진을 Rust로 교체, 운영 중 안전한 교체 | ✔ |
-| C6 | [Joel Spolsky, Things You Should Never Do, Part I (2000)](https://www.joelonsoftware.com/2000/04/06/things-you-should-never-do-part-i/) | 반론 | 전면 재작성의 위험(축적된 버그 수정·지식 손실) | ○ |
+| C6 | [Joel Spolsky, Things You Should Never Do, Part I (2000)](https://www.joelonsoftware.com/2000/04/06/things-you-should-never-do-part-i/) | 반론 | 전면 재작성의 위험(축적된 버그 수정·지식 손실) | ✔ 2026-12-21 원문 확인: Joel Spolsky, 2000-04-06. 처음부터 다시 쓰기는 "최악의 전략적 실수", Netscape 4.0→6.0 베타까지 약 3년. 시장 점유율 수치는 없음 |
 | C7 | [fish shell, Fish 4.0: The Fish Of Theseus](https://fishshell.com/blog/rustport/) | 점진 전환 → 전면 Rust | C++ 약 57K줄 → Rust 약 75K줄, autocxx 사용, 동작하는 상태 유지, '두 번째 90%' | ✔ |
 | C8 | [Mozilla Oxidation](https://wiki.mozilla.org/Oxidation) | 점진 전환 | Firefox 구성 요소 단위 Rust 도입 | ○ |
 | C9 | [ClickHouse, How to use Rust in ClickHouse: avoiding a full rewrite (2025-12-17)](https://clickhouse.com/blog/alexey-p99-2025-rust-in-clickhouse) | 점진 도입 | Corrosion, 재현 가능 빌드, 패닉, sanitizer, 의존성 수 증가(C++ 156 vs Rust 약 672) | ✔ |
@@ -44,7 +44,7 @@
 | C14 | [Tweede golf, Rust is rolling off the Volvo assembly line (2024-10-07)](https://tweedegolf.nl/en/blog/137/rust-is-rolling-off-the-volvo-assembly-line/), [corrode 팟캐스트 Volvo 편](https://corrode.dev/podcast/s03e08-volvo/) | 임베디드 신규 ECU | 저전력 ECU(Cortex-M) 전원 관리·CAN·진단, 타깃 단위 테스트·커버리지 도구 공백 | ✔ |
 | C15 | [JetBrains, How do you rewrite C/C++ projects to Rust?](https://blog.jetbrains.com/rust/2026/07/27/cpp-to-rust-migration/) | 전략 비교 | 전면 재작성 조건(블랙박스 테스트, 안정 API, 배포 통제), leaf부터 먹기, vertical slice | ✔ |
 | C16 | [KDAB, Building Hybrid Rust and C/C++ Applications](https://www.kdab.com/kdabs-software-development-best-practices-part-7/), [KDAB, Weighing up Zngur and CXX](https://www.kdab.com/weighing-up-zngur-and-cxx-for-rustc-interop/) | 혼합 구조 | 하이브리드 애플리케이션 구성, 상호운용 도구 비교 | ○ |
-| C17 | [Mastering Embedded Linux, Part 5: Platform Daemons](https://thirtythreeforty.net/posts/2020/05/mastering-embedded-linux-part-5-platform-daemons) | 임베디드 리눅스 데몬 | 플랫폼 데몬 구성 관점(언어 무관) | ○ |
+| C17 | [Mastering Embedded Linux, Part 5: Platform Daemons](https://thirtythreeforty.net/posts/2020/05/mastering-embedded-linux-part-5-platform-daemons) | 임베디드 리눅스 데몬 | 플랫폼 데몬 구성 관점(언어 무관) | ✘ 2026-12-21 열람 실패(HTTP 404, 보관본도 열지 못함). **인용 보류**: 다른 출처로 바꾸거나 빼야 한다 |
 
 ## T. 상호운용·변환·빌드 도구
 
@@ -55,20 +55,20 @@
 | T3 | [Crubit, High-level design of C++/Rust interop](https://bazel.googlesource.com/crubit/+/253ceb46ca8aae59cbce53a602a4129b6fea4636/docs/design.md) | ○ |
 | T4 | [Chromium, Rust FFI 문서](https://chromium.googlesource.com/chromium/src/+/0617fa211418e43df39b94de1d10bbcf6bbe0fe6/docs/rust/ffi.md) | ○ |
 | T5 | [Corrosion 사용법](https://corrosion-rs.github.io/corrosion/usage.html) | ○ |
-| T6 | [c2rust](https://github.com/immunant/c2rust) | ○ |
+| T6 | [c2rust](https://github.com/immunant/c2rust) | ✔ 2026-12-21 원문 확인: `c2rust transpile`은 C99를 입력을 그대로 닮은 unsafe Rust로 옮기고, 이후 정리 도구를 함께 제공. LLVM 15 이상 필요 |
 | T7 | [fish RIIR 계획 문서](https://github.com/fish-shell/fish-shell/blob/27c8845075078041a3376b33bea5898f2369ebe3/doc_internal/fish-riir-plan.md) | ○ |
 | T8 | [Memfault, Rust on Yocto: A Seamless Integration](https://interrupt.memfault.com/blog/rust-in-yocto), [OE-core README-rust](https://cgit.openembedded.org/openembedded-core/tree/meta/recipes-devtools/rust/README-rust.md) | ○ |
-| T9 | [sd-notify 크레이트](https://docs.rs/sd-notify/), [libsystemd-rs](https://github.com/lucab/libsystemd-rs), [zbus_systemd](https://lib.rs/crates/zbus_systemd) | ○ |
-| T10 | [Red Hat, 3 essentials for writing a Linux system library in Rust](https://developers.redhat.com/articles/2022/09/01/3-essentials-writing-linux-system-library-rust) | ○ |
+| T9 | [sd-notify 크레이트](https://docs.rs/sd-notify/), [libsystemd-rs](https://github.com/lucab/libsystemd-rs), [zbus_systemd](https://lib.rs/crates/zbus_systemd) | ✔ 2026-12-21 원문 확인: `sd-notify` 0.5.0(의존성 없는 순수 Rust, notify·watchdog·listen_fds), libsystemd-rs(순수 Rust, 기능 미완성이라고 README에 명시), zbus_systemd(D-Bus 서비스별 기능 플래그) |
+| T10 | [Red Hat, 3 essentials for writing a Linux system library in Rust](https://developers.redhat.com/articles/2022/09/01/3-essentials-writing-linux-system-library-rust) | ✔ 2026-12-21 원문 확인: Gris Ge, 2022-09-01. 세 가지는 `#[non_exhaustive]`로 하위 호환, 클라이언트마다 스레드를 두지 않는 이벤트 구동, 라이브러리는 표준 출력에 쓰지 않고 `log` 파사드만 사용 |
 
 ## L. 학습 자료
 
 | ID | 출처 | 확인 |
 |----|------|------|
 | L1 | [Comprehensive Rust (Google)](https://google.github.io/comprehensive-rust/), [Bare Metal Rust 과정](https://google.github.io/comprehensive-rust/bare-metal.html) | ○ |
-| L2 | [Cliff Biffle, Learn Rust the Dangerous Way](https://cliffle.com/p/dangerust/) (C nbody를 unsafe Rust → 안전 Rust로 옮기는 튜토리얼) | ○ |
-| L3 | [Mara Bos, Rust Atomics and Locks](https://mara.nl/atomics/) | ○ |
-| L4 | [The Rust Programming Language](https://doc.rust-lang.org/book/), [The Rustonomicon](https://doc.rust-lang.org/nomicon/) | ○ (공식 문서, 집필 시 재확인) |
+| L2 | [Cliff Biffle, Learn Rust the Dangerous Way](https://cliffle.com/p/dangerust/) (C nbody를 unsafe Rust → 안전 Rust로 옮기는 튜토리얼) | ✔ 2026-12-21 원문 확인: C nbody를 unsafe Rust로 옮긴 뒤 안전한 Rust로 바꾸는 0–6부 연재 |
+| L3 | [Mara Bos, Rust Atomics and Locks](https://mara.nl/atomics/) | ✔ 2026-12-21 원문 확인: Mara Bos, O'Reilly 2023-01. 원자 연산·메모리 순서, 하드웨어 동작, 락·조건 변수·채널 직접 구현 |
+| L4 | [The Rust Programming Language](https://doc.rust-lang.org/book/), [The Rustonomicon](https://doc.rust-lang.org/nomicon/) | ✔ 2026-12-21 원문 확인: The Book 목차 전체(2026-12-20, 21장+부록), Nomicon 소개(미완성 문서라고 명시) |
 
 ## E. 임베디드 Rust
 
@@ -78,7 +78,7 @@
 | E2 | [The Embedonomicon](https://docs.rust-embedded.org/embedonomicon/) | ○ |
 | E3 | [Discovery (micro:bit v2)](https://docs.rust-embedded.org/discovery-mb2/) | ○ |
 | E4 | [embedded-hal v1.0 발표](https://blog.rust-embedded.org/embedded-hal-v1/) | ○ |
-| E5 | [Embassy Book](https://embassy.dev/book/) | ○ |
+| E5 | [Embassy Book](https://embassy.dev/book/) | ✔ 2026-12-21 원문 일부 확인(앞부분만 정독): 실행기, STM32·nRF·RP2040 등 HAL, 네트워크·USB·부트로더 |
 | E6 | [RTIC](https://github.com/rtic-rs/rtic) | ○ |
 | E7 | [Memfault, Asynchronous Rust on Cortex-M Microcontrollers](https://interrupt.memfault.com/blog/embedded-async-rust) | ○ |
 | E8 | [Hubris](https://hubris.oxide.computer/), [Hubris Reference](https://hubris.oxide.computer/reference/) | ○ |
@@ -101,11 +101,11 @@
 |----|------|-----------|------|
 | A1 | [Android Rust patterns (source.android.com)](https://source.android.com/docs/setup/build/rust/building-rust-modules/android-rust-patterns) | `rust_binary`/`rust_library`/`rust_ffi`/`rust_ffi_shared` 모듈, AIDL Rust 백엔드(`-rust` 접미사)와 `binder_tokio` 비동기 서버·클라이언트(`block_in_place` 주의), `android_logger`로 logcat 출력, JNI(`jni` 크레이트 + `rust_ffi_shared`), cxx(`cxxbridge` genrule) | ✔ |
 | A2 | [Integrating Rust into the Android Open Source Project (2021-05-11)](https://security.googleblog.com/2021/05/integrating-rust-into-android-open.html) | Cargo 대신 Soong이 `rustc` 직접 호출(C 의존성 제어·재현 가능 빌드·증분 빌드), `build.rs` 지양, 생성 코드를 크레이트로 패키징, 기기 빌드는 동적 링크 기본, protobuf/gRPC/AIDL/bindgen/cxx 지원, 커버리지·criterion·HWASAN/ASAN 퍼저 | ✔ |
-| A3 | [Rust in the Android platform (2021-04-06)](https://security.googleblog.com/2021/04/rust-in-android-platform.html) | AOSP Rust 도입 시작 배경 | ○ |
-| A4 | [Memory Safe Languages in Android 13 (2022-12)](https://security.googleblog.com/2022/12/memory-safe-languages-in-android-13.html) | 신규 네이티브 코드의 Rust 비중 증가와 취약점 감소 | ○ |
+| A3 | [Rust in the Android platform (2021-04-06)](https://security.googleblog.com/2021/04/rust-in-android-platform.html) | AOSP Rust 도입 시작 배경 | ✔ 2026-12-21 원문 확인: Jeff Vander Stoep·Stephen Hines, 2021-04-06. 메모리 안전 버그가 높은 심각도 취약점의 약 70%, 메모리 버그의 약 50%가 1년 미만 코드, 기존 코드 재작성은 비현실적이라 새 코드에 집중 |
+| A4 | [Memory Safe Languages in Android 13 (2022-12)](https://security.googleblog.com/2022/12/memory-safe-languages-in-android-13.html) | 신규 네이티브 코드의 Rust 비중 증가와 취약점 감소 | ✔ 2026-12-21 원문 확인: 2022-12-01. 메모리 안전 취약점 연 223건→85건(2019→2022), 비중 76%→35%, Android 13 신규 네이티브 코드의 약 21%가 Rust, AOSP Rust 약 150만 줄, Rust 코드의 메모리 안전 취약점 0건. 작성자 표기가 본문(Jeff Vander Stoep)과 하단 링크로 다름 |
 | A5 | [Bare-metal Rust in Android (2023-10-09)](https://security.googleblog.com/2023/10/bare-metal-rust-in-android.html) | Android Virtualization Framework의 pVM 펌웨어(기존 U-Boot 기반)를 Rust로 재작성해 Android 14에 출하, Trusty TA의 Rust 지원, `virtio-drivers`·`smccc`·`aarch64-paging`, pVM 펌웨어 바이너리 약 460kB vs C 약 220kB(부트 체인도 달라 공정 비교 아님), Hexagon DSP 등 비주류 아키텍처 지원 지연 | ✔ |
 | A6 | [AOSP CrabbyAVIF](https://android.googlesource.com/platform/external/rust/crabbyavif/) | Rust AVIF 파서·디코더, libavif 호환 C API(`capi` feature), dav1d/libgav1/MediaCodec을 AV1 디코더로 사용 | ✔ (교체 대상은 페이지에 없음) |
-| A7 | [AIDL backends](https://source.android.com/docs/core/architecture/aidl/aidl-backends) | AIDL의 Java/NDK/CPP/Rust 백엔드 | ○ |
+| A7 | [AIDL backends](https://source.android.com/docs/core/architecture/aidl/aidl-backends) | AIDL의 Java/NDK/CPP/Rust 백엔드 | ✔ 2026-12-21 원문 확인: 백엔드 Java·NDK·CPP·Rust, Rust 백엔드는 Android 12에서 도입·`libbinder_ndk` 위에 구축되어 안정 인터페이스, Android 15에서 `rust_type` 추가 |
 | A8 | [android-crates-io (AOSP)](https://android.googlesource.com/platform/external/rust/android-crates-io/) | AOSP가 보관하는 서드파티 크레이트 | ○ |
 | A9 | [AOSP common kernel android16-6.12 rust/](https://android.googlesource.com/kernel/common.git/+/refs/heads/android16-6.12/rust) | Android 커널 트리의 Rust 지원 | ○ |
 
@@ -136,9 +136,9 @@
 
 | ID | 출처 | 핵심 내용 | 확인 |
 |----|------|-----------|------|
-| G1 | [gst-plugin-rs](https://github.com/sdroege/gst-plugin-rs), [GStreamer Rust 바인딩 문서](https://gstreamer.freedesktop.org/documentation/rust/stable/latest/docs/gstreamer/) | GStreamer Rust 바인딩과 플러그인 | ○ (열람 실패, 존재만 확인) |
+| G1 | [gst-plugin-rs](https://github.com/sdroege/gst-plugin-rs), [GStreamer Rust 바인딩 문서](https://gstreamer.freedesktop.org/documentation/rust/stable/latest/docs/gstreamer/) | GStreamer Rust 바인딩과 플러그인 | ✔ 2026-12-21 원문 확인: gst-plugin-rs는 freedesktop GitLab으로 옮겨졌고 GitHub는 미러, 범주별 플러그인 크레이트. 바인딩 문서는 gstreamer 0.25.4(앞부분만 정독) |
 | G2 | rav1d·dav1d: C10 참조 | 코덱 포팅 사례 | ✔ |
-| G3 | [Chrome, Memory safety for web fonts](https://developer.chrome.com/blog/memory-safety-fonts) | 파서 계열 교체 사례(P4) | ○ |
+| G3 | [Chrome, Memory safety for web fonts](https://developer.chrome.com/blog/memory-safety-fonts) | 파서 계열 교체 사례(P4) | ✔ 2026-12-21 원문 확인: Dominik Röttsches 외, 2025-03-19. FreeType을 Rust Skrifa(Fontations)로 교체(Chrome 128·133), 2024-06 이후 퍼징으로 버그 39건·보안 치명 0건. 2026-04-24 추가 메모: Chrome 145에서 Blink의 FreeType 제거 |
 
 ## V. TV 플랫폼
 
@@ -155,7 +155,7 @@
 ### V′. TV 플랫폼 추가
 | ID | 출처 | 핵심 내용 | 확인 |
 |----|------|-----------|------|
-| G4 | [GStreamer Conference 2023, GStreamer plugin in Rust on webOS OSE](https://gstconf.ubicast.tv/videos/gstreamer-plugin-in-rust-on-webos-ose/) (발표자 Seungwook Cha, 2023-09) | webOS OSE에서 Rust로 GStreamer 플러그인을 구현해 SoC 벤더별 디코더·싱크 요소를 묶고, webOS를 LG TV 밖의 기기로 넓히면서 Rust가 webOS의 미래에 적합한지 시험했다는 초록. **발표자 소속은 페이지에 없고 과제·결과·어려움도 초록에는 없다.** 슬라이드 ZIP과 영상 링크는 페이지에 있으나 읽지 않음 | ✔ (초록만) |
+| G4 | [GStreamer Conference 2023, GStreamer plugin in Rust on webOS OSE](https://gstconf.ubicast.tv/videos/gstreamer-plugin-in-rust-on-webos-ose/) (발표자 Seungwook Cha, 2023-09) | webOS OSE에서 Rust로 GStreamer 플러그인을 구현해 SoC 벤더별 디코더·싱크 요소를 묶고, webOS를 LG TV 밖의 기기로 넓히면서 Rust가 webOS의 미래에 적합한지 시험했다는 초록. **발표자 소속은 페이지에 없고 과제·결과·어려움도 초록에는 없다.** 슬라이드 ZIP과 영상 링크는 페이지에 있으나 읽지 않음 | ✔ 2026-12-21 행사 페이지·Indico 확인: 5분 라이트닝 토크(2023-09-25), LG전자 Seungwook Cha 외 2인. 초록만 공개되고 슬라이드 PDF는 접근 제한. 결과·한계는 초록에 없음 |
 | V4 | [Samsung, Tizen WASM Player 개요](https://developer.samsung.com/smarttv/develop/extension-libraries/webassembly/tizen-wasm-player/overview.html) | Tizen TV에서 WebAssembly 앱이 TV 미디어 파이프라인에 엘리멘터리 스트림 패킷을 넣는 공식 확장 API. C++ API(EMSS)와 Emscripten SDK가 안내되고 **Rust는 언급되지 않음**. 따라서 Tizen TV 앱을 Rust로 쓰려면 Wasm으로 컴파일하는 비공식 경로가 된다(우리의 해석) | ✔ |
 | V5 | 커뮤니티 프로젝트(비공식, 개인 저장소): [slint-webos](https://github.com/sundermann/slint-webos), [gpui-webos](https://github.com/sundermann/gpui-webos), [lg-webos-client](https://crates.io/crates/lg-webos-client), [nsh-platform-tizen](https://github.com/teng-lin/nsh-platform-tizen), [settle-rust](https://github.com/d0null/settle-rust) | webOS/Tizen TV를 Rust로 다루려는 개인·커뮤니티 시도들. 제조사 공식 지원이 아님. 저장소 본문은 가져오기 제한으로 읽지 못함 | ○ |
 | V6 | RDK(셋톱박스) 검색 | RDK-V 도입 규모 기사만 나오고 Rust 관련 1차 자료는 검색되지 않음 | 찾지 못함 |
@@ -172,10 +172,10 @@
 | ID | 출처 | 핵심 내용 | 확인 |
 |----|------|-----------|------|
 | R1 | [Daniel Stenberg, dropping hyper (2024-12-21)](https://daniel.haxx.se/blog/2024/12/21/dropping-hyper/) | curl이 2020년부터 시도한 Rust 라이브러리 hyper 기반 HTTP 백엔드를 약 95% 지점에서 포기. 사용자 수요 없음, C와 Rust를 모두 잘 아는 개발자 부족, 유지 비용을 이유로 듦. 같은 글에서 rustls(TLS)·quiche(QUIC)는 실험 백엔드로 유지. 점진 도입의 **실패 사례** | ✔ |
-| R2 | [JetBrains RustRover, Rewriting in Rust: Performance, Failures, 2026 Reality Check (2026-08-10)](https://blog.jetbrains.com/rust/2026/08/10/rewriting-in-rust/) | 2차 정리 글. 성공(uutils 일부 연산, PNG 크레이트 등)과 후퇴(Prisma, Loglog Games, curl/hyper)를 나열, 재작성은 소규모 수개월·중규모 1~2년·대규모 2~5년이 걸린다는 경험칙, uutils가 GNU 테스트 스위트 대비 92.2%(2026 초)를 추적. **원 출처 링크 없음 → 각 주장은 집필 시 1차 출처로 확인 필요** | ✔ (2차) |
-| R3 | [SWAC, Migration To Rust: What The Evidence Shows](https://swac.blog/migration-to-rust-evidence/) | 2차 정리 글. Binder(5년+), Ubuntu rust-coreutils(25.10 기본, Zellic 감사에서 두 라운드에 걸쳐 113건 발견, GNU `cp/mv/rm`은 TOCTOU 이슈로 유지), Bun(Zig에서 Rust로, C/C++ 아님) 사례 요약. 공식 연구는 없다고 명시. **1차 출처로 재확인 필요** | ✔ (2차) |
-| R4 | [Prisma, From Rust to TypeScript](https://www.prisma.io/blog/from-rust-to-typescript-a-new-chapter-for-prisma-orm) | Rust 쿼리 엔진을 TypeScript로 되돌린 사례(C/C++ 전환은 아니나 "Rust로 갔다가 되돌린 이유" 참고용) | ○ |
-| R5 | [Ubuntu, rust-coreutils 업데이트](https://discourse.ubuntu.com/t/an-update-on-rust-coreutils/80773) | 배포판 단위 교체의 현황과 남은 문제 | ○ (C4와 동일 글) |
+| R2 | [JetBrains RustRover, Rewriting in Rust: Performance, Failures, 2026 Reality Check (2026-08-10)](https://blog.jetbrains.com/rust/2026/08/10/rewriting-in-rust/) | 2차 정리 글. 성공(uutils 일부 연산, PNG 크레이트 등)과 후퇴(Prisma, Loglog Games, curl/hyper)를 나열, 재작성은 소규모 수개월·중규모 1~2년·대규모 2~5년이 걸린다는 경험칙, uutils가 GNU 테스트 스위트 대비 92.2%(2026 초)를 추적. **원 출처 링크 없음 → 각 주장은 집필 시 1차 출처로 확인 필요** | ✔ (2차). 2026-12-21 1차 대조: 원문이 403으로 다시 열리지 않음. "GNU 시험 92.2%"는 uutils 릴리스 노트에서 찾지 못했다(0.10.0은 645/690=93.48%, 0.13.0은 684/718=95.26%). 재작성 기간 경험칙도 1차 출처 없음 → **두 주장 모두 인용 보류** |
+| R3 | [SWAC, Migration To Rust: What The Evidence Shows](https://swac.blog/migration-to-rust-evidence/) | 2차 정리 글. Binder(5년+), Ubuntu rust-coreutils(25.10 기본, Zellic 감사에서 두 라운드에 걸쳐 113건 발견, GNU `cp/mv/rm`은 TOCTOU 이슈로 유지), Bun(Zig에서 Rust로, C/C++ 아님) 사례 요약. 공식 연구는 없다고 명시. **1차 출처로 재확인 필요** | ✔ (2차). 2026-12-21 1차 대조: 113건·두 라운드·`cp`/`mv`/`rm` 유지는 R5 원문과 일치(단 R5는 이유를 TOCTOU로, 시점을 26.04로 적음). "25.10 기본"은 C4의 목표 발표만 확인 → **기본 채택 사실은 인용 보류**. Binder 5년 이상은 K9로 확인 |
+| R4 | [Prisma, From Rust to TypeScript](https://www.prisma.io/blog/from-rust-to-typescript-a-new-chapter-for-prisma-orm) | Rust 쿼리 엔진을 TypeScript로 되돌린 사례(C/C++ 전환은 아니나 "Rust로 갔다가 되돌린 이유" 참고용) | ✔ 2026-12-21 원문 확인: Jon Harrell, 2025-01-30. 이유는 기여 장벽, OS·OpenSSL별 바이너리 배포 부담, 서버리스·엣지 호환성. 번들 약 14MB→1.6MB, 질의 최대 3.4배 빠름(자사 측정) |
+| R5 | [Ubuntu, rust-coreutils 업데이트](https://discourse.ubuntu.com/t/an-update-on-rust-coreutils/80773) | 배포판 단위 교체의 현황과 남은 문제 | ✔ 2026-12-21 원문 확인: ravi-sharma, 2026-04-22. Zellic 외부 감사 2회(2025-12~2026-01, 2026-02~03)에서 **113건(73+40)**, CVE 44개(CVE-2026-35338~35381, 113건과의 대응은 글에 없음). 26.04는 rust-coreutils 0.8.0이며 `cp`·`mv`·`rm`은 열린 TOCTOU 8건 때문에 GNU 유지, 26.10에 전부 Rust가 목표. GNU 시험 통과율은 글에 없음 |
 | R6 | [RisingWave 관련 글(일본어 note)](https://note.com/chuanwei_peng/n/n8869833cc2d1?hl=en) | C++ 약 276,406줄을 포기하고 Rust로 이전했다는 스타트업 글(검색 요약만) | ○ |
 
 ### M′. 모바일 SDK·공유 코어 추가
@@ -246,3 +246,8 @@
 | Q4 | [SQLite, Atomic Commit In SQLite](https://www.sqlite.org/atomiccommit.html) | ✔ 앞부분 정독, 뒷부분 요약만 |
 | Q5 | [Android, AtomicFile](https://developer.android.com/reference/android/util/AtomicFile) | ✔ |
 | Q6 | [AOSP, A/B system updates](https://source.android.com/docs/core/ota/ab) | ✔ |
+| Q7 | [Alistair Cockburn, 약력과 용어 목록](https://alistaircockburn.com/Bio) | ✔ 2026-12-21: "(1996) Walking Skeleton: A thinly connected functioning architecture" |
+| Q8 | [Gojko Adzic, Forget the walking skeleton – put it on crutches (2014-06-09)](https://gojko.net/2014/06/09/forget-the-walking-skeleton-put-it-on-crutches/) | ✔ 2026-12-21: Cockburn이 *Crystal Clear*에서 쓴 정의(끝에서 끝까지 작은 기능을 하는 작은 구현, 최종 구조가 아니어도 주요 구성요소를 잇는다)를 인용하고, 뒷단을 단순한 대용품으로 먼저 내보내는 변형을 제안 |
+| Q9 | Steve Freeman·Nat Pryce, *Growing Object-Oriented Software, Guided by Tests* (Addison-Wesley, 2009) 4장 "First, Test a Walking Skeleton"·10장 "The Walking Skeleton" | ○ 목차만 검색으로 확인. [O'Reilly 장 페이지](https://www.oreilly.com/library/view/growing-object-oriented-software/9780321574442/ch10.html)는 403. 책 원문으로 확인해야 인용 |
+| Q10 | [uutils coreutils 0.10.0 릴리스 노트](https://github.com/uutils/coreutils/releases/tag/0.10.0), [0.13.0](https://github.com/uutils/coreutils/releases/tag/0.13.0) | ✔ 2026-12-21: GNU 시험 0.10.0 645/690(93.48%), 0.13.0 684/718(95.26%, 실행된 시험만 보면 684/707=96.7%). 페이지에 연도가 보이지 않아 날짜는 집필 때 확인 |
+| Q11 | [Tizen Docs, Get Started with Tizen TV Applications](https://docs.tizen.org/application/profiles/tv), [Learn About .NET](https://docs.tizen.org/application/dotnet/learn-about-dotnet) | ○ 검색 결과로만 확인: TV 앱 종류는 .NET(C#)과 웹. 집필 때 원문을 읽고 인용 |

@@ -102,7 +102,7 @@
 | D4 | Android 오디오의 우선순위 역전 회피 [Q3], Binder 재작성의 꼬리 지연 [K9] |
 | D5 | AIDL/Binder [A1][A7], JNI·cxx [A1], UniFFI [M1][M3], 모뎀 C API 유지 [C13], CrabbyAVIF의 C API 호환 [A6], 커널 ioctl 경계 [K1] |
 | D6 | `sd-notify`/`libsystemd-rs`/`zbus_systemd` [T9], Volvo 저전력 ECU [C14] |
-| D7 | `android_logger`/logcat [A1], Mastering Embedded Linux 플랫폼 데몬 [C17] |
+| D7 | `android_logger`/logcat [A1], Mastering Embedded Linux 플랫폼 데몬 [C17](열람 실패, 인용 보류) |
 | D8 | AOSP의 Soong·`build.rs` 지양·크레이트 반입 [A2][A8], Memfault Yocto [T8], CISA 로드맵 [P3] |
 | D9 | AOSP 커버리지·퍼저·criterion [A2], embedded-test [E11], Volvo의 타깃 테스트 도구 공백 [C14] |
 | D10 | SQLite의 원자적 커밋 [Q4], Android `AtomicFile` [Q5] |

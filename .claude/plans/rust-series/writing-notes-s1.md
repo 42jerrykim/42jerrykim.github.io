@@ -260,7 +260,7 @@
 
 - **근거 ID(목차):** [V1][V2][V3][A1][K1][G1]
 - **설명 순서:** 계층 모델 → 플랫폼별 기반(Android TV/Google TV는 AOSP 기반, Tizen·webOS는 리눅스 기반이라는 배경) [V1][V2] → 계층별 매핑 표(커널=Binder·DRM, 서비스=AIDL Rust, 미디어=GStreamer·코덱 사례) → 공백과 추가 조사 방향.
-- **예제·사례:** 매핑 표(계층 × 사례 × 근거 수준). 매핑은 우리의 해석임을 표기. TV 직접 사례로는 (1) GStreamer Conference 2023의 "webOS OSE에서 Rust GStreamer 플러그인" 발표(SoC 벤더별 디코더·싱크 요소를 묶는 플러그인, webOS의 미래에 Rust가 맞는지 시험; **초록만 확인**했고 발표자 소속·결과는 확인 못 함) [G4], (2) Tizen TV의 공식 Wasm 플레이어 경로(C++/Emscripten 안내, Rust 언급 없음 → Rust는 Wasm 컴파일이라는 비공식 경로) [V4], (3) 개인·커뮤니티의 webOS/Tizen용 Rust 프로젝트(Slint 백엔드, 클라이언트 크레이트 등; 비공식, 미확인) [V5]를 쓴다. Samsung의 `isrepr` 크레이트는 내부 Rust OS 프로젝트에서 나왔다고만 밝혀져 제품과의 관계는 단정하지 않는다 [V3]. 셋톱박스(RDK)·Fire TV Vega OS는 Rust 자료를 찾지 못했다고 명시한다 [V6][V7].
+- **예제·사례:** 매핑 표(계층 × 사례 × 근거 수준). 매핑은 우리의 해석임을 표기. TV 직접 사례로는 (1) GStreamer Conference 2023의 "webOS OSE에서 Rust GStreamer 플러그인" 발표(2023-09-25, 5분 라이트닝 토크, LG전자 Seungwook Cha 외 2인. webOS를 TV 밖 기기로 넓히려고 SoC 벤더별 디코더·싱크 플러그인을 감싸는 새 플러그인을 webOS **OSE**에서 Rust로 만들어 본 **타당성 시험**. 제품 적용·결과·한계는 초록에 없고 슬라이드는 접근 제한) [G4], (2) Tizen TV의 공식 Wasm 플레이어 경로(C++/Emscripten 안내, Rust 언급 없음 → Rust는 Wasm 컴파일이라는 비공식 경로) [V4], (3) 개인·커뮤니티의 webOS/Tizen용 Rust 프로젝트(Slint 백엔드, 클라이언트 크레이트 등; 비공식, 미확인) [V5]를 쓴다. Samsung의 `isrepr` 크레이트는 내부 Rust OS 프로젝트에서 나왔다고만 밝혀져 제품과의 관계는 단정하지 않는다 [V3]. 셋톱박스(RDK)·Fire TV Vega OS는 Rust 자료를 찾지 못했다고 명시한다 [V6][V7].
 
 ### 42 `embedded-linux-build-and-boot`
 
@@ -283,7 +283,7 @@
 
 ### 45 `platform-service-architecture-lens`
 
-- **근거 ID(목차):** [C17][T10]
+- **근거 ID(목차):** [C17][T10] (C17은 2026-12-21 열람 실패로 인용 보류)
 - **예제·사례:** 요구사항 → 관점별 질문표 → ADR 예시 1건. 참고 [C17][T10].
 
 ### 46 `process-thread-async-model`
@@ -324,7 +324,7 @@
 
 ### 50 `observability`
 
-- **근거 ID(목차):** [A1][C17]
+- **근거 ID(목차):** [A1][C17] (C17 인용 보류)
 - **예제·사례:** 로그 수준별 CPU·쓰기량 측정, 코어 덤프 분석. Android는 logcat 연동 [A1].
 
 ### 51 `resource-budgeting`
@@ -411,3 +411,9 @@
 - **53 `state-persistence-and-power-loss`:** [Q4] SQLite 원자적 커밋(뒷부분은 요약만 확인, 집필 때 다시 읽는다), [Q5] `AtomicFile`.
 - **54 `update-and-security`:** [Q6] AOSP A/B 업데이트. Android 10부터 Virtual A/B가 대체했으므로 집필 때 구분한다.
 - **46–55편의 TV 제약:** 확인한 출처가 없는 설계 가정이다. 집필 때 공개 자료(예: Android TV 호환성 문서)로 뒷받침할 수 있는 항목을 찾고, 못 찾으면 가정으로 남긴다.
+- **TV 단말 제약의 구체화(2026-12-21, 설계 가정):** 46–55편과 시리즈 2의 `legacy-mediad`가 같은 네 가지를 쓴다.
+  - **저메모리 타깃:** 여러 상주 서비스가 적은 메모리를 나눠 쓴다. 할당자·런타임·의존성이 상주 메모리(RSS)에 주는 몫을 잰다(51편). 목표 수치는 근거가 없으므로 예제에서 정한 값이라고 밝힌다.
+  - **크로스 툴체인:** 호스트가 아닌 aarch64·armv7 리눅스를 벤더 SDK·Yocto의 sysroot로 빌드한다(42편). 예제는 `cross`나 QEMU 사용자 모드로 실행 확인까지만 한다.
+  - **FFI 경계의 패닉 안전성과 ABI 관리:** 앱 계층은 C·C++·C#(Tizen .NET [Q11], 원문 미확인)·JavaScript가 섞여 있고 서비스는 C ABI로 노출된다. Rust 패닉이 `extern "C"`를 넘지 않게 하고(cxx는 abort, UniFFI는 잡아서 오류로 바꾼다: survey-v2 §11.3), 구조체는 `#[repr(C)]`와 버전 필드로, 심볼은 버전으로 관리한다(24·38편).
+  - **부팅·앱 실행 지연:** 서비스가 늦게 뜨면 화면·소리가 늦다. 첫 요청에 답하기까지의 시간과 초기화를 미루는 설계를 다룬다(47·52편).
+- **G4의 적용 범위와 한계:** webOS OSE에서 Rust 플러그인이 가능한지 본 시험이며, LG 제품에 들어갔다는 근거가 아니다. 본문에서는 "TV 플랫폼 벤더가 Rust를 시험한 공개 사례" 이상으로 쓰지 않는다.
