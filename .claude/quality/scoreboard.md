@@ -533,7 +533,7 @@
 | content/collection/Algorithm/2025/2025-01-10-BOJ-2166/index.md | 95.5 | 2026-12-19 | 2 | 통과 | 1.3 | 420e03a | 없음(경미: 판단 기준 표 분리 여지, 1차 문헌 병기 여지) |
 | content/collection/Algorithm/2025/2025-01-28-BOJ-11375/index.md | 94.6 | 2026-12-20 | 1 | 통과 | 1.3 | 87ac03f | 없음(경미: 도입부에 난이도 언급 없음, visited 초기화·재귀 깊이 설명 중복, Stack 태그가 본문에 없음, date(2024-06-20)가 폴더 날짜 2025-01-28과 다름·lastmod 미갱신) |
 | content/collection/Algorithm/2025/2025-01-28-BOJ-3408/index.md | 95.8 | 2026-12-21 | 2 | 통과 | 1.3 | 1e44fdb | 없음(경미: 항목1=85 k=0일 때 +1 비용 설명 누락, 항목7=85 제목 콜론 앞 공백·폴더 날짜와 date 불일치) |
-| content/collection/Algorithm/2025/2025-02-03-BOJ-2336/index.md | - | - | 0 | 미채점 | - | - | - |
+| content/collection/Algorithm/2025/2025-02-03-BOJ-2336/index.md | 92.05 | 2026-12-22 | 3 | 통과 | 1.3 | f514a91 | 없음(경미: 태그 Coordinate-Compression·Pareto-Front·Offline-Query 본문 근거 없음, Fenwick 1994 논문 서지 미병기, L191·L322 중복 설명) |
 | content/collection/Algorithm/2025/2025-02-03-BOJ-8217/index.md | - | - | 0 | 미채점 | - | - | - |
 | content/collection/Algorithm/2025/2025-02-07-BOJ-13907/index.md | - | - | 0 | 미채점 | - | - | - |
 | content/collection/Algorithm/2025/2025-02-07-BOJ-16975/index.md | - | - | 0 | 미채점 | - | - | - |
@@ -2044,3 +2044,4 @@
 | content/post/2026/2026-12-19-nist-p256-cube-root-attack-rumor-nonuniform-cracks/index.md | - | - | - | 미채점 | - | - | - |
 | content/post/2026/2026-12-20-bun-compile-aot-typescript-without-jit/index.md | - | - | - | 미채점 | - | - | - |
 | content/post/2026/2026-12-21-git-3-0-sha256-reftable-readiness-check/index.md | - | - | - | 미채점 | - | - | - |
+| content/post/2026/2026-12-22-cpp26-debugging-header-breakpoint-is-debugger-present/index.md | - | - | - | 미채점 | - | - | - |
