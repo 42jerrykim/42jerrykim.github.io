@@ -143,6 +143,7 @@
   - **자체 코드 0:** bat(22,453줄, `#![deny(unsafe_code)]`가 `src/lib.rs:22`·`src/bin/bat/main.rs:1`에 있고 `allow(unsafe_code)`로 푼 곳 없음)과 tokei(5,025줄, 린트 없음). 나머지 소규모 CLI 4개(fd 1블록, just 3, zoxide 2, hyperfine 18)는 시그널·종료 코드·플랫폼 타이머 같은 OS 접점에 `unsafe`가 있다.
   - **의존성까지 포함하면 0이 아니다(`cargo-geiger` 0.14.0 재집계, code-verification.md §15):** Linux x86_64 타깃에서 bat은 의존 208개 중 105개가 `unsafe`를 쓰고(used 합계 45,322, `unsafe-libyaml`·`zlib-rs`·`memchr`·`sysinfo`·`hashbrown` 순), tokei는 86개 중 49개(used 13,760)다. Windows MSVC 타깃에서는 bat이 226개 중 117개·137,208로 늘어난다(생성된 `windows` 바인딩 하나가 81,060). **타깃을 밝혀야 하는 수치다.** geiger가 파싱하지 못한 파일(bat 3, tokei 2)은 빠져 있다. "내 코드가 0"과 "결과물이 0"을 구분하는 것이 이 절의 핵심이다.
   - **강도 비교:** `deny`(bat)는 항목별 `allow`로 풀 수 있고 `forbid`(ntpd-rs `ntp-proto`, kov/curl `curl-core`)는 풀 수 없다. 큰 프로젝트의 크레이트 단위 0(Zed 210/253, Mullvad 37/60)과 프로젝트 전체 0은 다른 주장이다.
+  - **용도별 판정 근거:** code-verification.md §27(72개 저장소, 시험 제외 32,339블록 분류와 표본 판정). 비율은 정규식 근사이고 저장소를 필자가 골랐으므로 "Rust 생태계의 비율"로 쓰지 않는다.
   - **쓰지 않을 문장:** "`unsafe` 없이 만들어졌다", "작은 프로젝트는 대개 `unsafe`가 없다"(표본 6개, 필자가 고름).
   - **예제:** 작은 크레이트에 `#![forbid(unsafe_code)]`를 걸고 `unsafe`를 넣어 컴파일 오류를 확인한 뒤 `deny`+`#[allow]`와 비교한다(호스트 `cargo build`, CI). 본문 수치는 `cargo-geiger` 값(타깃 명시)을 쓰고, 정규식 집계는 "근사치"로만 인용하며 두 지표를 한 표에 섞지 않는다.
 
@@ -153,8 +154,9 @@
 - **근거 사례(survey-v2.md §4, §7.7, §9; 수치는 정규식 근사이므로 본문에서는 집필 시 재집계):**
   - **문서로 의무화:** Tock의 Safety 주석 규칙(원래 `CodeReview.md`, 2026-12-09 `UnsafeCode.md`로 분리)은 모든 `unsafe`에 Safety 주석을 요구(MUST)하고 선언·트레이트 구현·블록별 템플릿을 준다. Linux `Documentation/rust/coding-guidelines.rst`는 `// SAFETY:` 주석 의무를 서술하고 `# Safety` 섹션(호출자·구현자 계약)과 구분하며, 최상위 `Makefile:509`가 `-Wclippy::undocumented_unsafe_blocks`를 켠다. `rust/kernel`은 `// SAFETY` 2,309줄 대 `unsafe {` 1,926줄(근사). Chromium HEAD `docs/rust/unsafe.md`는 `allow_unsafe = true` 옵트인과 `SAFETY:` 주석을 요구하고 안전 주석 강제 clippy 린트는 계획 단계로 적는다(별도 승인 그룹은 없음, 확인일 2026-12-19).
   - **구조로 격리:** Tock 캡슐 크레이트(`core`, `extra` 등)는 `#![forbid(unsafe_code)]`이고 `unsafe`는 커널 쪽에 모은다. 민감 연산은 `unsafe trait` 능력 토큰(12종, 2018-06 `unsafe fn`을 대체)을 인자로 받게 해 "권한"을 타입으로 표현한다(survey-v2 §13.1).
-  - **전면 배제:** linkerd2-proxy는 93k줄에 `forbid(unsafe_code)` 파일 70개. (21편의 bat·tokei는 "자체 코드 0"의 소규모 사례이며 의존성의 `unsafe`는 별개다.)
+  - **거의 전면 금지(2026-12-22 정정, 이전 표기 "전면 배제"):** linkerd2-proxy는 93k줄에 `forbid(unsafe_code)` 파일 70개이고, `linkerd/duplex/src/lib.rs:325`가 `deny` + `#[allow]`로 `unsafe impl BufMut` 하나를 둔다. (21편의 bat·tokei는 "자체 코드 0"의 소규모 사례이며 의존성의 `unsafe`는 별개다.)
   - **경계 문서화와 미완 인정:** wasmtime은 `wasmtime` 크레이트를 "거의 100% 안전한 API"로 설명하면서 내부 크레이트 간 안전/비안전 경계는 "잘 정의되지 않았다"고 문서가 인정한다(`docs/contributing-architecture.md`).
+  - **강제 범위(2026-12-22 직접 확인, code-verification.md §27.4):** 의존성 매크로의 `unsafe`가 `#![forbid(unsafe_code)]`를 통과한다는 점은 rustc 1.100.1에서 재현한 결과다. 다른 버전에서는 집필 시 다시 확인한다.
   - **주석 준수의 실제:** keystore2는 `// SAFETY` 19줄 대 `unsafe {` 140줄, AVF는 396 대 394(근사). 정책이 있어도 준수율은 프로젝트마다 다르다는 관찰로만 쓰고 우열 비교는 하지 않는다.
 
 ### 23 `macros`
