@@ -100,7 +100,7 @@ Actix, Rocket, Leptos, AppFlowy, ArtCraft, iced, slint, Ribir, freya(웹·GUI �
 
 ## 5. "Rust를 효과적으로 쓰는 법": 공통 설계 원칙 (읽은 사례에서 도출)
 
-1. **의존 방향과 `unsafe` 소유를 크레이트로 가른다(순수 코어 + 환경 경계).** ntpd-rs의 `ntp-proto`, Typst의 `World`, rscode의 "`app`만 GPUI 의존", Helix의 `helix-core`(tokio·crossterm 의존 없음). 경계는 trait로 뚫을 수도(Typst `World`, ntpd-rs `NtpClock`) `unsafe`를 가진 크레이트를 아래에 둘 수도 있다(kov/curl의 `curl-core`는 `curl-os`에 직접 의존하고 `forbid`로 막는다). 테스트가 쉽고 `unsafe`를 OS 접점으로 모은다. *(2026-12-17 §7.1 정정: "포트 = trait"로 한정하지 않음)*
+1. **의존 방향과 `unsafe` 소유를 크레이트로 가른다(순수 코어 + 환경 경계).** ntpd-rs의 `ntp-proto`, Typst의 `World`, rscode의 "`app`만 GPUI 의존", Helix의 `helix-core`(tokio·crossterm 의존 없음). 경계는 trait로 뚫을 수도(Typst `World`, ty의 `System`, Statime(옛 ntpd-rs)의 `Clock`) `unsafe`를 가진 크레이트를 아래에 둘 수도 있다(kov/curl의 `curl-core`는 `curl-os`에 직접 의존하고 `forbid`로 막는다). 테스트가 쉽고 `unsafe`를 OS 접점으로 모은다. *(2026-12-17 §7.1 정정: "포트 = trait"로 한정하지 않음)*
 2. **신뢰 경계는 한 곳.** Tauri 코어, Mullvad 데몬, Bitwarden SDK. 클라이언트에는 UI만 둔다.
 3. **`unsafe`는 격리하고 안전한 인터페이스로 감싼다.** Bun(저자 주장 약 4%, 우리 집계 `unsafe` 줄 0.28%: 정의가 달라 병기, 크레이트 `deny` + 항목 `#[expect]`), ntpd-rs(소켓·시계, 별도 크레이트), kov/curl(워크스페이스 `deny` + 모듈 opt-in + core `forbid`), Binder(`page_range.rs`·모듈 진입부에 집중, binderfs는 C), Redox(분리·표시·최소화). **Mullvad는 `forbid`/`deny`가 없어 이 원칙의 예로 쓰지 않는다**(code-verification.md §7.1).
 4. **오라클이 설계의 일부다.** Bun의 TS 테스트, uutils의 GNU 스위트와 차분 퍼징, Cranelift의 기호적 검사기, kov/curl의 "양쪽 빌드가 통과해야 인정", Ladybird의 바이트 동일 출력.
@@ -282,7 +282,7 @@ Actix, Rocket, Leptos, AppFlowy, ArtCraft, iced, slint, Ribir, freya(웹·GUI �
 ### 8.4 상주 서비스 구조 — Zed `remote_server` (확인, 일부)
 
 - **한 바이너리, 여러 역할:** `main.rs`는 `askpass`·`crash_handler`·`printenv`·서브커맨드(`Run`, `Proxy`, `Version`, `Tcp`, `Exec`)를 같은 실행 파일에서 분기한다(`server.rs:68-98`, `main.rs`의 `Cli`). 감독자·헬퍼를 같은 바이너리로 재실행하는 8.3의 구조와 같은 습관이다.
-- **분리된 데몬 + 재접속 프록시:** `Run`은 pid 파일과 stdin/stdout/stderr용 **세 개의 소켓**을 받는다(`server.rs:69-80`). 클라이언트 쪽 `Proxy`(`execute_proxy`, `server.rs:909`)가 pid 파일을 확인해(`check_pid_file`, `1241`) 서버가 없으면 띄우고(`SpawnServer`) 있으면 붙으며, 다른 서버가 떠 있으면 죽인다(`kill_running_server`, `1077`). 오류 열거형 `ExecuteProxyError`(`870`)가 이 단계를 `thiserror`로 구분한다.
+- **분리된 데몬 + 재접속 프록시:** `Run`은 pid 파일과 stdin/stdout/stderr용 **세 개의 소켓**을 받는다(`server.rs:69-80`). 클라이언트 쪽 `Proxy`(`execute_proxy`, `server.rs:909`)가 pid 파일을 확인해(`check_pid_file`, `1241`) 재접속이면 떠 있는 서버에 붙고(없으면 오류), 새 접속이면 떠 있는 서버를 죽인 뒤(`kill_running_server`, `1077`) 새로 띄운다(2026-12-22 정정). 오류 열거형 `ExecuteProxyError`(`870`)가 이 단계를 `thiserror`로 구분한다.
 - **유휴 종료:** `start_server`의 `IDLE_TIMEOUT = 10분`(`server.rs:441`)—연결이 없으면 서버가 스스로 종료한다. 이벤트는 `mpsc::unbounded`(`server.rs:443-444`)다.
 - **테스트로 고정한 장애:** `rpc_responds_when_stderr_is_blocked`, `ping_is_handled_while_stdout_is_blocked`(`server.rs:1444`, `1507`)는 **소켓 백프레셔 상황에서도 RPC가 응답해야 한다**는 요구를 `#[gpui::test]`로 재현한다(주석 "Windows did not reproduce socket backpressure").
 - **교훈:** 상주 서비스의 수명 주기(47편)는 "프로세스를 띄운다/끈다"가 아니라 **pid 파일 + 소켓 + 유휴 타이머 + 재접속**의 조합이다. 단 Zed의 `remote_server`는 모바일·TV 서비스와 직접 대응하지 않으므로 47편에서는 "구조 예"로만 쓴다.
@@ -369,6 +369,8 @@ Actix, Rocket, Leptos, AppFlowy, ArtCraft, iced, slint, Ribir, freya(웹·GUI �
 
 ### 8.13 이번에도 읽지 못한 것
 
+> 2026-12-22에 Zed 네트워크 중계 구조, Redox 스킴 경로, `rust/kernel/sync`, Mullvad macOS·Windows 방화벽과 split tunnel, `ntp-proto` 이름 변경 이력을 확인했다(code-verification.md §26). 아래는 당시 기록이다.
+
 - Zed `sandbox_linux`의 정책 평가 로직 세부(`policy.rs` 1,588줄)와 DNS·네트워크 중계(`net.rs`)의 구현, **실행**.
 - Redox 스킴 요청이 유저공간 서버로 전달되는 전체 경로와 권한 검사. Linux `rust/kernel`에 락 레벨 타입이 없다는 서술은 `sync` 디렉터리를 읽지 않은 상태의 **추정**이다.
 - Mullvad Windows·macOS 방화벽, split tunnel 구현.
@@ -381,7 +383,7 @@ Actix, Rocket, Leptos, AppFlowy, ArtCraft, iced, slint, Ribir, freya(웹·GUI �
 각 항목은 §17의 확인 범위 안에서만 쓴다. 측정이 필요한 주장은 "미측정"으로 남긴다.
 
 1. **코어와 호스트의 네트워크·런타임 소유권은 세 갈래다.** ferrostar는 둘 다 호스트에 맡긴다(tokio·HTTP 의존 없음). application-services는 네트워크 백엔드를 `OnceLock<Arc<dyn Backend>>`로 호스트가 등록한다. matrix와 sdk-internal은 코어가 tokio를 쓰고 `async_runtime = "tokio"`로 내보낸다. 선택 기준은 호스트 앱 수·스레드 모델 통제력이다. 이 기준은 우리의 해석이다.
-2. **`unsafe`는 FFI·C 바인딩 크레이트에 모이는 경향이지만 예외가 있다.** matrix 12/12(FFI 크레이트), application-services 74/78(NSS 바인딩), ferrostar 0. sdk-internal은 22 중 17이 `bitwarden-access-connector`에 있어 FFI 집중이 아니다(역할 미확인).
+2. **`unsafe`는 FFI·C 바인딩 크레이트에 모이는 경향이지만 예외가 있다.** matrix 12/12(FFI 크레이트), application-services 74/78(NSS 바인딩), ferrostar 0. sdk-internal은 22 중 17이 `bitwarden-access-connector`에 있지만 그중 16개가 시험 코드라, 시험을 빼면 FFI 크레이트 5·그 밖 1로 같은 경향이다(2026-12-22 정정, code-verification.md §26.2).
 3. **UniFFI 버전 고정 정책이 저장소마다 다르다.** `=0.33.0`, 0.32.2, 0.31.1, git rev. 바인딩 생성기와 라이브러리의 버전 일치가 필요하다는 점은 `bitwarden-uniffi-error`의 "오류 타입이 맞지 않으면 패닉" 주석이 간접 근거다(직접 재현은 하지 않았다).
 4. **크기와 보안의 절충을 크레이트 단위로 한다.** Bitwarden은 전체 `opt-level = "z"`에서 `bitwarden-crypto`만 3으로 올리고 이유를 주석으로 적는다. 크기·보안 효과는 미측정.
 5. **미디어 재작성에서 어셈블리는 남는다.** rav1d는 91개의 `.S`/`.asm`을 유지하고 `asm` 기능을 기본으로 켠다. "C 코덱을 순수 Rust로 대체"로 쓰면 틀린다. 안전한 병렬 접근은 `DisjointMut`가 디버그 검증 + 릴리스 비검사로 처리한다.

@@ -7,6 +7,8 @@
 
 ## 1. 확인 범위
 
+> 아래 표는 **1차 확인(게시 크레이트) 시점의 기록**이다. 현재 상태는 §26.4를 본다.
+
 | 프로젝트 | 상태 | 읽은 크레이트(버전) |
 |---|---|---|
 | ntpd-rs | ✔(코드) | ntpd 1.9.0, ntp-proto 1.9.0, clock-steering 0.4.0, timestamped-socket 0.5.0 |
@@ -32,13 +34,13 @@
 
 **ntpd-rs**
 - ✔ `ntp-proto-1.9.0/src/lib.rs:8` `#![forbid(unsafe_code)]`, unsafe 0. ntpd 라이브러리·두 바이너리도 `forbid`, unsafe 0.
-- ✔ OS 경계의 unsafe는 **별도 크레이트**에 있다: `clock-steering` 약 11블록(`src/unix.rs`), `timestamped-socket` 약 109블록(`src/raw_socket.rs` 24). 시계 조작은 `ntp-proto/src/clock.rs:9`의 `NtpClock` trait(`set_frequency` 17행, `step_clock` 24행)로 추상화된다.
+- ✔ OS 경계의 unsafe는 **별도 크레이트**에 있다: `clock-steering` 약 11블록(`src/unix.rs`), `timestamped-socket` 약 109블록(`src/raw_socket.rs` 24). 시계 조작은 `ntp-proto/src/clock.rs:9`의 `NtpClock` trait(`set_frequency` 17행, `step_clock` 24행)로 추상화된다. *(2026-12-22 정정: 이 trait은 HEAD에서 삭제됐고 `statime-base`의 `Clock`이 대신한다. §26.2)*
 - **문서와 다른 점:** 문서의 "프로토콜 코어는 네트워크 호출이 없다"는 NTP 알고리즘 부분에만 맞다. ntp-proto 크레이트 전체는 tokio·tokio-rustls에 의존하고 `nts/mod.rs:3-4`에서 비동기 I/O를 쓴다(NTS 키 교환). "unsafe는 OS 경계에만"은 맞지만 ntpd 크레이트가 아니라 형제 크레이트에 있다.
 
 **Typst / comemo**
 - ✔ typst 크레이트는 325줄의 얇은 파사드(typst-eval/-layout/-library/-realize/-html 재노출). typst-eval·typst-syntax·comemo는 unsafe 0.
 - ✔ typst-eval이 comemo(`track`/`memoize`)를 사용한다(`src/lib.rs`, `src/call.rs`).
-- 코드 미확인: `World` trait(외부 세계 포트) 정의 위치와 시그니처. 문서의 "World trait로 I/O 분리"는 ○ 상태로 남는다.
+- 코드 미확인: `World` trait(외부 세계 포트) 정의 위치와 시그니처. 문서의 "World trait로 I/O 분리"는 ○ 상태로 남는다. *(2026-12-22 확인됨, §26.3)*
 
 **Tauri**
 - ✔ tauri 크레이트 unsafe 약 56블록(`src/image/mod.rs` 최다). `tauri-runtime`(trait 계층)은 unsafe 블록 0(unsafe impl 2), `tauri-runtime-wry`에 약 53블록(창·플랫폼). 코어/런타임 추상화/wry 구현 3층 구조가 코드로 확인됨. 의존성에 anyhow·thiserror·tokio.
@@ -91,7 +93,7 @@
 ## 4. 설계 철학 (코드에서 반복적으로 관찰된 것)
 
 - **unsafe를 크레이트 경계로 격리한다.** 로직 크레이트는 `forbid(unsafe_code)`, OS·FFI·성능 코어는 별도 크레이트로 둔다(ntpd-rs, sudo-rs, Cranelift, uv, ruff).
-- **외부 세계를 trait로 추상화한다.** `NtpClock`(ntp-proto), `tauri-runtime`(런타임 trait와 wry 구현 분리). 테스트 대체물을 끼울 수 있는 경계다.
+- **외부 세계를 trait로 추상화한다.** `NtpClock`(ntp-proto, 현재는 Statime의 `Clock`), `tauri-runtime`(런타임 trait와 wry 구현 분리). 테스트 대체물을 끼울 수 있는 경계다.
 - **핵심 알고리즘은 독립 크레이트로 쪼개 재사용한다.** regalloc2, pubgrub, salsa, comemo.
 - **DSL·코드 생성으로 위험을 줄인다.** ISLE(65개 파일), gstreamer 자동 생성 바인딩.
 - **의존성을 최소화하는 곳과 풍부하게 쓰는 곳이 갈린다.** sudo-rs(2개), zlib-rs(런타임 0) vs uucore(43), bitwarden-core(43).
@@ -203,7 +205,7 @@
 ### 7.10 Uzu ✔(일부)
 
 - 크레이트 22개, 약 143,400줄. unsafe 블록 532 + fn 42. **`uzu-engine`이 432블록(74,694줄)** 으로 대부분이고 `legacy/keisoku` 59. 의존성: `uniffi = "0.33.0"`(`tokio` 기능), `napi = "3.16.3"`(`tokio_rt`), `mtl-rs`(Metal), `tokio = "1.53.3"`(`Cargo.toml:133,179-185`). 파이썬(pyo3)은 이 `Cargo.toml` 줄에서는 안 보였다(`legacy/` 크레이트에 있을 수 있으나 미확인).
-- **문서와 다른 점:** README(○)가 말한 바인딩 3종 중 **uniffi·napi는 확인, pyo3는 이 확인에서 못 찾음**. `legacy/` 디렉터리가 있어 구조가 개편되는 중이다. 모바일 시리즈에서 "uniffi로 Swift/Kotlin 바인딩"이라 쓰려면 `uzu-engine` 쪽 사용 코드를 따로 읽어야 한다.
+- **문서와 다른 점:** README(○)가 말한 바인딩 3종 중 **uniffi·napi는 확인, pyo3는 이 확인에서 못 찾음** *(2026-12-22 정정: pyo3도 있다, §26.2)*. `legacy/` 디렉터리가 있어 구조가 개편되는 중이다. 모바일 시리즈에서 "uniffi로 Swift/Kotlin 바인딩"이라 쓰려면 `uzu-engine` 쪽 사용 코드를 따로 읽어야 한다.
 
 ## 8. 1차 문서와 달랐던 점 (2차 추가분)
 
@@ -213,7 +215,7 @@
 4. **Bun**: `PORTING.md`·`LIFETIMES.tsv`가 HEAD에 없다. 블로그 수치(unsafe 4%, 약 100 크레이트)와 우리 집계(0.28% 줄, 153 크레이트)는 정의·시점이 달라 병기만 해야 한다.
 5. **Zed**: gpui가 별도 저장소로 분리됨. 새 `sandbox_linux`(seccomp 브로커)가 있음.
 6. **Redox 저장소는 커널이 아니다**(빌드 시스템). 커널은 gitlab.
-7. **Pumpkin**: Wasm 플러그인 호스트(wasmtime)가 있음. **Uzu**: pyo3는 미확인.
+7. **Pumpkin**: Wasm 플러그인 호스트(wasmtime)가 있음. **Uzu**: pyo3는 미확인(→ 있음, §26.2).
 8. **"unsafe 예산" 패턴은 Bun·Servo·kov/curl 세 곳에서 `deny` + `expect/allow` 형태로 확인됨**(Mullvad만 없음).
 9. **kov/curl의 격리 장치(워크스페이스 deny + 모듈 opt-in + core forbid)는 문서화된 설계이고 코드로 확인됨**: 시리즈 2에서 "unsafe 예산" 설계 사례로 가장 강하다.
 
@@ -348,7 +350,7 @@
 | gst-plugins-rs | 83 | 461,401 | 339 (+fn 50, impl 120) | 50 | `net/ndi` 63, `net/rtp` 61, `net/udp` 46, `generic/threadshare` 42 |
 | rav1d | (저장소 전체) | 60,229 | 302 (+fn 290, impl 23) | — | `src/` 수동 집계는 55,099줄에 `unsafe` 토큰 491개(약 0.9%, 줄 비율이 아니라 토큰 대비 줄이라 §7의 Bun 비율과 정의가 다르다) |
 
-- sdk-internal의 `bitwarden-access-connector`(17블록)가 무엇을 하는 크레이트인지는 읽지 않았다. 따라서 "unsafe는 FFI 경계에 모인다"는 matrix(12/12)와 application-services(74/78)에는 맞고 sdk-internal에는 일부만 맞다.
+- sdk-internal의 `bitwarden-access-connector`(17블록)가 무엇을 하는 크레이트인지는 읽지 않았다. 따라서 "unsafe는 FFI 경계에 모인다"는 matrix(12/12)와 application-services(74/78)에는 맞고 sdk-internal에는 일부만 맞다. *(2026-12-22 정정: 17블록 중 16개가 시험 코드라 sdk-internal에도 맞다, §26.2)*
 - gst-plugins-rs `threadshare` 실행기 파일별 `unsafe {` 개수: `async_wrapper.rs` 10, `scheduler.rs` 1, `task.rs` 1.
 
 ### 17.2 UniFFI 사용 비교 (`grep` 줄 수, 매크로가 만드는 것은 제외)
@@ -379,7 +381,7 @@
 ### 17.5 읽지 못한 것
 
 - 6개 모두 빌드·테스트 미실행. `rav1d`의 이력(전체 clone)은 없다.
-- matrix의 `unsafe` 안전 근거, sdk-internal `bitwarden-access-connector`의 역할, application-services `megazords` 내부, gst `threadshare`의 throttling 동작은 읽지 않았다.
+- matrix의 `unsafe` 안전 근거, sdk-internal `bitwarden-access-connector`의 역할, application-services `megazords` 내부, gst `threadshare`의 throttling 동작은 읽지 않았다. *(2026-12-22에 모두 읽음, §26)*
 
 ## 18. 6차 확인 (2026-12-17): 대표 8개 저장소 심층 읽기
 
@@ -420,3 +422,77 @@ uv·Polars 커밋 이력만 `--unshallow --filter=blob:none`으로 받음(파일
 ## 25. 13차 확인 (2026-12-19): 원칙 7 실효성
 
 Zed `--unshallow --filter=blob:none`(41,322 커밋). 상세 architecture-matrix.md §16. 정규식 기반 집계이며 수동 검토 없음.
+
+## 26. 14차 확인 (2026-12-22): §1 표의 남은 항목
+
+§1 표는 1차(게시 크레이트) 기록이라 "일부"와 "코드 미확인"이 남아 있었다. 2차 이후에 읽은 것을 합치고, 그래도 비어 있던 부분을 이번에 읽었다. 로컬 사본이 없는 Deno·Wasmer·Tree-sitter·regalloc2·zlib-rs·Monty는 clone하지 않고 GitHub API로 필요한 파일만 읽었다. **외부 프로젝트의 빌드·테스트·성능 측정은 하지 않았다.** `unsafe` 수는 주석을 뺀 `unsafe {` 개수이며, "시험 제외"는 시험·예제 파일과 `#[cfg(test)]` 모듈을 뺀 근사치다.
+
+### 26.1 새로 읽은 커밋
+
+| 저장소 | 커밋 | 방법 |
+|---|---|---|
+| denoland/deno | `c7d3718981c0` (2026-12-21) | API |
+| wasmerio/wasmer | `5684dea91d0d` (2026-12-04) | API |
+| tree-sitter/tree-sitter | `5d7262f1ac64` (2026-12-21) | API |
+| bytecodealliance/regalloc2 | `aa0144fa9a0d` (2026-12-16) | API |
+| trifectatechfoundation/zlib-rs | `ead6f425b038` (2026-12-15) | API |
+| pydantic/monty | `23fd0db1e73f` (2026-12-21) | API |
+| 그 밖 | §6·§16–§23과 survey-v2.md §2의 커밋 | 로컬 사본 |
+
+### 26.2 앞선 기록을 고쳐야 하는 것
+
+1. **ntpd-rs의 `NtpClock` trait은 없어졌다.** 2026-09-08 커밋 `4ca86998f1`("Remove NtpClock trait.")이 `ntp-proto/src/clock.rs`를 지웠다. HEAD의 대응물은 `statime-base/src/clock.rs:46` `trait Clock<Timescale>`이다. `clock-steering/src/unix.rs:631`의 `UnixClock`이 구현하고, 시험용 `TestClock` 구현이 `ntp_source.rs`·`observer.rs`·`server.rs`·`sock_source.rs`와 퍼징 타깃에 있다. 시계를 trait로 뺀다는 설계는 그대로이므로, 글에서는 "Statime(옛 ntpd-rs)의 `Clock` trait"으로 쓴다.
+2. **ntpd-rs → Statime 이름 변경은 추정이 아니라 사실이다.** 2026-11-30 커밋 `78e4a0fa93` "Rename ntp-proto crate to statime-ntp", README 제목 "Statime (formerly ntpd-rs)".
+3. **Uzu의 pyo3는 있다.** §7.10의 "못 찾음"은 틀렸다. 루트 `Cargo.toml`에 `pyo3 = "0.30.1"`이 있고, `crates/legacy/bindings/src/lib.rs`의 `#[export]` 매크로가 Rust·napi·pyo3·uniffi·wasm **다섯 백엔드**의 코드를 한 번에 만든다(`all_backends!`). 다만 이 매크로는 `crates/legacy/` 아래에 있다.
+4. **Bitwarden의 `unsafe`는 FFI에 모인다.** `bitwarden-access-connector`는 특권 계정의 비밀번호를 교체하는 PAM 데몬(`bwac`)이다. 17블록 중 16개는 시험 코드이고, 시험이 아닌 1개는 토큰을 읽은 뒤 자식 프로세스가 물려받지 않게 지우는 `std::env::remove_var`다(`config.rs:231`). 시험을 빼면 이 저장소의 나머지는 `bitwarden-uniffi` 4, `bitwarden-ffi` 1이라 matrix·application-services와 같은 경향이다.
+5. **Wasmer의 백엔드는 셋으로 줄었다.** HEAD의 `lib/api/src/backend/`는 `sys`·`v8`·`js`뿐이다. WAMR·Wasmi는 2026-04-20(`93e0597cbd`), JSC는 2026-04-24(`fd01f8d601`)에 제거됐다. "여러 백엔드를 갈아 끼운다"의 예로 쓰되 유지 비용 때문에 줄어든 것인지는 커밋 제목만으로 알 수 없다.
+6. **Polars의 "지연 계층은 안전"은 `polars-lazy` 크레이트에만 맞다.** HEAD에서 `polars-lazy`는 시험을 빼면 0이지만 실제 스트리밍 실행을 맡는 `polars-stream`은 232, 자체 실행기 `polars-async`는 40이다. "계획·API 계층은 안전하고 실행 계층은 `unsafe`를 쓴다"로 쓴다.
+7. **Zed의 SumTree는 GPUI 저장소에 있다.** `zed/Cargo.toml:514`가 `gpui_sum_tree`를 git 의존으로 가져온다. 경로는 `gpui/crates/sum_tree`다.
+
+### 26.3 이번에 채운 것
+
+- **Typst `World` ✔.** `typst-library/src/lib.rs:63`. `library`·`book`·`main`·`source`·`file`·`font`·`today` 7개 메서드뿐이고 `#[comemo::track]`이 붙어 있어 **외부 접근이 그대로 증분 계산의 의존성으로 추적된다.** 캐싱은 컴파일러가 아니라 `World` 구현의 책임이라고 문서 주석이 적는다. 구현이 CLI(`SystemWorld`)·IDE 시험·퍼징·문서 생성기로 여러 개라 포트가 실제로 갈아 끼워진다.
+- **Ruff/ty ✔.** 같은 패턴이 `ruff_db/src/system.rs:52` `trait System`이다. 구현은 `OsSystem`·`LSPSystem`·`WasmSystem`·`InMemorySystem`·`TestSystem`·`MdtestSystem`. 상위 계층은 salsa `Db` trait을 `SourceDb → … → PythonCoreDb → SemanticDb`로 쌓는다. HEAD에서 `ruff_python_parser`·`ruff_linter`·`ty_python_semantic`은 `unsafe` 0, `ruff_db` 7.
+- **Tauri ✔.** `tauri-runtime/src/lib.rs:464` `trait Runtime<T>`의 구현이 wry와 시험용 `MockRuntime`(`tauri/src/test/mock_runtime.rs:1220`) 둘이다. IPC 명령은 `ipc/authority.rs:462` `resolve_access`가 거부 목록을 먼저 보고, 명령·출처·창(웹뷰)이 맞는 허용 항목이 있을 때만 통과시킨다. 거부 판정은 창 이름을 따지지 않는다.
+- **Deno ✔(권한 계층).** `runtime/permissions/lib.rs`의 `CheckedPath`는 필드가 비공개라 검사 함수(`check_open` 등)를 거친 값만 얻는 것이 기본이고, 우회 생성자는 `unsafe_new`라는 이름으로 드러난다. `#[must_use]` 문구가 TOCTOU 완화가 목적이라고 밝힌다. `ext/fs/clippy.toml`은 `std::fs`·`Path::metadata` 등을 `disallowed-methods`로 막아 `FileSystem` trait만 쓰게 한다. 권한 판정을 외부 프로세스에 맡기는 브로커(`broker.rs`)도 있고, 연결에 실패하면 종료한다. **타입 + 린트로 신뢰 경계를 강제하는 예**라 원칙 2에 쓸 만하다.
+- **uv의 rkyv ✔.** `uv-client/src/rkyvutil.rs`의 `OwnedArchive<A>`가 버퍼를 소유하고, 만들 때 한 번 검증한 뒤에는 역직렬화 없이 참조한다. `cached_client.rs:83`에서 HTTP 캐시 값으로, `flat_index.rs`에서 색인으로 쓴다. 속도 효과는 재지 않았다.
+- **Wasmer 백엔드 분기 ✔.** `utils/macros/backend.rs`의 `gen_rt_ty!`·`match_rt!`가 기능 플래그별 열거형과 `match`를 만든다. trait 객체가 아니라 **컴파일 시점에 정해진 열거형**으로 백엔드를 고른다.
+- **Tree-sitter ✔.** 크레이트가 C 런타임을 동봉한다. `lib/Cargo.toml`의 `include`에 `src/*.c`가 있고 `build.rs`가 `cc`로 `src/lib.c` 하나를 C11로 컴파일한다. C 코어를 두고 Rust로 감싼 사례가 맞다.
+- **regalloc2 ✔.** 할당기는 `Ion`(기본)과 `Fastalloc` 둘이고, `src/checker.rs`가 할당 결과를 데이터 흐름으로 검증한다. 주석의 요점은 임의의 프로그램이 아니라 **자기가 만든 결과만** 검증하면 된다는 것이다. 퍼징 타깃은 `ion`·`fastalloc`·`moves`·`domtree`. README는 약 50%가 IonMonkey 할당기의 이식이라고 적는다.
+- **zlib-rs ✔(검증 구조).** `test-libz-rs-sys`의 `assert_eq_rs_ng!` 매크로가 같은 코드를 zlib-ng(C)와 zlib-rs로 돌려 비교한다(Miri에서는 C 쪽을 건너뜀). CI는 여러 아키텍처(QEMU로 s390x·ppc64·loongarch64 포함), nightly x86_64의 AddressSanitizer, 퍼징 타깃별 10초 연기 시험을 돌린다. `weak_slice.rs`는 Miri의 stacked borrows를 만족하려고 슬라이스를 필요할 때만 만드는 타입이다. "안전한 코어"는 과장이다: `deflate.rs` 71, `inflate.rs` 65블록이 코어에 있다.
+- **uutils 개별 유틸리티 ✔(분포).** `src/uu` 109개 디렉터리 중 81개는 `unsafe`가 없다. 많은 곳은 `env`(신호·환경 블록)와 `stdbuf`(C stdio를 건드리는 주입 라이브러리)다. 워크스페이스 린트에 `unsafe_code`는 없고 `forbid`는 `env`의 파서 두 파일뿐이다. 유틸리티는 `uumain(args) -> UResult<()>` 하나로 통일하고 `UError`가 종료 코드를 들고 나온다.
+- **sudo-rs ✔.** 의존성 `glob`·`libc` 둘은 그대로다. `forbid`는 7개 모듈(`common`·`defaults`·`su`·`sudo/cli`·`sudo/env`·`sudoers`·`visudo`), `sudo`는 `deny`.
+- **SumTree ✔.** `SumTree<T>(Arc<Node<T>>)`, 노드마다 자식 요약(`Summary`)을 두는 B+ 트리다. `Dimension`으로 같은 트리를 오프셋·줄 등 여러 좌표로 탐색한다. `unsafe` 0. Zed에서 12개 크레이트가 쓴다.
+- **Zed `sandbox_linux`의 네트워크 ✔(문서 주석·구조).** 네트워크 네임스페이스 안에서 모든 주소를 로컬로 만들어 밖으로 나가는 길을 없애고, 감독자가 허용된 TCP·UDP만 중계한다. DNS는 이름마다 가짜 주소를 주어 연결이 어느 이름을 향한 것인지 구분한다. `policy.rs`는 호출자의 `SandboxPolicy`와 감독자가 집행하는 `WirePolicy`를 나눈다. 평가 함수 본문은 읽지 않았다.
+- **Zed `remote_server` 정정 ✔.** §8.4(rust-architect-lessons.md)의 "있으면 붙으며"는 **재접속일 때만** 맞다. 새 접속이면 떠 있는 서버를 죽이고 새로 띄운다(`server.rs:909` `execute_proxy`). 소켓에 붙은 뒤 `ensure_same_user`로 상대 사용자를 확인한다.
+- **Helix ✔(구조).** 편집 상태는 메인 루프 하나가 소유한다. `helix-term/src/application.rs:318`의 `tokio::select!`(`biased`)가 신호·입력·작업 콜백을 차례로 처리하고, 비동기 작업은 `FnOnce(&mut Editor, &mut Compositor)` 콜백을 큐로 보내 메인 루프에서 실행시킨다(`job.rs`). **락 대신 "상태를 바꾸는 함수를 소유자에게 보낸다"** 는 형태다. 반례도 있다: `block_on`이 라이브러리와 UI 쪽 14개 파일에 31줄 있다.
+- **Mullvad iOS ✔.** uniffi와 손으로 쓴 C ABI가 **공존한다.** API 클라이언트(`api_client/`)는 `uniffi::export`, 터널 난독화·임시 피어·로그·키 생성은 `extern "C"`다.
+- **Mullvad 방화벽(macOS·Windows)과 split tunnel ✔(구조).** macOS는 PF 앵커에 규칙을 넣고, **규칙을 바꿔도 이미 허용된 연결 상태가 남기 때문에 전이 때마다 상태를 지운다**(`macos.rs` `flush_states`). Windows는 `Drop`에서 차단을 남긴다. split tunnel은 OS마다 수단이 다르다: Linux cgroup, macOS `eslogger` 프로세스 감시 + 자체 tun, Windows 커널 드라이버.
+- **Servo constellation ✔.** 파일 머리 주석이 교착을 피하려고 "누가 누구를 기다려도 되는가"(can-block-on) 관계를 정의한다. `lib.rs`는 `unsafe_code`와 함께 `clippy::unwrap_used`·`clippy::panic`도 `deny`한다. 조정자가 죽으면 안 되기 때문이라고 주석이 적는다.
+- **Redox 스킴 IPC ✔.** 호출자는 요청(`Sqe`)을 큐에 넣고 잠들며, 기본값으로 서버 컨텍스트에 **직접 전환**한다(`user.rs` `DEF_ALLOW_DIRECT_SWITCH`, 주석은 매크로 벤치마크에서 흔히 약 5% 개선이라고 적는다. 재현하지 않음). 신호로 깨면 취소 요청을 보내고 응답을 기다린다. 강제 종료면 빌려준 메모리의 해제 책임이 서버로 넘어간다. 호출자의 pid와 uid·gid가 요청에 실리고, 스킴 생성은 uid 0만 된다(`mod.rs:328`).
+- **Linux `rust/kernel/sync` ✔.** 락 레벨 타입은 없다. `lockdep.rs`·`LockedBy`·`global_lock!`이 있고, Binder의 락 순서는 `page_range.rs` 머리 주석(mmap 락 → 스핀락 → lru 스핀락)으로만 적혀 있다. Redox의 컴파일 시간 락 순서와 대비된다.
+- **Rust Binder 병합·C 제거 시점 ✔.** 드라이버 추가 `eafedbc7c050`(2025-09-19)은 v6.18에 있고 v6.17에는 없다. C 제거는 `fd2bc059ed46`(2026-09-17, "binder: rm -f binder.c")이다. 커밋 본문은 기능이 같고 성능이 C와 비슷하거나 자주 앞선다고 적는다(저자 서술, 미측정).
+- **Bun 이식 문서.** 이력에서 `PORTING.md`·`LIFETIMES.tsv`를 루트·`docs/`·`src/`·`.claude/` 경로로 찾았으나 나오지 않았다. 확인된 것은 참고용으로 남겨 둔 `.zig` 1,270개 파일(66.6만 줄)을 2026-06-24 커밋 `d4514457e837`이 지웠다는 것과, 그 부모 트리에도 두 문서가 없다는 것이다. 다른 브랜치에 있었는지는 여전히 모른다.
+- **Pumpkin Wasm 호스트 ✔.** 플러그인이 선언한 권한에서 서버의 차단 목록을 뺀 뒤 WASI 문맥(네트워크·환경 변수·데이터 폴더)을 연다(`runtime.rs` `on_load`). 다만 **격리는 기본값에서 느슨하다**: `allow_unsigned`가 기본 `true`, 메모리 상한 `max_memory_mb`가 기본 없음, 일반 플러그인 엔진에는 CPU 상한(fuel·epoch) 설정을 찾지 못했다. 월드 생성 워커만 64 MiB와 fuel 상한이 있다. `cdylib` 네이티브 플러그인은 샌드박스 없이 로드된다.
+- **Monty ✔(격리 구조).** 워크스페이스 `unsafe_code = "deny"`. 인터프리터를 완전히 죽지 않게 만들 수 없다고 인정하고 `monty-pool`이 **작업 프로세스 안에서만** 실행한다. 도중에 버려진 세션의 프로세스는 재사용하지 않고 죽인다. 파일 접근의 경계는 경로 문자열 검사가 아니라 마운트의 디렉터리 디스크립터(`cap-std`)라고 `path_security.rs`가 밝힌다. 시간·메모리·재귀 깊이·중단 횟수 상한이 `ResourceLimits`에 있다.
+- **gst `threadshare`의 throttling ✔.** `scheduler.rs` `block_on_priv`: I/O와 타이머를 `max_throttling` 간격으로만 확인하고 그 사이에는 준비된 작업을 처리하거나 잠든다. **깨어나는 횟수를 줄이는 대신 그 간격만큼 지연을 받아들이는** 설계다. 효과는 재지 않았다.
+- **matrix-rust-sdk의 `unsafe` 근거 ✔.** `matrix-sdk-ffi`의 `Arc` 변환은 `repr(transparent)`, `room_list.rs`의 부분 초기화는 자기 자신을 빌리는 필드를 만들기 위한 `MaybeUninit`이며 대부분 단계마다 `SAFETY` 주석이 있다. `dehydrated_devices.rs`의 3곳은 `ManuallyDrop::drop`이며, 런타임에 들어간 상태에서 해제하려는 것이고 설명은 `OlmMachine`의 `Drop` 주석으로 미룬다.
+- **application-services `megazords` ✔.** 여러 컴포넌트를 `pub use`로 한 라이브러리에 묶는 크레이트다. `full`은 버전 확인용 C 함수 하나를 두고 **ABI를 영원히 바꾸지 않는다**고 주석으로 약속한다. 로더와 라이브러리 버전이 어긋난 것을 이 함수로 잡는다.
+
+### 26.4 §1 표의 상태
+
+| 프로젝트 | 1차 | 현재 | 남은 것 |
+|---|---|---|---|
+| ntpd-rs(Statime), sudo-rs, zlib-rs, Tree-sitter | ✔/일부 | ✔(코드) | — |
+| Typst, Tauri, uv, Ruff/ty, Polars, uutils | 일부 | ✔(설계 경계) | 본문 전체 정독은 아님 |
+| Deno | 일부 | ✔(deno_core·권한 계층) | CLI 하위 명령, LSP |
+| Wasmer | 일부 | ✔(백엔드 선택) | WASIX, 컴파일러 본문 |
+| Cranelift/regalloc2 | 일부 | ✔(검증기·할당기 구성) | 할당 알고리즘 본문 |
+| Zed·GPUI | 일부 | ✔(SumTree·실행기·샌드박스·원격 서버) | 정책 평가 함수, 편집기 본체 |
+| gst-plugins-rs, Bitwarden, matrix-rust-sdk | 일부 | ✔(읽은 질문 범위) | RTP, 암호 본문 |
+| Monty | 일부 | ✔(격리 구조) | 바이트코드 VM 본문 |
+| Mullvad, Binder, Bun, kov/curl | 미확인 | ✔(코드) | 성능, Bun 이식 문서 |
+| Helix, Servo, Redox 커널, Uzu, Pumpkin | 미확인 | ✔(설계 경계) | 레이아웃·추론 엔진 등 본문 |
+| bitwarden-uniffi | 미확인 | ✔(코드) | — |
+
+"✔(설계 경계)"는 글에서 다룰 경계(포트, 신뢰 경계, 실행 모델, `unsafe` 위치)를 코드로 확인했다는 뜻이며 저장소 전체를 읽었다는 뜻이 아니다.

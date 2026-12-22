@@ -11,7 +11,7 @@
 | [series-2-cpp-to-rust-migration.md](series-2-cpp-to-rust-migration.md) | 시리즈 2. C/C++→Rust 전환 지침서 (42편: 00–41) |
 | [detail-s1-part-0-5.md](detail-s1-part-0-5.md), [detail-s1-part-6-9.md](detail-s1-part-6-9.md) | **시리즈 1 편별 상세 목차**(다룰 내용·설명 순서·예제·검증·연결) |
 | [case-design-analysis.md](case-design-analysis.md) | **사례별 설계 분석**(경계·모델·순서·검증·교훈). Binder·pvmfw·Android 상호운용·모바일 SDK·rav1d·uutils·curl·sudo-rs·ntpd-rs·zlib-rs·편집기·rscode. 직접 빌드한 것은 없음 |
-| [code-verification.md](code-verification.md) | **게시 크레이트 소스를 직접 grep한 코드 확인 기록**(✔코드/○/코드 미확인, 문서와 코드가 다른 점) |
+| [code-verification.md](code-verification.md) | **소스 코드 확인 기록**(게시 크레이트와 업스트림 저장소, 문서와 코드가 다른 점). 프로젝트별 현재 상태는 §26.4 |
 | [rust-architect-lessons.md](rust-architect-lessons.md) | **공개 Rust 프로젝트 설계 분석과 설계 원칙**(Bun·Mullvad·Typst·Tauri 등), 나무위키 목록 사실 확인, **새 편 제안(미반영)** |
 | [detail-s2.md](detail-s2.md) | **시리즈 2 편별 상세 목차**(00–41편) |
 | [examples/](examples/) | 시리즈 2의 11·12편 재설계 비교 예제(C++/Rust), 연속 예제 원본 [legacy-mediad](examples/legacy-mediad/README.md), Cargo 워크스페이스와 `rust-toolchain.toml`. 기본 CI는 `.github/workflows/rust-examples.yml` |
