@@ -9,6 +9,7 @@
 |------|------|
 | [series-1-rust-programming.md](series-1-rust-programming.md) | 시리즈 1. Rust 단독 시리즈, 모바일·TV 플랫폼 중심 (62편: 00–61) |
 | [series-2-cpp-to-rust-migration.md](series-2-cpp-to-rust-migration.md) | 시리즈 2. C/C++→Rust 전환 지침서 (42편: 00–41) |
+| [intro-presentation.md](intro-presentation.md) | **30분 Rust 소개 발표 구성**(시리즈 1의 00편 맨 앞에 둔다) |
 | [detail-s1-part-0-5.md](detail-s1-part-0-5.md), [detail-s1-part-6-9.md](detail-s1-part-6-9.md) | **시리즈 1 편별 상세 목차**(다룰 내용·설명 순서·예제·검증·연결) |
 | [case-design-analysis.md](case-design-analysis.md) | **사례별 설계 분석**(경계·모델·순서·검증·교훈). Binder·pvmfw·Android 상호운용·모바일 SDK·rav1d·uutils·curl·sudo-rs·ntpd-rs·zlib-rs·편집기·rscode. 직접 빌드한 것은 없음 |
 | [code-verification.md](code-verification.md) | **소스 코드 확인 기록**(게시 크레이트와 업스트림 저장소, 문서와 코드가 다른 점). 프로젝트별 현재 상태는 §26.4 |

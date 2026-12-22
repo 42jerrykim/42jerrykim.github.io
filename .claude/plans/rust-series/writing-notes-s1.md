@@ -55,6 +55,7 @@
 ### 00 `getting-started-rust-programming`
 
 - **근거 ID(목차):** [P1][P3][A2][K2][M1]
+- **30분 소개 발표의 근거:** 도입 사례 [P1][P5][K2], 비용 사례 [C10][R5][R1], `unsafe` 결론은 code-verification.md §27. 발표 코드는 2026-12-22에 rustc 1.100.1(2024 에디션)과 MSVC로 실행했고 아직 CI에는 넣지 않았다. C++ 예제는 정의되지 않은 동작이라 "1이 나왔다"는 그 환경의 결과일 뿐이다.
 
 ### 01 `toolchain-and-cargo`
 
