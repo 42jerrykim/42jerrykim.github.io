@@ -20,4 +20,5 @@ foreach ($n in "friend_err","overload_err","moved_err","cell_sync_err","speciali
   if ($code -eq 0) { "UNEXPECTED: $n compiled"; $unexpected++ }
 }
 Pop-Location
-if ($unexpected) { exit 1 }
+# 마지막 rustc의 실패(의도한 것)가 종료 코드로 새지 않게 명시한다.
+exit ($unexpected ? 1 : 0)
