@@ -24,7 +24,7 @@
 | P11 | [Rust for Embedded Systems: Current State and Open Problems (arXiv:2311.05063)](https://arxiv.org/abs/2311.05063) | 임베디드 Rust 연구 정리, 개발자 설문 | ○ |
 | P12 | [Derek Molloy, The State of Rust for Embedded Development in Mid-2026](https://derekmolloy.ie/the-state-of-rust-for-embedded-development-in-mid-2026/) | Embassy 사실상 기본값, probe-rs, 무선 스택 공백, Embassy vs Zephyr 플래시/RAM 실측 | ✔ |
 | P13 | [Google, Retrofitting spatial safety to hundreds of millions of lines of C++ (2024-11-15)](https://security.googleblog.com/2024/11/retrofitting-spatial-safety-to-hundreds.html) | libc++ 범위 검사를 서버 서비스에 기본 적용. 평균 성능 영향 0.30%, 버그 1,000건 이상 발견, 세그폴트 기준치 30% 감소. C++가 완전히 메모리 안전해지지는 않는다고 적음 | ✔ 2026-12-23 원문 확인 |
-| P14 | [Google, Eliminating Memory Safety Vulnerabilities at the Source (2024-09)](https://security.googleblog.com/2024/09/eliminating-memory-safety-vulnerabilities-Android.html) | Android 취약점 중 메모리 안전 문제의 비중 76%(2019)→24%(2024). 새 코드를 메모리 안전 언어로 옮긴 기간과 겹침 | ✔ |
+| P14 | [Google, Eliminating Memory Safety Vulnerabilities at the Source (2024-09)](https://security.googleblog.com/2024/09/eliminating-memory-safety-vulnerabilities-Android.html) | Android 취약점 중 메모리 안전 문제의 비중 76%(2019)→24%(2024). 연간 메모리 안전 취약점 건수의 2024년 값은 36건(9월까지 27건을 1년으로 환산한 추정), 그래프상 2023년은 2022년보다 조금 많음. 새 코드를 메모리 안전 언어로 옮긴 기간과 겹침 | ✔ |
 
 ## C. 전환·재작성 사례
 
