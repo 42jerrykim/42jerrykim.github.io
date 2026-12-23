@@ -1,6 +1,6 @@
 ---
 title: "[Algorithm] C++/Python 백준 13907번 : 세금"
-description: "백준 13907번 '세금' 문제는 세금 인상 전후 최소 통행료를 각 경로 길이별로 동적 계획법과 반복적 그래프 완화(Bellman-Ford) 기법을 활용해 계산한다. 본문에서는 효율적인 구현 전략과 알고리즘 최적화 방안, 경로별 누적 세금 처리를 상세히 다룬다."
+description: "백준 13907번 세금: 간선 수별 최소 통행료를 레이어 DP(Bellman-Ford 방식)로 구하고 지배되는 후보를 제거해 세금 인상 K번의 최소 통행료를 빠르게 답한다. 정당성, 복잡도, C++·Python 구현을 정리한다."
 categories: 
 - Algorithm
 - Platinum IV
@@ -9,202 +9,245 @@ categories:
 tags:
 - DP(동적계획법)
 - Graph-Theory(그래프이론)
-- Memoization
-- Array(배열)
+- Graph(그래프)
+- Graph-Representation
+- Shortest-Path(최단경로)
 - Bellman-Ford
+- Bellman-Ford(벨만포드)
+- Dijkstra(다익스트라)
+- Array(배열)
 - Algorithm(알고리즘)
 - BOJ(백준)
 - Competitive-Programming(경쟁프로그래밍)
 - Problem-Solving(문제해결)
 - C++
+- Python
+- NumPy
 - Implementation(구현)
 - Time-Complexity(시간복잡도)
+- Space-Complexity(공간복잡도)
+- Complexity-Analysis(복잡도분석)
+- Optimization(최적화)
+- Pruning(가지치기)
+- Performance(성능)
 - Coding-Test(코딩테스트)
 - Data-Structures(자료구조)
-- Optimization(최적화)
-- Code-Quality(코드품질)
-- Python
-- Go
-- .NET
-- Graph(그래프)
-- LLM(Large Language Model)
-- AI(인공지능)
-- Space-Complexity(공간복잡도)
 - Edge-Cases(엣지케이스)
-- Testing(테스트)
-- Documentation(문서화)
-- Best-Practices
-- Complexity-Analysis(복잡도분석)
-- Debugging(디버깅)
-- Refactoring(리팩토링)
-- Clean-Code(클린코드)
-image: "index.png"
+- Math(수학)
+image: "wordcloud.png"
 date: 2025-02-07
 lastmod: 2025-02-07
 ---
 
-본 포스트에서는 백준 문제 13907번 “세금”을 다루고 있으며, 해당 문제를 해결하기 위한 다양한 알고리즘 아이디어와 최적화 기법을 소개하고자 한다. 문제의 핵심은 모든 도로의 통행료에 동일하게 누적되는 세금 인상에 따른 경로 비용 변화를 효율적으로 계산하는 것이다. C++와 Python 두 가지 언어로 구현한 코드를 통해 문제 해결 과정을 상세히 설명할 것이며, 문제의 접근 방식과 코드의 각 부분에 대해 한 줄 한 줄 주석과 함께 분석할 것이다.
+모든 도로의 통행료가 같은 금액만큼 거듭 오를 때, 매번 최소 통행료를 다시 답해야 하는 최단 경로 문제다. 핵심은 세금이 바꾸는 것은 경로의 **도로 개수**에 비례하는 항뿐이라는 점이며, 도로 개수별 최소 기본 통행료를 한 번만 구해 두면 그래프를 다시 볼 필요가 없다.
 
-문제 : [https://www.acmicpc.net/problem/13907](https://www.acmicpc.net/problem/13907)
+## 문제 정보
 
-## 문제 설명
+**문제 링크**: [https://www.acmicpc.net/problem/13907](https://www.acmicpc.net/problem/13907)
 
-이 문제는 N개의 도시와 M개의 양방향 도로로 구성된 그래프에서, 출발 도시 S에서 도착 도시 D까지 이동하는 과정에서 발생하는 통행료 문제를 다룬다. 각 도로에는 기본 통행료가 존재하며, 정부는 한 번에 올리지 않고 여러 단계에 걸쳐 세금을 인상한다. 세금이 p만큼 인상되면 모든 도로의 통행료에 p가 추가되며, 이 세금은 누적된다. 즉, 경로상에 l개의 도로를 거치면 최종 통행료는 (기본 통행료의 합) + l × (누적 세금)이 된다. 문제의 요구사항은 최초 세금 인상 전과 K번의 세금 인상 이후에 대해 S에서 D로 이동하는 최소 통행료를 각각 계산하는 것이다. 단순히 다익스트라 알고리즘을 적용하기에는 세금 인상이라는 추가 요소 때문에 경로의 길이에 따른 가중치 변화가 발생하므로, 경로에 포함된 도로의 개수 l에 따른 기본 통행료의 최소값을 미리 구해놓고 누적 세금을 반영하여 최종 비용을 계산해야 한다. 이 문제는 동적 계획법(Dynamic Programming)과 그래프 이론(Graph Theory)의 기법을 적절히 혼용하여 해결할 수 있으며, 반복적 완화(iterative relaxation) 기법을 통해 각 경로 길이별 최소 기본 통행료를 구하는 전략을 사용한다. 문제의 제한 조건이 상당히 크므로(N 최대 1,000, M 최대 30,000, K 최대 30,000) 효율적인 구현이 필수적이다.
+**문제 요약**: 도시 N개와 양방향 도로 M개가 있다. 출발 도시 S에서 도착 도시 D까지의 최소 통행료를 세금 인상 전에 한 번, 이후 K번의 인상(모든 도로 통행료에 p를 더함, 누적) 직후마다 한 번씩 출력한다.
+
+**제한 조건**:
+- 시간 제한: 2초, 메모리 제한: 256MB
+- $2 \le N \le 1{,}000$, $1 \le M \le 30{,}000$, $0 \le K \le 30{,}000$
+- $1 \le w \le 1{,}000$ (통행료), $1 \le p \le 10$ (인상액), $S \ne D$, S에서 D로 가는 길은 항상 있다.
+
+## 입출력 예제
+
+**입력 1**:
+
+```text
+3 3 2
+1 3
+1 3 5
+1 2 1
+2 3 2
+1
+2
+```
+
+**출력 1**:
+
+```text
+3
+5
+8
+```
+
+도시 1에서 3까지는 직행(도로 1개, 요금 5)과 2를 거치는 길(도로 2개, 요금 3)이 있다. 처음에는 우회로가 3으로 싸지만, 누적 세금이 3이 되는 두 번째 인상 뒤에는 우회로가 3 + 2×3 = 9, 직행이 5 + 3 = 8이라 직행이 답이 된다. 세금이 오르면 최단 경로 자체가 바뀔 수 있다.
 
 ## 접근 방식
 
-본 문제는 도로마다 동일하게 누적되는 세금 인상 구조를 고려할 때, S에서 D까지 l개의 도로를 사용한 경우의 기본 통행료를 미리 계산해놓고, 각 세금 인상 단계마다 “최종 비용 = 기본 통행료 + l × (누적 세금)”의 형태로 최소값을 구하는 방식으로 접근한다. 구체적으로는, l = 1부터 최대 N-1까지 각 경로 길이에 대해 동적 계획법(DP)을 이용하여 S에서 D까지 도달하는 최소 기본 통행료 best[l]를 계산한다. 이후, 초기에는 세금이 없으므로 best[l] 중 최솟값이 답이 되며, 세금이 인상될 때마다 누적 세금을 갱신하고, 각 l에 대해 best[l] + l × (누적 세금) 값의 최솟값을 출력하는 방식이다. 이 과정은 Bellman–Ford 알고리즘의 반복적 완화(iterative relaxation) 기법과 유사하게 진행되며, 각 단계마다 모든 도로에 대해 relax 연산을 수행하여 dp 배열을 갱신하는 방식으로 구현된다.
+누적 세금이 T일 때 도로 l개짜리 경로의 통행료는 (기본 통행료 합) + l×T다. 도로 개수가 같은 경로끼리는 T가 얼마든 기본 통행료가 작은 쪽이 항상 유리하므로, `best[l]` = "도로를 정확히 l개 써서 S에서 D로 가는 최소 기본 통행료"만 알면 각 질의의 답은 `min(best[l] + l×T)`다.
 
-## C++ 코드와 설명
+l은 N−1까지만 보면 충분하다. 통행료와 세금이 모두 양수라서, 같은 도시를 두 번 지나는 경로는 그 사이의 순환을 잘라 내면 통행료가 반드시 줄어든다. 따라서 어떤 T에서도 최적 경로는 도시를 반복하지 않는 단순 경로이고, 도로는 최대 N−1개다.
 
-다음은 본 문제를 해결하기 위한 최적화된 C++ 코드이다.
+`best[l]`은 Bellman-Ford처럼 한 단계에 도로 하나씩 늘리는 레이어 DP로 구한다. `dp[v]`를 "도로 l개로 v에 도착하는 최소 요금"이라 하면, 다음 레이어는 모든 도로 (u, v, w)에 대해 `dp[u] + w`의 최솟값을 취한 것이다. 이때 이전 레이어 배열과 새 배열을 분리해야 한다. 같은 배열을 덮어쓰면 한 단계에 도로를 여러 개 건너뛰어 "정확히 l개"라는 의미가 깨진다.
+
+### 지배되는 후보 제거
+
+더 적은 도로로 더 싸거나 같게 갈 수 있다면, 그 l은 T ≥ 0인 어떤 상황에서도 답이 될 수 없다. 그래서 l을 키워 가며 `best[l]`이 지금까지의 최솟값보다 **엄격히 작을 때만** (l, best[l])을 후보로 남긴다. 질의 K번은 남은 후보만 훑으면 되고, 후보의 마지막 원소가 곧 세금 인상 전의 답이다.
+
+```mermaid
+flowchart TD
+    A["입력 파싱, 인접 리스트 구성"] --> B["dp[S] = 0"]
+    B --> C["l = 1..N-1: 모든 도로를 한 번씩 완화해 다음 레이어 생성"]
+    C --> D{"dp[D]가 지금까지의 최솟값보다 작은가?"}
+    D -->|"예"| E["후보 (l, dp[D]) 추가"]
+    D -->|"아니오"| F["버림"]
+    E --> G["세금 누적 T를 갱신하며 후보의 min(cost + l*T) 출력"]
+    F --> G
+```
+
+### 흔한 오해와 다른 방법
+
+"세금이 올라도 최단 경로는 그대로"라는 생각은 위 예제에서 깨진다. 반대로 인상 때마다 다익스트라를 새로 돌리면 정답은 나오지만, K가 30,000번이면 (N+M) log N 규모의 탐색을 3만 번 반복하게 되어 2초에 맞추기 어렵다.
+
+다른 방법은 (도시, 도로 개수)를 상태로 하는 다익스트라다. 요금 순으로 꺼내면서 각 도시에 이전보다 **적은 도로 수**로 도착한 상태만 확장하면, D에서 얻는 (요금, 도로 수) 목록이 곧 위의 후보 목록이다. 가지치기가 잘 먹으면 확장 상태가 적지만, 최악의 상태 수는 N×(N−1)로 커지고 힙 비용이 붙는다. 레이어 DP는 연산량이 입력 크기만으로 정해지고 구현이 짧아 이 문제 크기(N≤1,000, M≤30,000)에서는 더 안전한 선택이다. N이 훨씬 크고 도로가 희소하다면 다익스트라 쪽을 검토할 만하다.
+
+## 복잡도 분석
+
+| 항목 | 복잡도 | 비고 |
+|---|---|---|
+| **시간 (전처리)** | $O((N-1)(N+M))$ | 레이어마다 도시 배열 초기화와 도로 2M개 완화 |
+| **시간 (질의)** | $O(K \cdot C)$ | C는 남은 후보 수, $C \le N-1$ |
+| **공간** | $O(N+M)$ | 인접 리스트와 두 레이어 배열, 후보 목록 |
+
+최대 입력에서 전처리는 약 6×10⁷번의 완화, 질의는 최대 3×10⁷번의 비교다. 답의 상한은 최단 단순 경로 기준 999개 도로 × (1,000 + 30,000×10) ≈ 3×10⁸이라 32비트 정수에도 들어가지만, 코드는 안전하게 64비트를 쓴다.
+
+## 구현 코드
+
+두 구현 모두 같은 순서를 따른다. 레이어를 하나 늘릴 때마다 `dp[D]`를 확인해 후보를 모으고, 그래프 탐색이 끝난 뒤에는 후보 목록과 누적 세금만으로 질의에 답한다. 질의 처리 중에는 그래프를 다시 읽지 않으므로 K가 커져도 비용은 후보 수에만 비례한다.
+
+### C++
+
+C++은 도달하지 못한 도시를 건너뛰어 무한대 값에 요금을 더하는 일을 막고, `swap`으로 두 레이어 배열을 재사용해 반복마다 새로 할당하지 않는다. 후보는 도로 수가 늘어나는 순서로 쌓이고 통행료는 그 순서로 계속 작아지므로, 마지막에 갱신된 `minCost`가 인상 전의 답이 된다.
 
 ```cpp
-#include <iostream>            // 입출력을 위한 헤더이다.
-#include <vector>              // vector 컨테이너를 사용하기 위한 헤더이다.
-#include <algorithm>           // min 함수를 사용하기 위한 헤더이다.
-#include <limits>              // 무한대 상수를 정의하기 위한 헤더이다.
+// 42jerrykim.github.io에서 더 많은 정보를 확인할 수 있다
+#include <algorithm>
+#include <climits>
+#include <iostream>
+#include <utility>
+#include <vector>
 using namespace std;
 
-const long long INF = 1e18;      // 매우 큰 값을 INF로 정의한 것이다.
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
 
-int main(){
-    ios::sync_with_stdio(false);   // 빠른 입출력을 위해 sync를 해제한 것이다.
-    cin.tie(nullptr);              // cin과 cout의 tie를 해제한 것이다.
-    
-    int N, M, K;
-    cin >> N >> M >> K;            // 도시의 수, 도로의 수, 세금 인상 횟수를 입력받은 것이다.
-    int S, D;
-    cin >> S >> D;                 // 출발 도시와 도착 도시 번호를 입력받은 것이다.
-    
-    // 1부터 N까지의 도시를 노드로 하여, 양방향 도로 정보를 저장한 것이다.
-    vector<vector<pair<int,int>>> graph(N+1);
-    for (int i = 0; i < M; i++){
+    int N, M, K, S, D;
+    cin >> N >> M >> K >> S >> D;
+
+    vector<vector<pair<int, int>>> graph(N + 1);
+    for (int i = 0; i < M; i++) {
         int a, b, w;
-        cin >> a >> b >> w;       // 각 도로의 양 끝 도시와 기본 통행료를 입력받은 것이다.
-        graph[a].push_back({b, w}); // 도시 a에서 b로의 도로 정보를 저장한 것이다.
-        graph[b].push_back({a, w}); // 도시 b에서 a로의 도로 정보도 저장한 것이다.
+        cin >> a >> b >> w;
+        graph[a].push_back({b, w});
+        graph[b].push_back({a, w});
     }
-    
-    int maxL = N - 1;              // 최대로 사용할 수 있는 도로의 개수이다.
-    vector<long long> dp(N+1, INF), next_dp(N+1, INF);
-    dp[S] = 0;                   // 시작 도시 S의 비용은 0으로 초기화한 것이다.
-    // best[l]는 l개의 도로를 사용하여 D에 도달하는 최소 기본 통행료이다.
-    vector<long long> best(maxL+1, INF);
-    
-    // l = 1부터 maxL까지 경로 길이에 따른 최소 비용을 계산한 것이다.
-    for (int l = 1; l <= maxL; l++){
-        fill(next_dp.begin(), next_dp.end(), INF);  // 다음 단계 dp 배열을 INF로 초기화한 것이다.
-        for (int u = 1; u <= N; u++){
-            if(dp[u] == INF) continue;                // u에 도달할 수 없는 경우를 건너뛴 것이다.
-            // u에서 인접한 모든 정점을 확인하여 relax 연산을 수행한 것이다.
-            for(auto &edge : graph[u]){
-                int v = edge.first;
-                int w = edge.second;
-                next_dp[v] = min(next_dp[v], dp[u] + w); // v까지 l개의 도로로 이동하는 최소 비용을 갱신한 것이다.
-            }
+
+    const long long INF = LLONG_MAX / 4;
+    vector<long long> dp(N + 1, INF), nxt(N + 1, INF);
+    dp[S] = 0;
+
+    vector<pair<int, long long>> cand;  // (도로 수, 기본 통행료): 지배되지 않는 것만
+    long long minCost = INF;
+    for (int l = 1; l <= N - 1; l++) {
+        fill(nxt.begin(), nxt.end(), INF);
+        for (int u = 1; u <= N; u++) {
+            if (dp[u] == INF) continue;
+            for (const auto& [v, w] : graph[u]) nxt[v] = min(nxt[v], dp[u] + w);
         }
-        dp = next_dp;              // dp 배열을 한 단계 진행한 결과로 갱신한 것이다.
-        best[l] = dp[D];           // D에 도달하는 l개의 도로를 사용한 최소 비용을 저장한 것이다.
+        dp.swap(nxt);
+        if (dp[D] < minCost) {
+            minCost = dp[D];
+            cand.push_back({l, minCost});
+        }
     }
-    
-    // 초기 세금(0)일 때의 최소 통행료를 계산한 것이다.
-    long long initAns = INF;
-    for (int l = 1; l <= maxL; l++){
-        if(best[l] < initAns)
-            initAns = best[l];
-    }
-    cout << initAns << "\n";
-    
-    long long cumTax = 0;         // 누적 세금을 저장할 변수이다.
-    // K번의 세금 인상에 대해 최소 통행료를 계산한 것이다.
-    for (int i = 0; i < K; i++){
+
+    cout << minCost << '\n';
+
+    long long tax = 0;
+    while (K--) {
         int p;
-        cin >> p;               // 현재 단계에서 인상되는 세금을 입력받은 것이다.
-        cumTax += p;            // 누적 세금을 갱신한 것이다.
+        cin >> p;
+        tax += p;
         long long ans = INF;
-        // 모든 가능한 경로 길이에 대해 최종 비용 (기본 통행료 + l × 누적 세금)을 계산하여 최소값을 찾은 것이다.
-        for (int l = 1; l <= maxL; l++){
-            if(best[l] < INF){
-                ans = min(ans, best[l] + (long long)l * cumTax);
-            }
-        }
-        cout << ans << "\n";    // 현재 세금 인상 단계에서의 최소 통행료를 출력한 것이다.
+        for (const auto& [l, cost] : cand) ans = min(ans, cost + l * tax);
+        cout << ans << '\n';
     }
-    
-    return 0;                  // 프로그램을 정상 종료한 것이다.
 }
 ```
 
-위 코드는 먼저 S에서 시작하여 l개의 도로를 사용해 도달 가능한 모든 도시의 최소 기본 통행료를 동적 계획법 방식으로 계산한 것이다. 이후 누적 세금이 적용될 때마다 각 경로 길이별로 (기본 통행료 + l × 누적 세금)을 계산하여 그 중 최솟값을 답으로 출력하는 구조이다.
+### Python (NumPy)
 
-## Python 코드와 설명
-
-다음은 동일한 알고리즘을 Python으로 구현한 코드이다.
+순수 파이썬 이중 루프로 6×10⁷번의 완화를 돌리면 2초 제한을 크게 넘는다. 그래서 도로를 도착 도시 순으로 정렬해 두고 `np.minimum.reduceat`로 레이어 하나를 배열 연산 한 번에 갱신한다. NumPy를 쓸 수 있는 채점 환경이 필요하다.
 
 ```python
+# 42jerrykim.github.io에서 더 많은 정보를 확인할 수 있다
 import sys
-input = sys.stdin.readline         # 빠른 입출력을 위한 input 함수이다.
-INF = 10**18                         # 매우 큰 값을 INF로 정의한 것이다.
+import numpy as np
+
 
 def main():
-    N, M, K = map(int, input().split())  # 도시의 수, 도로의 수, 세금 인상 횟수를 입력받은 것이다.
-    S, D = map(int, input().split())       # 시작 도시와 도착 도시 번호를 입력받은 것이다.
-    
-    # 각 도시별 인접 리스트를 생성한 것이다.
-    graph = [[] for _ in range(N+1)]
-    for _ in range(M):
-        a, b, w = map(int, input().split())  # 도로의 양 끝 도시와 기본 통행료를 입력받은 것이다.
-        graph[a].append((b, w))              # 도시 a에서 b로 가는 도로 정보를 추가한 것이다.
-        graph[b].append((a, w))              # 도시 b에서 a로 가는 도로 정보도 추가한 것이다.
-    
-    maxL = N - 1                           # 최대 도로 사용 개수이다.
-    dp = [INF] * (N+1)                     # 현재 단계의 최소 비용 배열을 초기화한 것이다.
-    dp[S] = 0                              # 시작 도시 S의 비용은 0으로 설정한 것이다.
-    best = [INF] * (maxL+1)                # l개의 도로를 사용한 D 도착 비용을 저장할 배열이다.
-    
-    # l = 1부터 maxL까지 각 경로 길이에 따른 최소 비용을 계산한 것이다.
-    for l in range(1, maxL+1):
-        next_dp = [INF] * (N+1)            # 다음 단계의 dp 배열을 INF로 초기화한 것이다.
-        for u in range(1, N+1):
-            if dp[u] == INF:
-                continue                   # u에 도달할 수 없는 경우는 건너뛴 것이다.
-            # u에서 갈 수 있는 모든 인접 도시 v에 대해 relax 연산을 수행한 것이다.
-            for v, w in graph[u]:
-                if dp[u] + w < next_dp[v]:
-                    next_dp[v] = dp[u] + w
-        dp = next_dp                       # dp 배열을 한 단계 진행한 결과로 갱신한 것이다.
-        best[l] = dp[D]                    # l개의 도로를 사용하여 D에 도달하는 최소 비용을 저장한 것이다.
-    
-    # 초기 세금(0)일 때의 최소 통행료를 계산한 것이다.
-    initAns = min(best[1:])                # 1개 이상의 도로를 이용한 최소 비용 중 최솟값을 찾은 것이다.
-    sys.stdout.write(str(initAns) + "\n")
-    
-    cumTax = 0                           # 누적 세금을 저장하는 변수이다.
-    # 각 세금 인상 단계마다 최종 최소 통행료를 계산한 것이다.
-    for _ in range(K):
-        p = int(input())                 # 현재 단계에서 인상되는 세금을 입력받은 것이다.
-        cumTax += p                      # 누적 세금을 갱신한 것이다.
-        ans = INF
-        # 모든 가능한 경로 길이에 대해 (기본 통행료 + l × 누적 세금)을 계산하여 최솟값을 찾은 것이다.
-        for l in range(1, maxL+1):
-            if best[l] < INF:
-                ans = min(ans, best[l] + l * cumTax)
-        sys.stdout.write(str(ans) + "\n")  # 현재 세금 인상 단계의 최소 통행료를 출력한 것이다.
-    
-if __name__ == '__main__':
-    main()                               # main 함수를 호출하여 프로그램을 시작한 것이다.
+    data = np.array(sys.stdin.buffer.read().split(), dtype=np.int64)
+    n, m, k, s, d = data[:5].tolist()
+    roads = data[5:5 + 3 * m].reshape(m, 3)
+
+    src = np.concatenate([roads[:, 0], roads[:, 1]])
+    dst = np.concatenate([roads[:, 1], roads[:, 0]])
+    w = np.concatenate([roads[:, 2], roads[:, 2]])
+    order = np.argsort(dst, kind="stable")
+    src, dst, w = src[order], dst[order], w[order]
+    heads, starts = np.unique(dst, return_index=True)
+
+    inf = 10**12
+    dp = np.full(n + 1, inf, dtype=np.int64)
+    dp[s] = 0
+    counts, costs = [], []
+    min_cost = inf
+    for l in range(1, n):
+        nxt = np.full(n + 1, inf, dtype=np.int64)
+        nxt[heads] = np.minimum.reduceat(dp[src] + w, starts)
+        dp = np.minimum(nxt, inf)  # 도달 불가 값이 레이어마다 커지지 않게 고정
+        cur = int(dp[d])
+        if cur < min_cost:
+            min_cost = cur
+            counts.append(l)
+            costs.append(cur)
+
+    counts = np.array(counts, dtype=np.int64)
+    costs = np.array(costs, dtype=np.int64)
+    out = [min_cost]
+    for tax in np.cumsum(data[5 + 3 * m:]).tolist():
+        out.append(int((costs + counts * tax).min()))
+    print("\n".join(map(str, out)))
+
+
+main()
 ```
-
-이 Python 코드는 C++ 코드와 동일한 알고리즘을 사용하여 각 단계별로 dp 배열을 갱신한 후, 누적 세금을 반영하여 최종 비용을 계산하는 방식이다. 다만, Python의 경우 반복문의 최적화가 덜 되어 있어 제한 조건이 매우 큰 경우에는 속도 개선을 위한 추가적인 기법이 필요할 수 있다.
-
-## 결론
-
-본 문제는 도로마다 동일하게 누적되는 세금 인상이라는 특수 조건 하에서 S에서 D까지 이동하는 최소 통행료를 계산하는 문제이다. 각 경로 길이별로 기본 통행료의 최소값을 미리 구해두고, 누적 세금을 반영하여 최종 비용을 산출하는 방식은 동적 계획법과 반복적 완화를 통해 효율적으로 구현할 수 있었다. C++에서는 빠른 입출력과 반복문의 최적화 덕분에 문제를 원활하게 해결할 수 있었으며, Python의 경우 코드의 가독성을 유지하면서도 동일한 알고리즘 아이디어를 적용하였으나, 매우 큰 입력에 대해서는 추가적인 최적화가 필요할 수 있음을 느낀 문제이다. 이와 같이 문제를 접근하고 해결하는 과정은 그래프 이론과 동적 계획법의 융합 아이디어를 이해하는 데 많은 도움이 된다고 생각된다.
 
 ## 코너 케이스 및 실수 포인트
 
 | 케이스 | 설명 | 처리 방법 |
 |---|---|---|
-| **최소 입력** | N=1 또는 빈 입력 | 반복문 범위·예외 처리 확인 |
-| **오버플로우** | 답이 $2^{31}$ 초과 가능 | `long long` (C++) 등 사용 |
+| **K=0** | 세금 인상이 없음 | 처음 답 한 줄만 출력 |
+| **N=2** | 최소 크기, 레이어가 1개 | `l = 1..N-1` 범위가 1회 실행되는지 확인 |
+| **중복 도로** | 같은 두 도시 사이 도로가 여러 개일 수 있다고 가정 | 인접 리스트에 모두 넣으면 최솟값 완화가 처리 |
+| **도달 불가 값** | `INF + w`를 계속 더해 값이 커짐 | C++은 도달 불가 도시를 건너뛰고, NumPy는 `inf`로 다시 고정 |
+| **레이어 덮어쓰기** | 한 배열로 갱신하면 "정확히 l개"가 깨짐 | 이전·다음 배열을 분리 |
+
+## 평가 기준
+
+이 글을 읽은 뒤에는 다음을 설명하거나 구현할 수 있어야 한다.
+
+- 세금 누적이 경로의 도로 개수에만 영향을 준다는 점으로부터 `best[l]` 상태를 유도하기
+- 탐색 범위가 l ≤ N−1로 충분한 이유를 순환 제거로 증명하기
+- 지배되는 후보를 버려도 모든 질의의 답이 유지되는 이유 설명하기
+- 레이어 DP와 (도시, 도로 수) 다익스트라의 선택 기준 비교하기
+
+## 참고 문헌 및 출처
+
+- [백준 13907번: 세금](https://www.acmicpc.net/problem/13907)
+- [Bellman–Ford algorithm (Wikipedia)](https://en.wikipedia.org/wiki/Bellman%E2%80%93Ford_algorithm)

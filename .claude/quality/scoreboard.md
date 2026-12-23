@@ -535,7 +535,7 @@
 | content/collection/Algorithm/2025/2025-01-28-BOJ-3408/index.md | 95.8 | 2026-12-21 | 2 | 통과 | 1.3 | 1e44fdb | 없음(경미: 항목1=85 k=0일 때 +1 비용 설명 누락, 항목7=85 제목 콜론 앞 공백·폴더 날짜와 date 불일치) |
 | content/collection/Algorithm/2025/2025-02-03-BOJ-2336/index.md | 92.05 | 2026-12-22 | 3 | 통과 | 1.3 | f514a91 | 없음(경미: 태그 Coordinate-Compression·Pareto-Front·Offline-Query 본문 근거 없음, Fenwick 1994 논문 서지 미병기, L191·L322 중복 설명) |
 | content/collection/Algorithm/2025/2025-02-03-BOJ-8217/index.md | 91.6 | 2026-12-23 | 1 | 통과 | 1.3 | 37824e3 | 없음(경미: 항목3=70 산문비율 27.8%<40%, 항목7=70 lastmod 미갱신·보일러플레이트 태그 Code-Quality/Best-Practices/Debugging·제목 형식, 항목5=85 지정 출처 주석 문구 누락) |
-| content/collection/Algorithm/2025/2025-02-07-BOJ-13907/index.md | - | - | 0 | 미채점 | - | - | - |
+| content/collection/Algorithm/2025/2025-02-07-BOJ-13907/index.md | 97.6 | 2026-12-24 | 1 | 통과 | 1.3 | bc096e3 | 없음(경미: Mermaid에 레이어 반복 되돌림 분기 없음, Bellman-Ford 태그 중복, 제목의 '번 :' 띄어쓰기) |
 | content/collection/Algorithm/2025/2025-02-07-BOJ-16975/index.md | - | - | 0 | 미채점 | - | - | - |
 | content/collection/Algorithm/2025/2025-02-08-BOJ-16978/index.md | - | - | 0 | 미채점 | - | - | - |
 | content/collection/Algorithm/2025/2025-02-08-BOJ-18251/index.md | - | - | 0 | 미채점 | - | - | - |
