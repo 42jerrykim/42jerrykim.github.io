@@ -11,7 +11,7 @@
 
 | ID | 출처 | 핵심 내용 | 확인 |
 |----|------|-----------|------|
-| P1 | [Rust in Android: move fast and fix things (Google, 2025-11-13)](https://blog.google/security/rust-in-android-move-fast-fix-things/) | 2025년 Android 메모리 안전 취약점 비중 20% 미만, Rust 변경의 롤백률 약 4배 낮음(중간·큰 변경 기준), 새 Rust 코드의 양이 C++와 비슷한 수준(새 코드가 모두 Rust인 것은 아님), 리뷰 시간 약 25% 단축, 첫 Rust 메모리 안전 CVE(CVE-2025-48530) | ✔ |
+| P1 | [Rust in Android: move fast and fix things (Google, 2025-11-13)](https://blog.google/security/rust-in-android-move-fast-fix-things/) | 2025년 Android 메모리 안전 취약점 비중 20% 미만, Rust 변경의 롤백률 약 4배 낮음(중간·큰 변경 기준), 새 Rust 코드의 양이 C++와 비슷한 수준(새 코드가 모두 Rust인 것은 아님), 리뷰 시간 약 25% 단축, 비슷한 크기 변경의 수정 횟수 약 20% 적음, 메모리 안전 취약점 밀도 C/C++ 약 1,000건/MLOC 대비 Rust 추정 0.2건/MLOC, 첫 Rust 메모리 안전 CVE(CVE-2025-48530) | ✔ |
 | P2 | [Rust fact vs. fiction: 5 Insights from Google's Rust journey in 2022](https://opensource.googleblog.com/2023/06/rust-fact-vs-fiction-5-insights-from-googles-rust-journey-2022.html) | 학습 기간, 생산성, 코드 품질에 대한 Google 내부 설문 | ○ |
 | P3 | [CISA 외, The Case for Memory Safe Roadmaps (2023-12)](https://www.cisa.gov/resources-tools/resources/case-memory-safe-roadmaps) | 소프트웨어 제조사에 메모리 안전 로드맵 수립 권고 | ✔ 2026-12-19 PDF 직접 파싱(survey-v2 §10.3). 2023-12 문서이며 2025-06 CSI 본문은 아님 |
 | P4 | [Chrome, Memory safety for web fonts (2025-03-19)](https://developer.chrome.com/blog/memory-safety-fonts) | FreeType을 Rust 기반 Skrifa로 교체 | ○ |
@@ -24,6 +24,7 @@
 | P11 | [Rust for Embedded Systems: Current State and Open Problems (arXiv:2311.05063)](https://arxiv.org/abs/2311.05063) | 임베디드 Rust 연구 정리, 개발자 설문 | ○ |
 | P12 | [Derek Molloy, The State of Rust for Embedded Development in Mid-2026](https://derekmolloy.ie/the-state-of-rust-for-embedded-development-in-mid-2026/) | Embassy 사실상 기본값, probe-rs, 무선 스택 공백, Embassy vs Zephyr 플래시/RAM 실측 | ✔ |
 | P13 | [Google, Retrofitting spatial safety to hundreds of millions of lines of C++ (2024-11-15)](https://security.googleblog.com/2024/11/retrofitting-spatial-safety-to-hundreds.html) | libc++ 범위 검사를 서버 서비스에 기본 적용. 평균 성능 영향 0.30%, 버그 1,000건 이상 발견, 세그폴트 기준치 30% 감소. C++가 완전히 메모리 안전해지지는 않는다고 적음 | ✔ 2026-12-23 원문 확인 |
+| P14 | [Google, Eliminating Memory Safety Vulnerabilities at the Source (2024-09)](https://security.googleblog.com/2024/09/eliminating-memory-safety-vulnerabilities-Android.html) | Android 취약점 중 메모리 안전 문제의 비중 76%(2019)→24%(2024). 새 코드를 메모리 안전 언어로 옮긴 기간과 겹침 | ✔ |
 
 ## C. 전환·재작성 사례
 
