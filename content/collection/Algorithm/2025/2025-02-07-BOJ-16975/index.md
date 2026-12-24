@@ -1,5 +1,5 @@
 ---
-title: "[Algorithm] C++/Python 백준 16975번 : 수열과 쿼리 21"
+title: "[Algorithm] C++/Python 백준 16975번: 수열과 쿼리 21"
 description: "백준 16975번 '수열과 쿼리 21' 문제는 구간에 수를 더하고 특정 위치의 값을 빠르게 조회하는 효율적 자료구조 설계가 핵심입니다. 누적합과 차분, Fenwick Tree(BIT) 활용으로 O(log N) 복잡도 내에서 대용량 쿼리를 모두 빠르게 처리하는 방법을 다룹니다."
 categories: 
 - Algorithm
@@ -10,138 +10,164 @@ tags:
 - Implementation(구현)
 - Optimization(최적화)
 - Time-Complexity(시간복잡도)
+- Space-Complexity(공간복잡도)
+- Complexity-Analysis(복잡도분석)
 - Algorithm(알고리즘)
 - BOJ(백준)
 - Competitive-Programming(경쟁프로그래밍)
 - Problem-Solving(문제해결)
-- C++
 - Coding-Test(코딩테스트)
-- Data-Structures(자료구조)
-- Code-Quality(코드품질)
+- C++
 - Python
-- Go
-- .NET
+- Data-Structures(자료구조)
 - Tree(트리)
+- BIT(Binary Indexed Tree)
+- Fenwick-Tree(펜윅트리)
 - Segment-Tree(세그먼트트리)
-- Space-Complexity(공간복잡도)
+- Range-Query
+- Prefix-Sum
+- Difference-Array(차분배열)
+- Point-Query
+- Array(배열)
+- Math(수학)
 - Edge-Cases(엣지케이스)
-- Testing(테스트)
-- Documentation(문서화)
-- Best-Practices
-- Complexity-Analysis(복잡도분석)
-- Debugging(디버깅)
-- Refactoring(리팩토링)
-- Clean-Code(클린코드)
-- Performance(성능)
 - Pitfalls(함정)
-- Error-Handling(에러처리)
-- Logging(로깅)
-image: "index.png"
-date: 2025-02-08
+- Performance(성능)
+- IO(Input/Output)
+- Comparison(비교)
+- Tutorial(튜토리얼)
+image: "wordcloud.png"
+date: 2025-02-07
 lastmod: 2025-02-08
 ---
 
-이번 글에서는 백준 16975번 문제인 "수열과 쿼리 21"을 다룰 것이다. 이 문제는 주어진 수열에 대해 여러 번의 구간 갱신과 특정 위치의 원소 값을 빠르게 조회해야 하는 상황을 제시한다. 이러한 연산을 효율적으로 처리하기 위해 Binary Indexed Tree(BIT) 또는 Segment Tree를 적용할 수 있다.
+구간 전체에 값을 더하는 갱신과 원소 하나를 읽는 질의가 섞여 들어오는 문제다. 구간을 하나씩 순회하지 않고 양 끝 두 지점만 고치는 차분(difference) 관점을 익히는 것이 이 글의 목표이며, 그 차분 배열을 Fenwick Tree(Binary Indexed Tree, BIT)에 얹으면 두 연산이 모두 O(log N)이 된다.
 
-문제 : [https://www.acmicpc.net/problem/16975](https://www.acmicpc.net/problem/16975)
+## 문제 정보
 
-## 문제 설명
+**문제 링크**: [https://www.acmicpc.net/problem/16975](https://www.acmicpc.net/problem/16975)
 
-길이가 N인 수열 A가 주어진다고 할 때, 두 가지 유형의 쿼리를 처리하는 문제이다. 첫 번째 유형의 쿼리는 "1 i j k"의 형태로, 이는 수열 A의 구간 [i, j]에 있는 모든 원소에 k를 더한다는 의미이다. 예컨대, A가 [1, 2, 3, 4, 5]이고 쿼리가 "1 2 4 3"이라면, A[2], A[3], A[4]에 각각 3을 더하여 최종 수열은 [1, 5, 6, 7, 5]가 되는 식이다. 두 번째 유형의 쿼리는 "2 x"의 형태로, A[x] 값을 출력하라는 의미이다. 예를 들어 두 번째 유형의 쿼리가 "2 3"이고, 현재 수열이 [1, 5, 6, 7, 5]라면 결과로 6을 출력해야 한다.
+**문제 요약**: 길이 N인 수열 A에 두 종류의 쿼리 M개가 주어진다. `1 i j k`는 A[i]부터 A[j]까지 모든 원소에 k를 더하고, `2 x`는 현재의 A[x]를 출력한다.
 
-수열의 크기 N은 최대 100,000까지 가능하며, 쿼리의 개수 M 역시 최대 100,000번 주어진다. 각 쿼리마다 구간 갱신을 수행해야 하므로, 단순한 방식으로 매 쿼리마다 구간 합을 순회하며 갱신하면 O(N) 시간이 걸리게 되고, M개의 쿼리를 전부 처리하는 데에 최악의 경우 O(N*M) = 10^10 정도의 연산이 필요할 수 있어 시간 안에 해결하기 어려울 것이다. 따라서 이를 효율적으로 해결하기 위해선 빠른 갱신과 빠른 질의를 처리할 수 있는 자료 구조가 필요하다.
+**제한 조건**:
+- 시간 제한: 2초
+- 메모리 제한: 512MB
+- 입력 크기: $1 \le N, M \le 100,000$, $1 \le A_i \le 1,000,000$, $-1,000,000 \le k \le 1,000,000$
 
-이에 흔히 사용하는 자료 구조가 Fenwick Tree(이진 인덱스 트리)와 Segment Tree(세그먼트 트리)이다. Fenwick Tree를 사용하면 구간 업데이트와 한 점에서의 질의를 O(log N)에 처리할 수 있고, Segment Tree에 Lazy Propagation 기법을 적용하면 구간 업데이트와 한 점 질의를 동일하게 O(log N)에 처리할 수 있다. 이 문제에서는 Fenwick Tree를 사용하여 간단하고 빠르게 구현할 수 있다.
+## 입출력 예제
 
-또한 문제에서 k는 -1,000,000 이상 1,000,000 이하이므로, 수열 원소에 음수도 더해질 수 있으며, 결과적으로 수열 원소가 커질 수도 있지만 64비트 정수(long long) 범위 내에서 충분히 처리 가능하다. 쿼리의 결과를 모두 출력한 뒤 프로그램을 종료하면 문제 해결이 완료된다.
+**입력**:
 
-정리하자면, 이 문제는 최대 100,000 길이의 수열에 대해 100,000번의 구간 갱신과 한 점 조회를 처리해야 하는 문제이다. 따라서 효율적인 자료 구조를 이용하여 O(M log N)의 시간 복잡도로 해결하는 것이 핵심이다. 대략적인 알고리즘 아이디어는 다음과 같다: Fenwick Tree를 이용해 특정 구간 [i, j]에 k를 더할 때, Fenwick Tree에 i 위치에 k를 더하고 j+1 위치에 -k를 더함으로써 누적합의 원리를 이용하여 구간 전체가 업데이트되도록 만든다. 그 후, 특정 위치 x의 값을 조회하려 할 때는 x 위치까지의 누적합을 구하여 원본 수열 값 + 누적합을 통해 실제 값을 찾아낸다.
+```text
+5
+1 2 3 4 5
+4
+1 3 4 6
+2 3
+1 1 3 -2
+2 3
+```
 
-以上의 설명에서 볼 수 있듯이, 주어진 문제는 구현 난이도가 크게 높지 않으나, 올바른 자료 구조 선택과 구현이 관건이다. 구간 업데이트와 한 점 쿼리를 빠르게 처리하는 Fenwick Tree의 사용 원리를 잘 이해한다면, 문제를 보다 간단히 해결할 수 있다.
+**출력**:
 
-## 접근 방식
+```text
+9
+7
+```
 
-1. **Fenwick Tree(BIT) 활용**  
-   - Fenwick Tree를 두 개 구성할 필요 없이, 하나의 Fenwick Tree에 누적합을 이용한 '차분(Difference)' 개념을 적용한다.  
-   - 구간 [i, j]에 k를 더한다는 것은, Fenwick Tree에 i 위치에 k를 더해주고, (j+1) 위치에 -k를 더해주는 방식으로 처리한다(단, j < N일 때에만 j+1 위치 업데이트를 수행).
-   - 이는 누적합을 구할 때, i부터 j까지는 +k, j+1부터는 -k가 반영되어 결과적으로 [i, j] 구간 전체가 k만큼 증가하는 효과를 낸다.
+첫 갱신으로 A[3]과 A[4]에 6이 더해져 A[3]은 9가 되고, 두 번째 갱신으로 A[1]부터 A[3]까지 2가 빠져 A[3]은 7이 된다.
 
-2. **한 점 쿼리**  
-   - x 위치의 실제 값은 A[x] + Fenwick Tree에서 x까지의 누적합을 구한 결과와 같다.  
-   - 초기에 주어진 수열 A의 원소들은 Fenwick Tree에 반영되어 있지 않으므로, Fenwick Tree를 통해 얻어지는 것은 '추가로 더해진 값의 합'에 불과하다. 따라서 원래 배열의 값 A[x]와 Fenwick Tree에서 얻은 누적합을 더해 최종 결과값을 얻는다.
+차분 배열로 보면 첫 갱신 뒤에는 D[3]=6, D[5]=-6이고, 두 번째 갱신 뒤에는 D[1]=-2, D[4]=2가 더해진다. 마지막 질의에서 읽는 D[1]부터 D[3]까지의 합은 -2+0+6=4이며, 처음 값 3에 더하면 7이다. D[4]와 D[5]는 x=3의 접두사 밖에 있어 답에 관여하지 않는다.
 
-3. **시간 복잡도**  
-   - Fenwick Tree의 업데이트 연산과 누적합 계산 연산은 모두 O(log N)에 처리할 수 있다.  
-   - 쿼리가 최대 100,000번 주어지므로, 전체 복잡도는 O(M log N)이 되어 제한 시간을 무난히 만족한다.
+## 접근 방식 및 로직 설계
 
-4. **자료형 주의**  
-   - k가 -1,000,000 이상 1,000,000 이하이며, 최대 100,000번 갱신이 가능하므로 중간 과정에서 값이 매우 커질 수 있다.  
-   - 이를 안전하게 처리하기 위해 long long(64비트 정수) 자료형을 사용한다.
+가장 단순한 풀이는 갱신마다 구간 원소를 전부 순회하는 것이다. 갱신 한 번이 O(N)이므로 최악의 경우 $10^{10}$번의 연산이 필요해 2초 안에 끝낼 수 없다.
 
-## C++ 코드와 설명
+핵심은 값 자체가 아니라 값의 변화량을 저장하는 것이다. 모두 0인 배열 D를 두고, 구간 [i, j]에 k를 더할 때 D[i]에 k를, D[j+1]에 -k를 더한다. 그러면 D[1]부터 D[x]까지의 누적합은 x가 i보다 작으면 이 갱신의 영향이 0이고, i 이상 j 이하이면 +k만 포함하며, j를 넘으면 +k와 -k가 상쇄되어 다시 0이 된다. 누적합은 갱신에 대해 선형이므로 여러 갱신을 겹쳐 적용해도 각각의 효과가 그대로 더해진다. 따라서 현재의 A[x]는 처음 값 A[x]에 D의 x까지 누적합을 더한 것이다.
 
-아래 코드는 Fenwick Tree를 이용하여 구간 업데이트와 한 점 쿼리를 처리하는 방법을 예시로 보인 것이다. 각 줄에 주석을 달아, 핵심 동작을 상세히 설명한다.
+이제 필요한 연산은 D의 한 점 갱신과 접두사 합뿐이고, 이것이 Fenwick Tree가 제공하는 연산이다. BIT의 idx번 칸은 idx를 포함해 왼쪽으로 `idx & -idx`개(idx의 최하위 1비트 크기)의 합을 담당한다. 접두사 합은 이 비트를 하나씩 지우며 겹치지 않는 블록들을 모으고, 갱신은 비트를 더하며 해당 지점을 포함하는 블록들로 올라간다. 두 과정 모두 비트 수만큼, 즉 O(log N)번 반복한다.
+
+```mermaid
+flowchart TD
+    start["수열 A 읽기, BIT를 0으로 초기화"] --> query{"쿼리 유형"}
+    query -->|"1 i j k"| upd["BIT의 i에 +k, j+1에 -k"]
+    query -->|"2 x"| ask["A[x] + BIT 접두사 합(x) 출력"]
+    upd --> more{"남은 쿼리가 있는가"}
+    ask --> more
+    more -->|"예"| query
+    more -->|"아니오"| done["종료"]
+```
+
+초기 수열을 BIT에 넣지 않고 따로 보관하는 것도 의도적인 선택이다. 원소 N개를 삽입하는 과정이 사라지고, BIT는 "지금까지 더해진 양"만 담당한다.
+
+## 복잡도 분석
+
+| 항목 | 복잡도 | 비고 |
+|---|---|---|
+| 시간 복잡도 | $O(N + M \log N)$ | 입력 O(N), 쿼리당 BIT 연산 최대 두 번 |
+| 공간 복잡도 | $O(N)$ | 원본 배열과 BIT |
+
+## 구현 코드
+
+### C++
+
+`update`는 `idx <= N`인 동안만 돌기 때문에 j가 N일 때 `update(N+1, -k)`를 호출해도 아무 일도 하지 않는다. 아래의 `j+1 <= N` 검사는 그 의도를 드러내기 위한 것이다.
 
 ```cpp
+// 42jerrykim.github.io에서 더 많은 정보를 확인할 수 있다
 #include <iostream>
 #include <vector>
 using namespace std;
 
 int main(){
-    ios::sync_with_stdio(false);    // C++ 입출력 동기화를 끊어 속도를 높이는 명령어이다.
-    cin.tie(nullptr);               // cin과 cout의 묶임을 풀어서 입출력 성능을 향상시킨다.
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
 
     int N;
-    cin >> N;                       // 수열의 크기 N을 입력받는다.
+    cin >> N;
     vector<long long> arr(N+1, 0LL);
 
-    // 초기 수열의 정보를 입력받는다.
     for(int i = 1; i <= N; i++){
         cin >> arr[i];
     }
 
-    // Fenwick Tree(BIT)를 구현하기 위한 벡터를 선언한다.
     vector<long long> BIT(N+1, 0LL);
 
-    // Fenwick Tree에 값을 갱신하는 함수이다.
     auto update = [&](int idx, long long val){
         while(idx <= N){
             BIT[idx] += val;
-            idx += (idx & -idx); // idx의 마지막 비트를 더하여 올라간다.
+            idx += (idx & -idx);
         }
     };
 
-    // Fenwick Tree에서 idx까지의 누적합을 구하는 함수이다.
     auto fenwickSum = [&](int idx){
         long long result = 0LL;
         while(idx > 0){
             result += BIT[idx];
-            idx -= (idx & -idx); // idx의 마지막 비트를 빼가며 내려간다.
+            idx -= (idx & -idx);
         }
         return result;
     };
 
     int M;
-    cin >> M;                       // 쿼리의 개수를 입력받는다.
+    cin >> M;
 
     while(M--){
         int type;
-        cin >> type;                // 쿼리 유형(1 또는 2)을 입력받는다.
+        cin >> type;
 
         if(type == 1){
             int i, j;
             long long k;
             cin >> i >> j >> k;
-            // 구간 [i, j]에 k를 더한다.
-            update(i, k);          // i 위치에 k를 더한다.
-            if(j+1 <= N) {         // j+1 위치에 -k를 더해, i~j 구간만 k가 적용되도록 한다.
+            update(i, k);
+            if(j+1 <= N) { // j=N이면 상쇄 지점이 없음
                 update(j+1, -k);
             }
         }
         else{
             int x;
             cin >> x;
-            // x 위치의 실제 값을 구한다.
             long long answer = arr[x] + fenwickSum(x);
             cout << answer << "\n";
         }
@@ -150,31 +176,21 @@ int main(){
 }
 ```
 
-### 코드 동작 상세
+### Python
 
-1. `arr[i]`에는 초기에 주어진 수열 A의 값이 저장되어 있다.  
-2. Fenwick Tree(BIT)는 모든 원소가 0으로 시작한다.  
-3. `update(i, k)`를 통해 i 이상 구간에 k만큼을 더하는 의미를 BIT에 반영한다.  
-4. 만약 구간이 [i, j]라면, j+1 위치에는 `-k`를 더함으로써, 누적합 과정에서 i부터 j까지만 k가 더해진다.  
-5. 쿼리 종류가 2인 경우, `arr[x]`(원래 수열의 값)에 Fenwick Tree에서 얻은 누적합(`fenwickSum(x)`)을 더해 실제 A[x] 값을 계산한다.  
-6. 이러한 과정을 통해, 모든 쿼리를 O(log N)에 처리가 가능해진다.
-
-## Python 코드와 설명
-
-Python 코드에서도 Fenwick Tree 방식을 동일하게 사용할 수 있다. 구현 방법은 비슷하며, 주의할 점은 인덱스 처리가 C++과 다를 수 있으니 적절히 조정해 주어야 한다는 것이다.
+Python은 입력이 최대 10만 줄이므로 `input()` 대신 `sys.stdin.readline`을 써서 입출력 비용을 줄인다. 로직과 1-index 사용은 C++ 코드와 같다.
 
 ```python
+# 42jerrykim.github.io에서 더 많은 정보를 확인할 수 있다
 import sys
 input = sys.stdin.readline
 
 def update(BIT, idx, val, N):
-    # idx부터 Fenwick Tree에 val를 더함
     while idx <= N:
         BIT[idx] += val
         idx += (idx & -idx)
 
 def fenwick_sum(BIT, idx):
-    # idx까지의 누적합을 구함
     result = 0
     while idx > 0:
         result += BIT[idx]
@@ -192,38 +208,51 @@ def main():
         query = list(map(int, input().split()))
         
         if query[0] == 1:
-            # 1 i j k
             _, i, j, k = query
-            update(BIT, i, k, N)       # 구간 [i, j]에 k를 더하기 위해
+            update(BIT, i, k, N)
             if j+1 <= N:
-                update(BIT, j+1, -k, N)# j+1 위치에 -k를 더한다.
+                update(BIT, j+1, -k, N)
         
         else:
-            # 2 x
             _, x = query
-            # x 위치의 값 = 초기값 arr[x] + Fenwick Tree 누적합
             print(arr[x] + fenwick_sum(BIT, x))
 
 if __name__ == "__main__":
     main()
 ```
 
-### 코드 동작 상세
+## 다른 자료구조와의 선택 기준
 
-1. `arr` 리스트는 1번 인덱스부터 시작하도록 하여 인덱스 처리를 통일하였다.  
-2. Fenwick Tree 배열 `BIT` 역시 크기를 N+1로 두어 1번 인덱스부터 사용한다.  
-3. `update()` 함수는 인덱스에 val를 더한 후, `(idx & -idx)`를 통해 Fenwick Tree의 구조에 맞게 상위 구간에 누적 적용을 해주는 원리이다.  
-4. `fenwick_sum()` 함수는 idx부터 비트 마스크를 이용해 하위 구간들의 합을 점진적으로 더해 최종 누적합을 구한다.  
-5. 구간 업데이트 시, [i, j]에 k를 더하기 위해 i 위치에 k를 더하고 j+1 위치에 -k를 더한다.  
-6. 최종적으로 한 점 쿼리를 수행할 때, `arr[x] + fenwick_sum(BIT, x)`를 출력함으로써 구간 업데이트까지 반영된 실제 값을 얻을 수 있다.
+차분과 BIT의 조합은 "구간 갱신, 한 점 조회"에 맞춘 도구다. 질의가 구간 합으로 바뀌면 D만으로는 부족해 BIT를 두 개 써야 하고, 구간 최솟값 조회나 구간 대입이 섞이면 이 방법은 통하지 않는다. min과 대입에는 역연산이 없어서, 두 지점만 고치고 접두사 결과의 차로 구간 값을 복원할 수 없기 때문이다.
 
-## 결론
-
-"수열과 쿼리 21" 문제는 구간에 특정 값을 더하고 특정 위치의 값을 빠르게 구하는 전형적인 Range Update & Point Query 문제이다. Fenwick Tree(또는 Segment Tree의 Lazy Propagation)를 통해 효율적으로 해결 가능하다. 본 문제를 통해 Fenwick Tree의 차분(Difference) 개념을 활용하는 방법을 익히면, 구간 업데이트가 등장하는 다양한 문제에 응용할 수 있다. 추가적으로, Segment Tree를 사용하면 더 일반적인 구간 쿼리(예를 들어 구간 합, 구간 최솟값 등) 문제에서도 비슷한 원리로 확장할 수 있다는 점이 유용하다. 문제를 해결하면서 자료 구조와 알고리즘의 결합이 얼마나 큰 효과를 내는지 다시금 체감할 수 있었다.
+| 상황 | 적합한 선택 | 이유 |
+|---|---|---|
+| 구간 덧셈, 한 점 조회 (이 문제) | 차분 + BIT | 코드가 짧고 배열 하나로 끝남 |
+| 구간 덧셈, 구간 합 조회 | BIT 2개 | $k$와 $k(i-1)$을 따로 누적해 접두사 합을 복원 |
+| 구간 최솟값·최댓값, 구간 대입 | Lazy Propagation 세그먼트 트리 | 역연산이 없는 연산도 처리 가능 |
+| 갱신이 모두 끝난 뒤 조회 | 차분 배열 + 누적합 한 번 | 트리 없이 O(N + M) |
 
 ## 코너 케이스 및 실수 포인트
 
 | 케이스 | 설명 | 처리 방법 |
 |---|---|---|
-| **최소 입력** | N=1 또는 빈 입력 | 반복문 범위·예외 처리 확인 |
-| **오버플로우** | 답이 $2^{31}$ 초과 가능 | `long long` (C++) 등 사용 |
+| N=1 | 갱신 구간이 [1, 1]뿐 | j+1=2는 범위 밖이므로 i에만 반영 |
+| j=N | 상쇄 지점이 배열 밖 | `j+1 <= N` 검사로 건너뜀 |
+| 오버플로우 | 값이 약 $10^{11}$까지 커져 $2^{31}$ 초과 | 원본 배열과 BIT 모두 `long long` |
+| 음수 k | 원소가 음수가 될 수 있음 | 부호 있는 자료형 사용 |
+
+흔한 오해는 "BIT는 구간 합 전용이라 구간 갱신에는 못 쓴다"는 것이다. BIT가 직접 지원하는 것은 한 점 갱신과 접두사 합이 맞지만, 저장하는 대상을 원본이 아닌 차분 배열로 바꾸면 접두사 합이 곧 한 점의 값이 된다. 반대로 초기 수열을 BIT에 그대로 넣고 위의 두 지점 갱신을 섞으면, 접두사 합이 "A의 누적합"과 "변화량"을 뒤섞어 틀린 답을 낸다.
+
+## 평가 기준
+
+이 글을 읽은 뒤에는 다음을 할 수 있어야 한다.
+
+- 구간 덧셈이 차분 배열의 두 점 갱신과 같은 이유를 누적합으로 설명한다.
+- `idx & -idx`가 BIT 칸의 담당 구간 길이라는 점에서 O(log N)을 설명한다.
+- 질의 형태를 보고 차분 배열, BIT, BIT 2개, Lazy 세그먼트 트리 중 하나를 고른다.
+
+## 참고 문헌 및 출처
+
+- [백준 16975번 수열과 쿼리 21](https://www.acmicpc.net/problem/16975)
+- Peter M. Fenwick, "A New Data Structure for Cumulative Frequency Tables", Software: Practice and Experience 24(3), 1994
+- [cp-algorithms: Fenwick Tree](https://cp-algorithms.com/data_structures/fenwick.html)
