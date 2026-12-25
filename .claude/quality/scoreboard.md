@@ -537,7 +537,7 @@
 | content/collection/Algorithm/2025/2025-02-03-BOJ-8217/index.md | 91.6 | 2026-12-23 | 1 | 통과 | 1.3 | 37824e3 | 없음(경미: 항목3=70 산문비율 27.8%<40%, 항목7=70 lastmod 미갱신·보일러플레이트 태그 Code-Quality/Best-Practices/Debugging·제목 형식, 항목5=85 지정 출처 주석 문구 누락) |
 | content/collection/Algorithm/2025/2025-02-07-BOJ-13907/index.md | 97.6 | 2026-12-24 | 1 | 통과 | 1.3 | bc096e3 | 없음(경미: Mermaid에 레이어 반복 되돌림 분기 없음, Bellman-Ford 태그 중복, 제목의 '번 :' 띄어쓰기) |
 | content/collection/Algorithm/2025/2025-02-07-BOJ-16975/index.md | 95.4 | 2026-12-25 | 1 | 통과 | 1.3 | 564b91a | 없음(경미: 평가 기준 절에 요약 문단 없음, 차분·Fenwick Tree 첫 등장 굵은 정의 없음) |
-| content/collection/Algorithm/2025/2025-02-08-BOJ-16978/index.md | - | - | 0 | 미채점 | - | - | - |
+| content/collection/Algorithm/2025/2025-02-08-BOJ-16978/index.md | 95.8 | 2026-12-26 | 1 | 통과 | 1.3 | 08e6065 | 없음(채점 후 지적된 노드 수 100억→200억, 제목 콜론 공백 2건 수정, 재채점 생략) |
 | content/collection/Algorithm/2025/2025-02-08-BOJ-18251/index.md | - | - | 0 | 미채점 | - | - | - |
 | content/collection/Algorithm/2025/2025-02-10-BOJ-1126/index.md | - | - | 0 | 미채점 | - | - | - |
 | content/collection/Algorithm/2025/2025-02-10-BOJ-13361/index.md | - | - | 0 | 미채점 | - | - | - |
@@ -2047,3 +2047,5 @@
 | content/post/2026/2026-12-22-cpp26-debugging-header-breakpoint-is-debugger-present/index.md | - | - | - | 미채점 | - | - | - |
 | content/post/2026/2026-12-23-typescript-7-1-content-mappers-vue-svelte-type-check/index.md | - | - | - | 미채점 | - | - | - |
 | content/post/2026/2026-12-24-cpp26-counting-scope-spawn-structured-concurrency/index.md | - | - | 0 | 미채점 | - | - | - |
+| content/post/2026/2026-12-25-subset-sum-linear-in-total-sum-new-sums-only/index.md | - | - | - | 미채점 | - | - | - |
+| content/post/2026/2026-12-26-cpp-libfn-graded-error-and-then/index.md | - | - | - | 미채점 | - | - | - |
