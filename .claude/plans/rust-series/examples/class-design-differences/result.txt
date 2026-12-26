@@ -1,0 +1,27 @@
+rustc 1.100.1 (20ddd0171 2026-11-25)
+== cpp drop_order
+drop buffer
+drop handle
+drop lock
+== cpp ctor_virtual
+Base::hello
+== cpp self_ref
+points_into_self=1
+== rust drop_order
+drop lock
+drop handle
+drop buffer
+== rust self_ref
+cur=b
+== rust friend_ok
+7
+== rust (must fail) friend_err
+error[E0616]: field `balance` of struct `Account` is private
+== rust (must fail) overload_err
+error[E0592]: duplicate definitions with name `put`
+== rust (must fail) moved_err
+error[E0382]: borrow of moved value: `h`
+== rust (must fail) cell_sync_err
+error[E0277]: `Cell<u32>` cannot be shared between threads safely
+== rust (must fail) specialization_err
+error[E0554]: `#![feature]` may not be used on the stable release channel

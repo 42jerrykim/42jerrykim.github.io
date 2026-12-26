@@ -1,0 +1,68 @@
+=== run 1 exit=0
+> open video 1
+decoder+ 1 used=1
+open 1 video
+.
+> open video 2
+decoder+ 2 used=2
+open 2 video
+.
+> open video 3
+error 3 no-decoder
+.
+> open audio 3
+open 3 audio
+.
+> play 1
+play 1
+.
+> play 1
+error 1 already-playing
+.
+> pause 1
+pause 1
+.
+> pause 1
+error 1 not-playing
+.
+> play 9
+error 9 unknown
+.
+> close 1
+stop 1
+close 1
+decoder- 1 used=1
+.
+> open video 3
+error 3 exists
+.
+> play 2
+play 2
+.
+> close 2
+stop 2
+close 2
+decoder- 2 used=0
+.
+> play 2
+error 2 unknown
+.
+> open audio 4
+open 4 audio
+.
+> play 4
+play 4
+.
+> open
+error usage
+.
+> status
+status 10 0 0 2
+.
+> open video 5
+decoder+ 5 used=1
+open 5 video
+.
+> status
+status 10 0 0 3
+.

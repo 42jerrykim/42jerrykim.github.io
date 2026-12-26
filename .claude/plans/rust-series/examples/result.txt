@@ -1,0 +1,4 @@
+rustc 1.100.1 (20ddd0171 2026-11-25)
+dataflow unit test result: ok. 2 passed
+types: cases=200 mismatch=0 cases_with_D1=158
+dataflow: cases=200 mismatch=0 night_limit_violations original=554 redesign=0

@@ -1,0 +1,14 @@
+state
+set 40
+night on
+open audio 1
+play 1
+state
+status
+--- restart
+status
+state
+unmute
+--- restart
+set 90
+state

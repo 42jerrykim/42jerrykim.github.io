@@ -1,0 +1,76 @@
+=== run 1 exit=0
+> chan add 5 News
+chan+ 5
+.
+> chan add 7 Movies
+chan+ 7
+.
+> prog add 5 101 Morning News
+prog+ 101
+.
+> prog add 5 102 Weather
+prog+ 102
+.
+> prog add 7 201 Classic Film
+prog+ 201
+.
+> list
+chan 5 News
+  prog 101 Morning News
+  prog 102 Weather
+chan 7 Movies
+  prog 201 Classic Film
+.
+> prog show 101
+prog 101 Morning News on 5 News
+.
+> prog add 5 101 Duplicate Id
+prog+ 101
+.
+> list
+chan 5 News
+  prog 101 Morning News
+  prog 102 Weather
+  prog 101 Duplicate Id
+chan 7 Movies
+  prog 201 Classic Film
+.
+> prog del 101
+prog- 101
+.
+> list
+chan 5 News
+  prog 101 Morning News
+  prog 102 Weather
+chan 7 Movies
+  prog 201 Classic Film
+.
+> prog show 101
+error no-program
+.
+> chan del 7
+chan- 7
+.
+> list
+chan 5 News
+  prog 101 Morning News
+  prog 102 Weather
+.
+> prog show 201
+prog 201 Classic Film on 7 Movies
+.
+> prog add 7 202 After Delete
+error no-channel
+.
+> prog add 9 301 No Channel
+error no-channel
+.
+> prog del 999
+error no-program
+.
+> chan del x
+error bad-number
+.
+> chan rename 5 Info
+error usage
+.
