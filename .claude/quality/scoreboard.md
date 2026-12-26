@@ -538,7 +538,7 @@
 | content/collection/Algorithm/2025/2025-02-07-BOJ-13907/index.md | 97.6 | 2026-12-24 | 1 | 통과 | 1.3 | bc096e3 | 없음(경미: Mermaid에 레이어 반복 되돌림 분기 없음, Bellman-Ford 태그 중복, 제목의 '번 :' 띄어쓰기) |
 | content/collection/Algorithm/2025/2025-02-07-BOJ-16975/index.md | 95.4 | 2026-12-25 | 1 | 통과 | 1.3 | 564b91a | 없음(경미: 평가 기준 절에 요약 문단 없음, 차분·Fenwick Tree 첫 등장 굵은 정의 없음) |
 | content/collection/Algorithm/2025/2025-02-08-BOJ-16978/index.md | 95.8 | 2026-12-26 | 1 | 통과 | 1.3 | 08e6065 | 없음(채점 후 지적된 노드 수 100억→200억, 제목 콜론 공백 2건 수정, 재채점 생략) |
-| content/collection/Algorithm/2025/2025-02-08-BOJ-18251/index.md | - | - | 0 | 미채점 | - | - | - |
+| content/collection/Algorithm/2025/2025-02-08-BOJ-18251/index.md | 93.9 | 2026-12-27 | 1 | 통과 | 1.3 | b0b059e | 없음(경미: L49 '내부 노드'를 '직사각형 안에 든 노드'로 교체, L211 '여유가 없으므로'를 '2초를 넘으므로'로 교체, 도입부에 난이도 언급 추가, lastmod 갱신(사람 승인 시), Recursion 태그 삭제) |
 | content/collection/Algorithm/2025/2025-02-10-BOJ-1126/index.md | - | - | 0 | 미채점 | - | - | - |
 | content/collection/Algorithm/2025/2025-02-10-BOJ-13361/index.md | - | - | 0 | 미채점 | - | - | - |
 | content/collection/Algorithm/2025/2025-02-10-BOJ-15504/index.md | - | - | 0 | 미채점 | - | - | - |
@@ -2049,3 +2049,4 @@
 | content/post/2026/2026-12-24-cpp26-counting-scope-spawn-structured-concurrency/index.md | - | - | 0 | 미채점 | - | - | - |
 | content/post/2026/2026-12-25-subset-sum-linear-in-total-sum-new-sums-only/index.md | - | - | - | 미채점 | - | - | - |
 | content/post/2026/2026-12-26-cpp-libfn-graded-error-and-then/index.md | - | - | - | 미채점 | - | - | - |
+| content/post/2026/2026-12-27-anacron-upstream-backdoor-error-string-privilege-escalation/index.md | - | - | - | 미채점 | - | - | - |
