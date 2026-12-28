@@ -1,0 +1,40 @@
+{
+ "cross": {
+  "stage": "cross",
+  "cases": [
+   {
+    "name": "아래, 흰색이 바닥",
+    "alg": "F2"
+   },
+   {
+    "name": "가운데, 흰색이 오른쪽",
+    "alg": "F'"
+   },
+   {
+    "name": "아래, 흰색이 앞",
+    "alg": "D R F' R'"
+   },
+   {
+    "name": "가운데, 흰색이 앞",
+    "alg": "U' R U"
+   }
+  ]
+ },
+ "corner": {
+  "stage": "corner",
+  "cases": [
+   {
+    "name": "흰색이 오른쪽 (1번)",
+    "alg": "R' D' R D"
+   },
+   {
+    "name": "흰색이 바닥 (3번)",
+    "alg": "R' D' R D R' D' R D R' D' R D"
+   },
+   {
+    "name": "흰색이 앞 (5번)",
+    "alg": "R' D' R D R' D' R D R' D' R D R' D' R D R' D' R D"
+   }
+  ]
+ }
+}

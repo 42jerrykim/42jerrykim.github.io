@@ -1,0 +1,73 @@
+{
+ "face": {
+  "stage": "move",
+  "cases": [
+   {
+    "name": "R",
+    "alg": "R"
+   },
+   {
+    "name": "R'",
+    "alg": "R'"
+   },
+   {
+    "name": "U",
+    "alg": "U"
+   },
+   {
+    "name": "U'",
+    "alg": "U'"
+   },
+   {
+    "name": "F",
+    "alg": "F"
+   },
+   {
+    "name": "L",
+    "alg": "L"
+   },
+   {
+    "name": "D",
+    "alg": "D"
+   },
+   {
+    "name": "B",
+    "alg": "B"
+   }
+  ]
+ },
+ "other": {
+  "stage": "move",
+  "cases": [
+   {
+    "name": "R2",
+    "alg": "R2"
+   },
+   {
+    "name": "r",
+    "alg": "r"
+   },
+   {
+    "name": "M",
+    "alg": "M"
+   },
+   {
+    "name": "x",
+    "alg": "x"
+   },
+   {
+    "name": "y",
+    "alg": "y"
+   }
+  ]
+ },
+ "drill": {
+  "stage": "move",
+  "cases": [
+   {
+    "name": "네 동작",
+    "alg": "R U R' U'"
+   }
+  ]
+ }
+}

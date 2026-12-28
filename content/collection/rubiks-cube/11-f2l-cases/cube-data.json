@@ -1,0 +1,376 @@
+{
+  "easy": [
+    {
+      "name": "F2L 1",
+      "alg": "R U R'",
+      "img": "cube/easy-01.svg",
+      "alt": "F2L 1: 모서리 조각은 위 앞 오른쪽(오른쪽 흰색, 앞쪽 파랑, 윗쪽 빨강), 에지 조각은 위 뒤(윗쪽 파랑, 뒤쪽 빨강)",
+      "setup": "x2 R U' R'",
+      "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:-----I"
+    },
+    {
+      "name": "F2L 2",
+      "alg": "F' U' F",
+      "img": "cube/easy-02.svg",
+      "alt": "F2L 2: 모서리 조각은 위 앞 오른쪽(앞쪽 흰색, 윗쪽 파랑, 오른쪽 빨강), 에지 조각은 위 왼쪽(왼쪽 파랑, 윗쪽 빨강)",
+      "setup": "x2 F' U F",
+      "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:-----I"
+    },
+    {
+      "name": "F2L 3",
+      "alg": "U' F' U F",
+      "img": "cube/easy-03.svg",
+      "alt": "F2L 3: 모서리 조각은 위 앞 오른쪽(오른쪽 흰색, 앞쪽 파랑, 윗쪽 빨강), 에지 조각은 위 앞(앞쪽 파랑, 윗쪽 빨강)",
+      "setup": "x2 F' U' F U",
+      "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:-----I"
+    },
+    {
+      "name": "F2L 4",
+      "alg": "U R U' R'",
+      "img": "cube/easy-04.svg",
+      "alt": "F2L 4: 모서리 조각은 위 앞 오른쪽(앞쪽 흰색, 윗쪽 파랑, 오른쪽 빨강), 에지 조각은 위 오른쪽(윗쪽 파랑, 오른쪽 빨강)",
+      "setup": "x2 R U R' U'",
+      "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:-----I"
+    }
+  ],
+  "bottom": [
+    {
+      "name": "F2L 5",
+      "alg": "U R U' R' U' F' U F",
+      "img": "cube/bottom-01.svg",
+      "alt": "F2L 5: 모서리 조각은 아래 앞 오른쪽(아랫쪽 흰색, 앞쪽 파랑, 오른쪽 빨강), 에지 조각은 위 앞(앞쪽 파랑, 윗쪽 빨강)",
+      "setup": "x2 F' U' F U R U R' U'",
+      "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:-----I"
+    },
+    {
+      "name": "F2L 6",
+      "alg": "U' F' U F U R U' R'",
+      "img": "cube/bottom-02.svg",
+      "alt": "F2L 6: 모서리 조각은 아래 앞 오른쪽(아랫쪽 흰색, 앞쪽 파랑, 오른쪽 빨강), 에지 조각은 위 오른쪽(윗쪽 파랑, 오른쪽 빨강)",
+      "setup": "x2 R U R' U' F' U' F U",
+      "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:-----I"
+    },
+    {
+      "name": "F2L 7",
+      "alg": "F' U F U' F' U F",
+      "img": "cube/bottom-03.svg",
+      "alt": "F2L 7: 모서리 조각은 아래 앞 오른쪽(오른쪽 흰색, 아랫쪽 파랑, 앞쪽 빨강), 에지 조각은 위 앞(앞쪽 파랑, 윗쪽 빨강)",
+      "setup": "x2 F' U' F U F' U' F",
+      "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:-----I"
+    },
+    {
+      "name": "F2L 8",
+      "alg": "R U R' U' R U R'",
+      "img": "cube/bottom-04.svg",
+      "alt": "F2L 8: 모서리 조각은 아래 앞 오른쪽(오른쪽 흰색, 아랫쪽 파랑, 앞쪽 빨강), 에지 조각은 위 오른쪽(윗쪽 파랑, 오른쪽 빨강)",
+      "setup": "x2 R U' R' U R U' R'",
+      "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:-----I"
+    },
+    {
+      "name": "F2L 9",
+      "alg": "R U' R' U R U' R'",
+      "img": "cube/bottom-05.svg",
+      "alt": "F2L 9: 모서리 조각은 아래 앞 오른쪽(앞쪽 흰색, 오른쪽 파랑, 아랫쪽 빨강), 에지 조각은 위 오른쪽(윗쪽 파랑, 오른쪽 빨강)",
+      "setup": "x2 R U R' U' R U R'",
+      "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:-----I"
+    },
+    {
+      "name": "F2L 10",
+      "alg": "F' U' F U F' U' F",
+      "img": "cube/bottom-06.svg",
+      "alt": "F2L 10: 모서리 조각은 아래 앞 오른쪽(앞쪽 흰색, 오른쪽 파랑, 아랫쪽 빨강), 에지 조각은 위 앞(앞쪽 파랑, 윗쪽 빨강)",
+      "setup": "x2 F' U F U' F' U F",
+      "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:-----I"
+    }
+  ],
+  "middle": [
+    {
+      "name": "F2L 11",
+      "alg": "R U R' U' R U R' U' R U R'",
+      "img": "cube/middle-01.svg",
+      "alt": "F2L 11: 모서리 조각은 위 앞 오른쪽(윗쪽 흰색, 오른쪽 파랑, 앞쪽 빨강), 에지 조각은 앞 오른쪽(앞쪽 파랑, 오른쪽 빨강)",
+      "setup": "x2 R U' R' U R U' R' U R U' R'",
+      "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:-----I"
+    },
+    {
+      "name": "F2L 12",
+      "alg": "R U' R' d R' U R",
+      "img": "cube/middle-02.svg",
+      "alt": "F2L 12: 모서리 조각은 위 앞 오른쪽(윗쪽 흰색, 오른쪽 파랑, 앞쪽 빨강), 에지 조각은 앞 오른쪽(오른쪽 파랑, 앞쪽 빨강)",
+      "setup": "x2 y' R' U' R d' R U R'",
+      "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:-----I"
+    },
+    {
+      "name": "F2L 13",
+      "alg": "U F' U F U F' U2 F",
+      "img": "cube/middle-03.svg",
+      "alt": "F2L 13: 모서리 조각은 위 앞 오른쪽(오른쪽 흰색, 앞쪽 파랑, 윗쪽 빨강), 에지 조각은 앞 오른쪽(앞쪽 파랑, 오른쪽 빨강)",
+      "setup": "x2 F' U2 F U' F' U' F U'",
+      "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:-----I"
+    },
+    {
+      "name": "F2L 14",
+      "alg": "U F' U' F d' F U F'",
+      "img": "cube/middle-04.svg",
+      "alt": "F2L 14: 모서리 조각은 위 앞 오른쪽(오른쪽 흰색, 앞쪽 파랑, 윗쪽 빨강), 에지 조각은 앞 오른쪽(오른쪽 파랑, 앞쪽 빨강)",
+      "setup": "x2 y F U' F' d F' U F U'",
+      "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:-----I"
+    },
+    {
+      "name": "F2L 15",
+      "alg": "U' R U' R' U' R U2 R'",
+      "img": "cube/middle-05.svg",
+      "alt": "F2L 15: 모서리 조각은 위 앞 오른쪽(앞쪽 흰색, 윗쪽 파랑, 오른쪽 빨강), 에지 조각은 앞 오른쪽(앞쪽 파랑, 오른쪽 빨강)",
+      "setup": "x2 R U2 R' U R U R' U",
+      "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:-----I"
+    },
+    {
+      "name": "F2L 16",
+      "alg": "U' R U R' d R' U' R",
+      "img": "cube/middle-06.svg",
+      "alt": "F2L 16: 모서리 조각은 위 앞 오른쪽(앞쪽 흰색, 윗쪽 파랑, 오른쪽 빨강), 에지 조각은 앞 오른쪽(오른쪽 파랑, 앞쪽 빨강)",
+      "setup": "x2 y' R' U R d' R U' R' U",
+      "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:-----I"
+    }
+  ],
+  "side": [
+    {
+      "name": "F2L 17",
+      "alg": "R U' R' U d R' U' R",
+      "img": "cube/side-01.svg",
+      "alt": "F2L 17: 모서리 조각은 위 앞 오른쪽(오른쪽 흰색, 앞쪽 파랑, 윗쪽 빨강), 에지 조각은 위 오른쪽(오른쪽 파랑, 윗쪽 빨강)",
+      "setup": "x2 y' R' U R d' U' R U R'",
+      "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:-----I"
+    },
+    {
+      "name": "F2L 18",
+      "alg": "F' U F U' d' F U F'",
+      "img": "cube/side-02.svg",
+      "alt": "F2L 18: 모서리 조각은 위 앞 오른쪽(앞쪽 흰색, 윗쪽 파랑, 오른쪽 빨강), 에지 조각은 위 앞(윗쪽 파랑, 앞쪽 빨강)",
+      "setup": "x2 y F U' F' d U F' U' F",
+      "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:-----I"
+    },
+    {
+      "name": "F2L 19",
+      "alg": "U F' U2 F U F' U2 F",
+      "img": "cube/side-03.svg",
+      "alt": "F2L 19: 모서리 조각은 위 앞 오른쪽(오른쪽 흰색, 앞쪽 파랑, 윗쪽 빨강), 에지 조각은 위 뒤(뒤쪽 파랑, 윗쪽 빨강)",
+      "setup": "x2 F' U2 F U' F' U2 F U'",
+      "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:-----I"
+    },
+    {
+      "name": "F2L 20",
+      "alg": "U' R U2 R' U' R U2 R'",
+      "img": "cube/side-04.svg",
+      "alt": "F2L 20: 모서리 조각은 위 앞 오른쪽(앞쪽 흰색, 윗쪽 파랑, 오른쪽 빨강), 에지 조각은 위 왼쪽(윗쪽 파랑, 왼쪽 빨강)",
+      "setup": "x2 R U2 R' U R U2 R' U",
+      "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:-----I"
+    },
+    {
+      "name": "F2L 21",
+      "alg": "U F' U' F U F' U2 F",
+      "img": "cube/side-05.svg",
+      "alt": "F2L 21: 모서리 조각은 위 앞 오른쪽(오른쪽 흰색, 앞쪽 파랑, 윗쪽 빨강), 에지 조각은 위 왼쪽(왼쪽 파랑, 윗쪽 빨강)",
+      "setup": "x2 F' U2 F U' F' U F U'",
+      "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:-----I"
+    },
+    {
+      "name": "F2L 22",
+      "alg": "U' R U R' U' R U2 R'",
+      "img": "cube/side-06.svg",
+      "alt": "F2L 22: 모서리 조각은 위 앞 오른쪽(앞쪽 흰색, 윗쪽 파랑, 오른쪽 빨강), 에지 조각은 위 뒤(윗쪽 파랑, 뒤쪽 빨강)",
+      "setup": "x2 R U2 R' U R U' R' U",
+      "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:-----I"
+    },
+    {
+      "name": "F2L 23",
+      "alg": "U' R U' R' U R U R'",
+      "img": "cube/side-07.svg",
+      "alt": "F2L 23: 모서리 조각은 위 앞 오른쪽(오른쪽 흰색, 앞쪽 파랑, 윗쪽 빨강), 에지 조각은 위 오른쪽(윗쪽 파랑, 오른쪽 빨강)",
+      "setup": "x2 R U' R' U' R U R' U",
+      "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:-----I"
+    },
+    {
+      "name": "F2L 24",
+      "alg": "U F' U F U' F' U' F",
+      "img": "cube/side-08.svg",
+      "alt": "F2L 24: 모서리 조각은 위 앞 오른쪽(앞쪽 흰색, 윗쪽 파랑, 오른쪽 빨강), 에지 조각은 위 앞(앞쪽 파랑, 윗쪽 빨강)",
+      "setup": "x2 F' U F U F' U' F U'",
+      "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:-----I"
+    },
+    {
+      "name": "F2L 25",
+      "alg": "U' R U R' U R U R'",
+      "img": "cube/side-09.svg",
+      "alt": "F2L 25: 모서리 조각은 위 앞 오른쪽(오른쪽 흰색, 앞쪽 파랑, 윗쪽 빨강), 에지 조각은 위 왼쪽(윗쪽 파랑, 왼쪽 빨강)",
+      "setup": "x2 R U' R' U' R U' R' U",
+      "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:-----I"
+    },
+    {
+      "name": "F2L 26",
+      "alg": "U F' U' F U' F' U' F",
+      "img": "cube/side-10.svg",
+      "alt": "F2L 26: 모서리 조각은 위 앞 오른쪽(앞쪽 흰색, 윗쪽 파랑, 오른쪽 빨강), 에지 조각은 위 뒤(뒤쪽 파랑, 윗쪽 빨강)",
+      "setup": "x2 F' U F U F' U F U'",
+      "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:-----I"
+    },
+    {
+      "name": "F2L 27",
+      "alg": "U F' U2 F U' R U R'",
+      "img": "cube/side-11.svg",
+      "alt": "F2L 27: 모서리 조각은 위 앞 오른쪽(오른쪽 흰색, 앞쪽 파랑, 윗쪽 빨강), 에지 조각은 위 앞(윗쪽 파랑, 앞쪽 빨강)",
+      "setup": "x2 R U' R' U F' U2 F U'",
+      "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:-----I"
+    },
+    {
+      "name": "F2L 28",
+      "alg": "U' R U2 R' U F' U' F",
+      "img": "cube/side-12.svg",
+      "alt": "F2L 28: 모서리 조각은 위 앞 오른쪽(앞쪽 흰색, 윗쪽 파랑, 오른쪽 빨강), 에지 조각은 위 오른쪽(오른쪽 파랑, 윗쪽 빨강)",
+      "setup": "x2 F' U F U' R U2 R' U",
+      "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:-----I"
+    }
+  ],
+  "up": [
+    {
+      "name": "F2L 29",
+      "alg": "R U R' U' U' R U R' U' R U R'",
+      "img": "cube/up-01.svg",
+      "alt": "F2L 29: 모서리 조각은 위 앞 오른쪽(윗쪽 흰색, 오른쪽 파랑, 앞쪽 빨강), 에지 조각은 위 앞(윗쪽 파랑, 앞쪽 빨강)",
+      "setup": "x2 R U' R' U R U' R' U U R U' R'",
+      "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:-----I"
+    },
+    {
+      "name": "F2L 30",
+      "alg": "y' R' U' R U U R' U' R U R' U' R",
+      "img": "cube/up-02.svg",
+      "alt": "F2L 30: 모서리 조각은 위 앞 오른쪽(윗쪽 흰색, 오른쪽 파랑, 앞쪽 빨강), 에지 조각은 위 오른쪽(오른쪽 파랑, 윗쪽 빨강)",
+      "setup": "x2 y' R' U R U' R' U R U' U' R' U R y",
+      "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:-----I"
+    },
+    {
+      "name": "F2L 31",
+      "alg": "U2 R U R' U R U' R'",
+      "img": "cube/up-03.svg",
+      "alt": "F2L 31: 모서리 조각은 위 앞 오른쪽(윗쪽 흰색, 오른쪽 파랑, 앞쪽 빨강), 에지 조각은 위 왼쪽(윗쪽 파랑, 왼쪽 빨강)",
+      "setup": "x2 R U R' U' R U' R' U2",
+      "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:-----I"
+    },
+    {
+      "name": "F2L 32",
+      "alg": "U2 F' U' F U' F' U F",
+      "img": "cube/up-04.svg",
+      "alt": "F2L 32: 모서리 조각은 위 앞 오른쪽(윗쪽 흰색, 오른쪽 파랑, 앞쪽 빨강), 에지 조각은 위 뒤(뒤쪽 파랑, 윗쪽 빨강)",
+      "setup": "x2 F' U' F U F' U F U2",
+      "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:-----I"
+    },
+    {
+      "name": "F2L 33",
+      "alg": "U R U2 R' U R U' R'",
+      "img": "cube/up-05.svg",
+      "alt": "F2L 33: 모서리 조각은 위 앞 오른쪽(윗쪽 흰색, 오른쪽 파랑, 앞쪽 빨강), 에지 조각은 위 뒤(윗쪽 파랑, 뒤쪽 빨강)",
+      "setup": "x2 R U R' U' R U2 R' U'",
+      "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:-----I"
+    },
+    {
+      "name": "F2L 34",
+      "alg": "U' F' U2 F U' F' U F",
+      "img": "cube/up-06.svg",
+      "alt": "F2L 34: 모서리 조각은 위 앞 오른쪽(윗쪽 흰색, 오른쪽 파랑, 앞쪽 빨강), 에지 조각은 위 왼쪽(왼쪽 파랑, 윗쪽 빨강)",
+      "setup": "x2 F' U' F U F' U2 F U",
+      "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:-----I"
+    },
+    {
+      "name": "F2L 35",
+      "alg": "R U2 R' U' R U R'",
+      "img": "cube/up-07.svg",
+      "alt": "F2L 35: 모서리 조각은 위 앞 오른쪽(윗쪽 흰색, 오른쪽 파랑, 앞쪽 빨강), 에지 조각은 위 오른쪽(윗쪽 파랑, 오른쪽 빨강)",
+      "setup": "x2 R U' R' U R U2 R'",
+      "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:-----I"
+    },
+    {
+      "name": "F2L 36",
+      "alg": "F' U2 F U F' U' F",
+      "img": "cube/up-08.svg",
+      "alt": "F2L 36: 모서리 조각은 위 앞 오른쪽(윗쪽 흰색, 오른쪽 파랑, 앞쪽 빨강), 에지 조각은 위 앞(앞쪽 파랑, 윗쪽 빨강)",
+      "setup": "x2 F' U F U' F' U2 F",
+      "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:-----I"
+    }
+  ],
+  "stuck": [
+    {
+      "name": "F2L 37",
+      "alg": "R U' R' d R' U2 R U R' U2 R",
+      "img": "cube/stuck-01.svg",
+      "alt": "F2L 37: 모서리 조각은 아래 앞 오른쪽(아랫쪽 흰색, 앞쪽 파랑, 오른쪽 빨강), 에지 조각은 앞 오른쪽(오른쪽 파랑, 앞쪽 빨강)",
+      "setup": "x2 y' R' U2 R U' R' U2 R d' R U R'",
+      "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:-----I"
+    },
+    {
+      "name": "F2L 38",
+      "alg": "R U' R' U R U2 R' U R U' R'",
+      "img": "cube/stuck-02.svg",
+      "alt": "F2L 38: 모서리 조각은 아래 앞 오른쪽(오른쪽 흰색, 아랫쪽 파랑, 앞쪽 빨강), 에지 조각은 앞 오른쪽(앞쪽 파랑, 오른쪽 빨강)",
+      "setup": "x2 R U R' U' R U2 R' U' R U R'",
+      "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:-----I"
+    },
+    {
+      "name": "F2L 39",
+      "alg": "R U' R' U' R U R' U' R U2 R'",
+      "img": "cube/stuck-03.svg",
+      "alt": "F2L 39: 모서리 조각은 아래 앞 오른쪽(앞쪽 흰색, 오른쪽 파랑, 아랫쪽 빨강), 에지 조각은 앞 오른쪽(앞쪽 파랑, 오른쪽 빨강)",
+      "setup": "x2 R U2 R' U R U' R' U R U R'",
+      "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:-----I"
+    },
+    {
+      "name": "F2L 40",
+      "alg": "R U R' U' R U' R' U d R' U' R",
+      "img": "cube/stuck-04.svg",
+      "alt": "F2L 40: 모서리 조각은 아래 앞 오른쪽(오른쪽 흰색, 아랫쪽 파랑, 앞쪽 빨강), 에지 조각은 앞 오른쪽(오른쪽 파랑, 앞쪽 빨강)",
+      "setup": "x2 y' R' U R d' U' R U R' U R U' R'",
+      "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:-----I"
+    },
+    {
+      "name": "F2L 41",
+      "alg": "R U' R' d R' U' R U' R' U' R",
+      "img": "cube/stuck-05.svg",
+      "alt": "F2L 41: 모서리 조각은 아래 앞 오른쪽(앞쪽 흰색, 오른쪽 파랑, 아랫쪽 빨강), 에지 조각은 앞 오른쪽(오른쪽 파랑, 앞쪽 빨강)",
+      "setup": "x2 y' R' U R U R' U R d' R U R'",
+      "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:-----I"
+    }
+  ],
+  "left": [
+    {
+      "name": "왼쪽 1",
+      "alg": "L' U' L",
+      "img": "cube/left-01.svg",
+      "alt": "왼쪽 1: 모서리 조각은 위 앞 왼쪽(왼쪽 흰색, 앞쪽 파랑, 윗쪽 주황), 에지 조각은 위 뒤(윗쪽 파랑, 뒤쪽 주황)",
+      "setup": "x2 L' U L",
+      "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:-----I"
+    },
+    {
+      "name": "왼쪽 2",
+      "alg": "F U F'",
+      "img": "cube/left-02.svg",
+      "alt": "왼쪽 2: 모서리 조각은 위 앞 왼쪽(앞쪽 흰색, 윗쪽 파랑, 왼쪽 주황), 에지 조각은 위 오른쪽(오른쪽 파랑, 윗쪽 주황)",
+      "setup": "x2 F U' F'",
+      "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:-----I"
+    },
+    {
+      "name": "왼쪽 3",
+      "alg": "U F U' F'",
+      "img": "cube/left-03.svg",
+      "alt": "왼쪽 3: 모서리 조각은 위 앞 왼쪽(왼쪽 흰색, 앞쪽 파랑, 윗쪽 주황), 에지 조각은 위 앞(앞쪽 파랑, 윗쪽 주황)",
+      "setup": "x2 F U F' U'",
+      "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:-----I"
+    },
+    {
+      "name": "왼쪽 4",
+      "alg": "U' L' U L",
+      "img": "cube/left-04.svg",
+      "alt": "왼쪽 4: 모서리 조각은 위 앞 왼쪽(앞쪽 흰색, 윗쪽 파랑, 왼쪽 주황), 에지 조각은 위 왼쪽(윗쪽 파랑, 왼쪽 주황)",
+      "setup": "x2 L' U' L U",
+      "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:-----I"
+    }
+  ]
+}

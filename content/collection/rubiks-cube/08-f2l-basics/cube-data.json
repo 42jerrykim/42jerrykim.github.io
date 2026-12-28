@@ -1,0 +1,36 @@
+{
+  "basic": [
+    {
+      "name": "오른손: 나란한 페어",
+      "alg": "R U R'",
+      "img": "cube/basic-01.svg",
+      "alt": "오른손: 나란한 페어: 모서리 조각은 위 앞 오른쪽(오른쪽 흰색, 앞쪽 파랑, 윗쪽 빨강), 에지 조각은 위 뒤(윗쪽 파랑, 뒤쪽 빨강)",
+      "setup": "x2 R U' R'",
+      "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:-----I"
+    },
+    {
+      "name": "왼손 동작: 나란한 페어",
+      "alg": "F' U' F",
+      "img": "cube/basic-02.svg",
+      "alt": "왼손 동작: 나란한 페어: 모서리 조각은 위 앞 오른쪽(앞쪽 흰색, 윗쪽 파랑, 오른쪽 빨강), 에지 조각은 위 왼쪽(왼쪽 파랑, 윗쪽 빨강)",
+      "setup": "x2 F' U F",
+      "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:-----I"
+    },
+    {
+      "name": "떨어진 페어 (앞으로)",
+      "alg": "U' F' U F",
+      "img": "cube/basic-03.svg",
+      "alt": "떨어진 페어 (앞으로): 모서리 조각은 위 앞 오른쪽(오른쪽 흰색, 앞쪽 파랑, 윗쪽 빨강), 에지 조각은 위 앞(앞쪽 파랑, 윗쪽 빨강)",
+      "setup": "x2 F' U' F U",
+      "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:-----I"
+    },
+    {
+      "name": "떨어진 페어 (오른쪽으로)",
+      "alg": "U R U' R'",
+      "img": "cube/basic-04.svg",
+      "alt": "떨어진 페어 (오른쪽으로): 모서리 조각은 위 앞 오른쪽(앞쪽 흰색, 윗쪽 파랑, 오른쪽 빨강), 에지 조각은 위 오른쪽(윗쪽 파랑, 오른쪽 빨강)",
+      "setup": "x2 R U R' U'",
+      "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:-----I"
+    }
+  ]
+}

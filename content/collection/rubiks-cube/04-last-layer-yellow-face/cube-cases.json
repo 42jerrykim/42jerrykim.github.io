@@ -1,0 +1,28 @@
+{
+ "cross": {
+  "stage": "oll-edge",
+  "cases": [
+   {
+    "name": "일자",
+    "alg": "F R U R' U' F'"
+   },
+   {
+    "name": "ㄱ자",
+    "alg": "F U R U' R' F'"
+   },
+   {
+    "name": "점",
+    "alg": "F R U R' U' F' f R U R' U' f'"
+   }
+  ]
+ },
+ "sune": {
+  "stage": "oll",
+  "cases": [
+   {
+    "name": "노란 코너 1개 (물고기)",
+    "alg": "R U R' U R U2 R'"
+   }
+  ]
+ }
+}

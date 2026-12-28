@@ -1,0 +1,38 @@
+{
+  "cross": [
+    {
+      "name": "일자",
+      "alg": "F R U R' U' F'",
+      "img": "cube/cross-01.svg",
+      "alt": "일자: 윗면에서 내려다본 마지막 층",
+      "setup": "x2 F U R U' R' F'",
+      "mask": ""
+    },
+    {
+      "name": "ㄱ자",
+      "alg": "F U R U' R' F'",
+      "img": "cube/cross-02.svg",
+      "alt": "ㄱ자: 윗면에서 내려다본 마지막 층",
+      "setup": "x2 F R U R' U' F'",
+      "mask": ""
+    },
+    {
+      "name": "점",
+      "alg": "F R U R' U' F' f R U R' U' f'",
+      "img": "cube/cross-03.svg",
+      "alt": "점: 윗면에서 내려다본 마지막 층",
+      "setup": "x2 f U R U' R' f' F U R U' R' F'",
+      "mask": ""
+    }
+  ],
+  "sune": [
+    {
+      "name": "노란 코너 1개 (물고기)",
+      "alg": "R U R' U R U2 R'",
+      "img": "cube/sune-01.svg",
+      "alt": "노란 코너 1개 (물고기): 윗면에서 내려다본 마지막 층",
+      "setup": "x2 R U2 R' U' R U' R'",
+      "mask": ""
+    }
+  ]
+}

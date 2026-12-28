@@ -1,0 +1,37 @@
+{
+ "corner": {
+  "stage": "pll-corner",
+  "cases": [
+   {
+    "name": "T 공식: 옆에 나란한 두 코너",
+    "alg": "R U R' U' R' F R2 U' R' U' R U R' F'"
+   },
+   {
+    "name": "Y 공식: 대각 두 코너",
+    "alg": "F R U' R' U' R U R' F' R U R' U' R' F R F'"
+   }
+  ]
+ },
+ "edge": {
+  "stage": "pll",
+  "unique": "pll",
+  "cases": [
+   {
+    "name": "Ua",
+    "alg": "R2 U R U R' U' R' U' R' U R'"
+   },
+   {
+    "name": "Ub",
+    "alg": "R U' R U R U R U' R' U' R2"
+   },
+   {
+    "name": "H",
+    "alg": "M2 U M2 U2 M2 U M2"
+   },
+   {
+    "name": "Z",
+    "alg": "M2 U M2 U M' U2 M2 U2 M' U2"
+   }
+  ]
+ }
+}

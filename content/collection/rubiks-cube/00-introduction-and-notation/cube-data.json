@@ -1,0 +1,120 @@
+{
+  "face": [
+    {
+      "name": "R",
+      "alg": "R",
+      "img": "cube/face-01.svg",
+      "alt": "R: 맞춘 큐브에 이 회전을 적용한 모습",
+      "setup": "x2",
+      "mask": ""
+    },
+    {
+      "name": "R'",
+      "alg": "R'",
+      "img": "cube/face-02.svg",
+      "alt": "R': 맞춘 큐브에 이 회전을 적용한 모습",
+      "setup": "x2",
+      "mask": ""
+    },
+    {
+      "name": "U",
+      "alg": "U",
+      "img": "cube/face-03.svg",
+      "alt": "U: 맞춘 큐브에 이 회전을 적용한 모습",
+      "setup": "x2",
+      "mask": ""
+    },
+    {
+      "name": "U'",
+      "alg": "U'",
+      "img": "cube/face-04.svg",
+      "alt": "U': 맞춘 큐브에 이 회전을 적용한 모습",
+      "setup": "x2",
+      "mask": ""
+    },
+    {
+      "name": "F",
+      "alg": "F",
+      "img": "cube/face-05.svg",
+      "alt": "F: 맞춘 큐브에 이 회전을 적용한 모습",
+      "setup": "x2",
+      "mask": ""
+    },
+    {
+      "name": "L",
+      "alg": "L",
+      "img": "cube/face-06.svg",
+      "alt": "L: 맞춘 큐브에 이 회전을 적용한 모습",
+      "setup": "x2",
+      "mask": ""
+    },
+    {
+      "name": "D",
+      "alg": "D",
+      "img": "cube/face-07.svg",
+      "alt": "D: 맞춘 큐브에 이 회전을 적용한 모습",
+      "setup": "x2",
+      "mask": ""
+    },
+    {
+      "name": "B",
+      "alg": "B",
+      "img": "cube/face-08.svg",
+      "alt": "B: 맞춘 큐브에 이 회전을 적용한 모습",
+      "setup": "x2",
+      "mask": ""
+    }
+  ],
+  "other": [
+    {
+      "name": "R2",
+      "alg": "R2",
+      "img": "cube/other-01.svg",
+      "alt": "R2: 맞춘 큐브에 이 회전을 적용한 모습",
+      "setup": "x2",
+      "mask": ""
+    },
+    {
+      "name": "r",
+      "alg": "r",
+      "img": "cube/other-02.svg",
+      "alt": "r: 맞춘 큐브에 이 회전을 적용한 모습",
+      "setup": "x2",
+      "mask": ""
+    },
+    {
+      "name": "M",
+      "alg": "M",
+      "img": "cube/other-03.svg",
+      "alt": "M: 맞춘 큐브에 이 회전을 적용한 모습",
+      "setup": "x2",
+      "mask": ""
+    },
+    {
+      "name": "x",
+      "alg": "x",
+      "img": "cube/other-04.svg",
+      "alt": "x: 맞춘 큐브에 이 회전을 적용한 모습",
+      "setup": "x2",
+      "mask": ""
+    },
+    {
+      "name": "y",
+      "alg": "y",
+      "img": "cube/other-05.svg",
+      "alt": "y: 맞춘 큐브에 이 회전을 적용한 모습",
+      "setup": "x2",
+      "mask": ""
+    }
+  ],
+  "drill": [
+    {
+      "name": "네 동작",
+      "alg": "R U R' U'",
+      "img": "cube/drill-01.svg",
+      "alt": "네 동작: 맞춘 큐브에 이 회전을 적용한 모습",
+      "setup": "x2",
+      "mask": ""
+    }
+  ]
+}

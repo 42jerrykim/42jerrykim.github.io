@@ -1,0 +1,24 @@
+{
+ "corner": {
+  "stage": "pll-corner",
+  "cases": [
+   {
+    "name": "코너 3개 돌리기",
+    "alg": "R' F R' B2 R F' R' B2 R2"
+   }
+  ]
+ },
+ "edge": {
+  "stage": "pll",
+  "cases": [
+   {
+    "name": "에지 3개: 시계 방향",
+    "alg": "R2 U R U R' U' R' U' R' U R'"
+   },
+   {
+    "name": "에지 3개: 반시계 방향",
+    "alg": "R U' R U R U R U' R' U' R2"
+   }
+  ]
+ }
+}

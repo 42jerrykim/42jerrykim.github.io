@@ -1,0 +1,62 @@
+{
+ "trigger": {
+  "stage": "move",
+  "cases": [
+   {
+    "name": "묶음 1",
+    "alg": "R U R' U'"
+   },
+   {
+    "name": "묶음 2",
+    "alg": "R' F R F'"
+   }
+  ]
+ },
+ "r": {
+  "stage": "move",
+  "cases": [
+   {
+    "name": "R",
+    "alg": "R"
+   },
+   {
+    "name": "R'",
+    "alg": "R'"
+   }
+  ]
+ },
+ "u": {
+  "stage": "move",
+  "cases": [
+   {
+    "name": "U",
+    "alg": "U"
+   },
+   {
+    "name": "U'",
+    "alg": "U'"
+   }
+  ]
+ },
+ "df": {
+  "stage": "move",
+  "cases": [
+   {
+    "name": "F",
+    "alg": "F"
+   },
+   {
+    "name": "F'",
+    "alg": "F'"
+   },
+   {
+    "name": "D",
+    "alg": "D"
+   },
+   {
+    "name": "D'",
+    "alg": "D'"
+   }
+  ]
+ }
+}
