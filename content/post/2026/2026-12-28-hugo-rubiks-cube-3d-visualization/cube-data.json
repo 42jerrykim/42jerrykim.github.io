@@ -1,0 +1,20 @@
+{
+  "demo": [
+    {
+      "name": "T perm",
+      "alg": "R U R' U' R' F R2 U' R' U' R U R' F'",
+      "img": "cube/demo-01.svg",
+      "alt": "T perm: 윗면에서 내려다본 마지막 층",
+      "setup": "x2 F R U' R' U R U R2 F' R U R U' R'",
+      "mask": ""
+    },
+    {
+      "name": "Ua perm",
+      "alg": "R U' R U R U R U' R' U' R2",
+      "img": "cube/demo-02.svg",
+      "alt": "Ua perm: 윗면에서 내려다본 마지막 층",
+      "setup": "x2 R2 U R U R' U' R' U' R' U R'",
+      "mask": ""
+    }
+  ]
+}

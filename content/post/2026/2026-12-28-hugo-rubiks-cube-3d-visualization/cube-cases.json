@@ -1,0 +1,9 @@
+{
+  "demo": {
+    "stage": "pll",
+    "cases": [
+      { "name": "T perm", "alg": "R U R' U' R' F R2 U' R' U' R U R' F'" },
+      { "name": "Ua perm", "alg": "R U' R U R U R U' R' U' R2" }
+    ]
+  }
+}
