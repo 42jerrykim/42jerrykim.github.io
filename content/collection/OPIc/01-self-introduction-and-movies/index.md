@@ -47,8 +47,8 @@ image: "wordcloud.png"
 
 이름과 직업으로 시작해 하는 일을 한 문장으로 덧붙인다.
 
-- Hi, my name is Jerry Kim, and I'm thirty years old.  
-  (안녕하세요, 제 이름은 Jerry Kim이고 서른 살입니다.)
+- Hi, my name is Jerry Kim, and I'm thirty-five years old.  
+  (안녕하세요, 제 이름은 Jerry Kim이고 서른다섯 살입니다.)
 - I work as a researcher at a university in Seoul.  
   (저는 서울에 있는 대학에서 연구원으로 일합니다.)
 - My research is about making software run faster.  
@@ -58,8 +58,12 @@ image: "wordcloud.png"
 
 - I live near Seoul with my wife and our two children.  
   (서울 근교에서 아내, 두 아이와 살고 있습니다.)
-- My son is five years old, and my daughter is three.  
-  (아들은 다섯 살이고 딸은 세 살입니다.)
+- My wife is twenty-nine. She is cheerful and takes good care of our family.  
+  (아내는 스물아홉 살입니다. 밝고 가족을 잘 챙깁니다.)
+- My son is five years old. He is curious and loves playing outside.  
+  (아들은 다섯 살입니다. 호기심이 많고 밖에서 노는 것을 좋아합니다.)
+- My baby daughter smiles a lot when she hears our voices.  
+  (아기 딸은 우리 목소리를 들으면 잘 웃습니다.)
 
 ## 성격
 
