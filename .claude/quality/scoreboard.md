@@ -2051,3 +2051,6 @@
 | content/post/2026/2026-12-26-cpp-libfn-graded-error-and-then/index.md | - | - | - | 미채점 | - | - | - |
 | content/post/2026/2026-12-27-anacron-upstream-backdoor-error-string-privilege-escalation/index.md | - | - | - | 미채점 | - | - | - |
 | content/post/2026/2026-12-28-firecracker-vs-gvisor-agent-sandbox-isolation/index.md | - | - | 0 | 미채점 | - | - | - |
+| content/collection/OPIc/00-getting-started-opic-sentences/index.md | 100 | 2026-12-29 | 2 | 통과 | 1.3 | 9dd816d | 없음 |
+| content/collection/OPIc/01-self-introduction-and-movies/index.md | - | - | - | 미채점 | - | - | - |
+| content/post/2026/2026-12-29-static-git-dumb-http-clone-hosting/index.md | - | - | - | 미채점 | - | - | - |
