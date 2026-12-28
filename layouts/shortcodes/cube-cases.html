@@ -1,0 +1,19 @@
+{{- /* 큐브 케이스 카드 목록. 데이터는 scripts/cube/generate.mjs가 만든 cube-data.json. 사용법: {{< cube-cases set="f2l" >}} */ -}}
+{{- $page := .Page -}}
+{{- $set := .Get "set" -}}
+{{- $data := $page.Resources.Get "cube-data.json" | transform.Unmarshal -}}
+<div class="cube-cases">
+{{- range index $data $set }}
+  {{- $img := $page.Resources.GetMatch .img }}
+  <figure class="cube-card">
+    <img src="{{ $img.RelPermalink }}" alt="{{ .alt }}" loading="lazy">
+    <figcaption><strong>{{ .name }}</strong><code>{{ .alg }}</code></figcaption>
+    <button type="button" data-cube-alg="{{ .alg }}" data-cube-setup="{{ .setup }}" data-cube-name="{{ .name }}" data-cube-mask="{{ .mask }}">3D로 보기</button>
+  </figure>
+{{- end }}
+</div>
+{{- if not ($page.Store.Get "cubeAssets") }}
+{{- $page.Store.Set "cubeAssets" true }}
+<link rel="stylesheet" href="{{ "css/cube.css" | relURL }}">
+<script src="{{ "js/cube-player.js" | relURL }}" defer></script>
+{{- end }}

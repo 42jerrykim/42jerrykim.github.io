@@ -1,0 +1,35 @@
+{
+  "f2l": {
+    "stage": "f2l",
+    "cases": [
+      { "name": "F2L 견본 1", "alg": "U R U' R'" },
+      { "name": "F2L 견본 2", "alg": "U' F' U F" },
+      { "name": "F2L 견본 3", "alg": "R U R'" },
+      { "name": "F2L 견본 4", "alg": "F' U' F" },
+      { "name": "F2L 견본 5", "alg": "U' R U R' U R U R'" },
+      { "name": "F2L 견본 6", "alg": "R U' R' U R U' R'" }
+    ]
+  },
+  "oll-edge": {
+    "stage": "oll-edge",
+    "cases": [
+      { "name": "일자 모양", "alg": "F R U R' U' F'" },
+      { "name": "ㄱ자 모양", "alg": "f R U R' U' f'" }
+    ]
+  },
+  "oll-corner": {
+    "stage": "oll",
+    "cases": [
+      { "name": "Sune", "alg": "R U R' U R U2 R'" },
+      { "name": "Anti-Sune", "alg": "R U2 R' U' R U' R'" }
+    ]
+  },
+  "pll": {
+    "stage": "pll",
+    "cases": [
+      { "name": "T perm", "alg": "R U R' U' R' F R2 U' R' U' R U R' F'" },
+      { "name": "Ua perm", "alg": "R U' R U R U R U' R' U' R2" },
+      { "name": "H perm", "alg": "M2 U M2 U2 M2 U M2" }
+    ]
+  }
+}
