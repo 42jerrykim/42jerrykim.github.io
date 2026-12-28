@@ -118,6 +118,12 @@ player.experimentalModel.currentMoveInfo.addFreshListener((info) => {
 
 `mark`는 해당 번호의 수에만 강조 클래스를 붙이는 함수입니다. 이름에 `experimental`이 들어간 API이므로 버전을 올릴 때는 이 부분을 다시 확인해야 합니다.
 
+## Tw 버튼과 Twizzle
+
+TwistyPlayer의 조작 막대에는 원래 `Tw`라는 버튼이 있습니다. 누르면 cubing.js 쪽에서 운영하는 웹 편집기 [Twizzle](https://alpha.twizzle.net/edit/)이 지금 보던 케이스를 담은 채로 열립니다. Twizzle에는 시작 상태를 만드는 **Setup**과 돌릴 수를 적는 **Moves** 칸이 있고, 퍼즐 종류와 재생 방식을 바꾸는 설정도 있습니다. [T perm을 Twizzle에서 열어 보면](https://alpha.twizzle.net/edit/?alg=R+U+R%27+U%27+R%27+F+R2+U%27+R%27+U%27+R+U+R%27+F%27&setup-alg=x2+F+R+U%27+R%27+U+R+U+R2+F%27+R+U+R+U%27+R%27) 위 카드와 같은 케이스를 직접 고쳐 가며 돌려 볼 수 있습니다.
+
+이 블로그의 대화 상자에 Moves와 Setup을 함께 보여 주는 구성은 이 화면을 참고했습니다. 대신 `Tw` 버튼은 `viewerLink: 'none'` 옵션으로 숨겼습니다. 따라 하던 독자가 버튼 하나로 다른 사이트로 넘어가지 않게 하기 위해서입니다. 공식을 바꿔 가며 실험하고 싶다면 위 링크로 Twizzle을 쓰면 됩니다.
+
 ## 겪은 실수와 확인 방법
 
 1. <strong>파일이 받아졌다고 고쳐진 것은 아니다.</strong> `+esm` 묶음은 모든 요청이 200이었지만 화면은 비어 있었습니다. 콘솔 오류와 실제 화면을 함께 봐야 했습니다.
@@ -132,6 +138,7 @@ PC 브라우저에서 화면 폭을 줄여 375px 배치까지는 확인했지만
 
 - [cubing.js 저장소](https://github.com/cubing/cubing.js)
 - [TwistyPlayer 문서](https://js.cubing.net/cubing/twisty/)
+- [Twizzle 편집기](https://alpha.twizzle.net/edit/)
 - [VisualCube](https://visualcube.api.cubing.net/): 공식으로 큐브 그림을 만드는 도구
 - [esbuild 코드 분할](https://esbuild.github.io/api/#splitting)
 - [Hugo 페이지 리소스](https://gohugo.io/content-management/page-resources/)
