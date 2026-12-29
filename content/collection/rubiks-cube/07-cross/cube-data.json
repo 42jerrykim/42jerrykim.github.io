@@ -6,7 +6,7 @@
       "img": "cube/cross-01.svg",
       "alt": "윗면에 흰색이 위: 아래 십자가의 에지 하나가 빠진 상태",
       "setup": "x2 F2",
-      "mask": ""
+      "mask": "EDGES:----IIIIIIII,CORNERS:IIIIIIII,CENTERS:------"
     },
     {
       "name": "윗면에서 흰색이 앞",
@@ -14,7 +14,7 @@
       "img": "cube/cross-02.svg",
       "alt": "윗면에서 흰색이 앞: 아래 십자가의 에지 하나가 빠진 상태",
       "setup": "x2 R' F' R U",
-      "mask": ""
+      "mask": "EDGES:----IIIIIIII,CORNERS:IIIIIIII,CENTERS:------"
     },
     {
       "name": "가운데 뒤 오른쪽, 흰색이 뒤",
@@ -22,7 +22,7 @@
       "img": "cube/cross-03.svg",
       "alt": "가운데 뒤 오른쪽, 흰색이 뒤: 아래 십자가의 에지 하나가 빠진 상태",
       "setup": "x2 R'",
-      "mask": ""
+      "mask": "EDGES:----IIIIIIII,CORNERS:IIIIIIII,CENTERS:------"
     },
     {
       "name": "가운데 앞 왼쪽, 흰색이 왼쪽",
@@ -30,7 +30,7 @@
       "img": "cube/cross-04.svg",
       "alt": "가운데 앞 왼쪽, 흰색이 왼쪽: 아래 십자가의 에지 하나가 빠진 상태",
       "setup": "x2 F",
-      "mask": ""
+      "mask": "EDGES:----IIIIIIII,CORNERS:IIIIIIII,CENTERS:------"
     }
   ]
 }

@@ -6,7 +6,7 @@
       "img": "cube/corner-01.svg",
       "alt": "T 공식: 옆에 나란한 두 코너: 윗면에서 내려다본 마지막 층",
       "setup": "x2 F R U' R' U R U R2 F' R U R U' R'",
-      "mask": ""
+      "mask": "EDGES:IIIIOOOOIIII,CORNERS:IIII----,CENTERS:------"
     },
     {
       "name": "Y 공식: 대각 두 코너",
@@ -14,7 +14,7 @@
       "img": "cube/corner-02.svg",
       "alt": "Y 공식: 대각 두 코너: 윗면에서 내려다본 마지막 층",
       "setup": "x2 F R' F' R U R U' R' F R U' R' U R U R' F'",
-      "mask": ""
+      "mask": "EDGES:IIIIOOOOIIII,CORNERS:IIII----,CENTERS:------"
     }
   ],
   "edge": [
@@ -24,7 +24,7 @@
       "img": "cube/edge-01.svg",
       "alt": "Ua: 윗면에서 내려다본 마지막 층",
       "setup": "x2 R U' R U R U R U' R' U' R2",
-      "mask": ""
+      "mask": "EDGES:IIII----IIII,CORNERS:IIII----,CENTERS:------"
     },
     {
       "name": "Ub",
@@ -32,7 +32,7 @@
       "img": "cube/edge-02.svg",
       "alt": "Ub: 윗면에서 내려다본 마지막 층",
       "setup": "x2 R2 U R U R' U' R' U' R' U R'",
-      "mask": ""
+      "mask": "EDGES:IIII----IIII,CORNERS:IIII----,CENTERS:------"
     },
     {
       "name": "H",
@@ -40,7 +40,7 @@
       "img": "cube/edge-03.svg",
       "alt": "H: 윗면에서 내려다본 마지막 층",
       "setup": "x2 M2 U' M2 U2 M2 U' M2",
-      "mask": ""
+      "mask": "EDGES:IIII----IIII,CORNERS:IIII----,CENTERS:------"
     },
     {
       "name": "Z",
@@ -48,7 +48,7 @@
       "img": "cube/edge-04.svg",
       "alt": "Z: 윗면에서 내려다본 마지막 층",
       "setup": "x2 U2 M U2 M2 U2 M U' M2 U' M2",
-      "mask": ""
+      "mask": "EDGES:IIII----IIII,CORNERS:IIII----,CENTERS:------"
     }
   ]
 }

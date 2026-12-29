@@ -265,15 +265,44 @@ function describe(stage, state) {
   return `모서리 조각은 ${piece([x, -1, z])}, 에지 조각은 ${piece([x, 0, z])}`;
 }
 
-// 재생기의 조각 번호는 흰색이 위인 기준이라, 화면의 윗층(노랑)은 재생기의 D층 조각이다.
-const F2L_MASK = 'EDGES:----IIII----,CORNERS:----IIII,CENTERS:-----I';
-
-// 노란 면을 맞추는 단계는 윗층의 노란 칸만 보인다(O는 윗면 색만 남긴다). 십자가 단계는 코너도 회색이다.
-const TOP_MASKS = {
-  oll: 'EDGES:IIIIOOOOIIII,CORNERS:IIIIOOOO,CENTERS:IIIII-',
-  'oll-edge': 'EDGES:IIIIOOOOIIII,CORNERS:IIIIIIII,CENTERS:IIIII-',
+// 3D 재생기의 회색 칸. 카드 그림과 같은 기준(colorOf)으로 조각마다 계산한다.
+// 재생기의 큐브는 흰색이 위, 초록이 앞이라 색 이름을 x2로 옮겨 조각을 찾는다.
+const PLAYER_FACE = { U: 'D', D: 'U', F: 'B', B: 'F', R: 'R', L: 'L' };
+// cubing.js의 조각 번호 순서.
+const ORBITS = {
+  EDGES: ['UF', 'UR', 'UB', 'UL', 'DF', 'DR', 'DB', 'DL', 'FR', 'FL', 'BR', 'BL'],
+  CORNERS: ['UFR', 'UBR', 'UBL', 'UFL', 'DFR', 'DFL', 'DBL', 'DBR'],
+  CENTERS: ['U', 'L', 'F', 'R', 'B', 'D'],
 };
-const MASKS = { f2l: F2L_MASK, second: F2L_MASK, ...TOP_MASKS };
+const pieceKey = (faces) => [...faces].sort().join('');
+
+// '-' 모두 보임, 'O' 윗면(또는 아랫면) 색만 보임, 'I' 회색.
+function playerMask(stage, state) {
+  if (stage === 'move') return '';
+  const pieces = new Map();
+  for (const s of state) {
+    const id = s.home.join();
+    if (!pieces.has(id)) pieces.set(id, []);
+    pieces.get(id).push(s);
+  }
+  const chars = new Map();
+  for (const stickers of pieces.values()) {
+    const faces = stickers.map((s) => PLAYER_FACE[s.face]);
+    // 마지막 층 순열 그림은 윗면에서 내려다본 것이라, 아래 두 층의 조각은 설명과 관계가 없다.
+    const below = ['pll', 'pll-corner'].includes(stage) && !isCenter(stickers[0]) && stickers[0].home[1] !== 1;
+    const shown = below ? [] : stickers.filter((s) => colorOf(stage, s) !== GREY).map((s) => PLAYER_FACE[s.face]);
+    const primary = faces.find((f) => 'UD'.includes(f)) || faces.find((f) => 'FB'.includes(f)) || faces[0];
+    let char;
+    if (shown.length === faces.length) char = '-';
+    else if (shown.length === 0) char = 'I';
+    else if (shown.length === 1 && shown[0] === primary) char = 'O';
+    else throw new Error(`재생기로 나타낼 수 없는 회색 배치: ${stage} ${faces.join('')}`);
+    chars.set(pieceKey(faces), char);
+  }
+  const orbits = Object.entries(ORBITS).map(([name, list]) => [name, list.map((key) => chars.get(pieceKey(key))).join('')]);
+  if (orbits.every(([, c]) => /^-+$/.test(c))) return '';
+  return orbits.map(([name, c]) => `${name}:${c}`).join(',');
+}
 
 const AUF = ['', 'U', 'U2', "U'"];
 function signature(kindName, alg) {
@@ -339,7 +368,7 @@ for (const [name, set] of Object.entries(sets)) {
     // 재생기는 흰색이 위인 큐브에서 시작하므로 x2로 노랑 위·파랑 앞을 만든다.
     // 재생기는 [ ] { } 묶음과 대문자 회전을 읽지 못하므로 회전 기호만 남긴다.
     const clean = parse(c.alg).map((m) => m.face + (m.turns === 2 ? '2' : '') + (m.prime ? "'" : '')).join(' ');
-    return { name: c.name, alg: clean, img: file, alt: `${c.name}: ${describe(set.stage, state)}`, setup: isMove ? 'x2' : isLayer ? `y2 ${invert(c.alg)}` : ['x2', oriented.rot, invert(solve)].filter(Boolean).join(' '), mask: MASKS[set.stage] || '' };
+    return { name: c.name, alg: clean, img: file, alt: `${c.name}: ${describe(set.stage, state)}`, setup: isMove ? 'x2' : isLayer ? `y2 ${invert(c.alg)}` : ['x2', oriented.rot, invert(solve)].filter(Boolean).join(' '), mask: playerMask(set.stage, state) };
   });
 }
 writeFileSync(join(outRoot, 'cube-data.json'), `${JSON.stringify(result, null, 2)}\n`);

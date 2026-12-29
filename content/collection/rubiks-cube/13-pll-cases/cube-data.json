@@ -6,7 +6,7 @@
       "img": "cube/corner-01.svg",
       "alt": "A1: 윗면에서 내려다본 마지막 층",
       "setup": "x2 x R2 D2 R U R' D2 R U' R x'",
-      "mask": ""
+      "mask": "EDGES:IIII----IIII,CORNERS:IIII----,CENTERS:------"
     },
     {
       "name": "A2",
@@ -14,7 +14,7 @@
       "img": "cube/corner-02.svg",
       "alt": "A2: 윗면에서 내려다본 마지막 층",
       "setup": "x2 x' R2 D2 R' U' R D2 R' U R' x",
-      "mask": ""
+      "mask": "EDGES:IIII----IIII,CORNERS:IIII----,CENTERS:------"
     },
     {
       "name": "E",
@@ -22,7 +22,7 @@
       "img": "cube/corner-03.svg",
       "alt": "E: 윗면에서 내려다본 마지막 층",
       "setup": "x2 x' y2 R' U R D' R' U' R u2 R U' R' D' R U R' x",
-      "mask": ""
+      "mask": "EDGES:IIII----IIII,CORNERS:IIII----,CENTERS:------"
     }
   ],
   "edge": [
@@ -32,7 +32,7 @@
       "img": "cube/edge-01.svg",
       "alt": "U1: 윗면에서 내려다본 마지막 층",
       "setup": "x2 R U' R U R U R U' R' U' R2",
-      "mask": ""
+      "mask": "EDGES:IIII----IIII,CORNERS:IIII----,CENTERS:------"
     },
     {
       "name": "U2",
@@ -40,7 +40,7 @@
       "img": "cube/edge-02.svg",
       "alt": "U2: 윗면에서 내려다본 마지막 층",
       "setup": "x2 R2 U R U R' U' R' U' R' U R'",
-      "mask": ""
+      "mask": "EDGES:IIII----IIII,CORNERS:IIII----,CENTERS:------"
     },
     {
       "name": "H",
@@ -48,7 +48,7 @@
       "img": "cube/edge-03.svg",
       "alt": "H: 윗면에서 내려다본 마지막 층",
       "setup": "x2 M2 U' M2 U2 M2 U' M2",
-      "mask": ""
+      "mask": "EDGES:IIII----IIII,CORNERS:IIII----,CENTERS:------"
     },
     {
       "name": "Z",
@@ -56,7 +56,7 @@
       "img": "cube/edge-04.svg",
       "alt": "Z: 윗면에서 내려다본 마지막 층",
       "setup": "x2 U2 M U2 M2 U2 M U' M2 U' M2",
-      "mask": ""
+      "mask": "EDGES:IIII----IIII,CORNERS:IIII----,CENTERS:------"
     }
   ],
   "adj": [
@@ -66,7 +66,7 @@
       "img": "cube/adj-01.svg",
       "alt": "T: 윗면에서 내려다본 마지막 층",
       "setup": "x2 F R U' R' U R U R2 F' R U R U' R'",
-      "mask": ""
+      "mask": "EDGES:IIII----IIII,CORNERS:IIII----,CENTERS:------"
     },
     {
       "name": "J1",
@@ -74,7 +74,7 @@
       "img": "cube/adj-02.svg",
       "alt": "J1: 윗면에서 내려다본 마지막 층",
       "setup": "x2 U L' R' U2 R U R' U2 L U' R",
-      "mask": ""
+      "mask": "EDGES:IIII----IIII,CORNERS:IIII----,CENTERS:------"
     },
     {
       "name": "J2",
@@ -82,7 +82,7 @@
       "img": "cube/adj-03.svg",
       "alt": "J2: 윗면에서 내려다본 마지막 층",
       "setup": "x2 U R U R2 F' R U R U' R' F R U' R'",
-      "mask": ""
+      "mask": "EDGES:IIII----IIII,CORNERS:IIII----,CENTERS:------"
     },
     {
       "name": "F",
@@ -90,7 +90,7 @@
       "img": "cube/adj-04.svg",
       "alt": "F: 윗면에서 내려다본 마지막 층",
       "setup": "x2 y F' U R' F' R U' R U R2 F R d R U2 R",
-      "mask": ""
+      "mask": "EDGES:IIII----IIII,CORNERS:IIII----,CENTERS:------"
     },
     {
       "name": "R1",
@@ -98,7 +98,7 @@
       "img": "cube/adj-05.svg",
       "alt": "R1: 윗면에서 내려다본 마지막 층",
       "setup": "x2 U' L2 F' L' U' L' U L F L' U2 L U2 L'",
-      "mask": ""
+      "mask": "EDGES:IIII----IIII,CORNERS:IIII----,CENTERS:------"
     },
     {
       "name": "R2",
@@ -106,7 +106,7 @@
       "img": "cube/adj-06.svg",
       "alt": "R2: 윗면에서 내려다본 마지막 층",
       "setup": "x2 U R2 F R U R U' R' F' R U2 R' U2 R",
-      "mask": ""
+      "mask": "EDGES:IIII----IIII,CORNERS:IIII----,CENTERS:------"
     }
   ],
   "diag": [
@@ -116,7 +116,7 @@
       "img": "cube/diag-01.svg",
       "alt": "V: 윗면에서 내려다본 마지막 층",
       "setup": "x2 y F' R' F' R U' R U R2 F R d R U' R",
-      "mask": ""
+      "mask": "EDGES:IIII----IIII,CORNERS:IIII----,CENTERS:------"
     },
     {
       "name": "Y",
@@ -124,7 +124,7 @@
       "img": "cube/diag-02.svg",
       "alt": "Y: 윗면에서 내려다본 마지막 층",
       "setup": "x2 F R' F' R U R U' R' F R U' R' U R U R' F'",
-      "mask": ""
+      "mask": "EDGES:IIII----IIII,CORNERS:IIII----,CENTERS:------"
     },
     {
       "name": "N1",
@@ -132,7 +132,7 @@
       "img": "cube/diag-03.svg",
       "alt": "N1: 윗면에서 내려다본 마지막 층",
       "setup": "x2 U' R U' L U2 R' U L' R U' L U2 R' U L'",
-      "mask": ""
+      "mask": "EDGES:IIII----IIII,CORNERS:IIII----,CENTERS:------"
     },
     {
       "name": "N2",
@@ -140,7 +140,7 @@
       "img": "cube/diag-04.svg",
       "alt": "N2: 윗면에서 내려다본 마지막 층",
       "setup": "x2 U L' U R' U2 L U' R L' U R' U2 L U' R",
-      "mask": ""
+      "mask": "EDGES:IIII----IIII,CORNERS:IIII----,CENTERS:------"
     }
   ],
   "g": [
@@ -150,7 +150,7 @@
       "img": "cube/g-01.svg",
       "alt": "G1: 윗면에서 내려다본 마지막 층",
       "setup": "x2 y' R' U' R y R2 u R' U R U' R u' R2",
-      "mask": ""
+      "mask": "EDGES:IIII----IIII,CORNERS:IIII----,CENTERS:------"
     },
     {
       "name": "G2",
@@ -158,7 +158,7 @@
       "img": "cube/g-02.svg",
       "alt": "G2: 윗면에서 내려다본 마지막 층",
       "setup": "x2 y R2 u R' U R' U' R u' R2 y' R' U R",
-      "mask": ""
+      "mask": "EDGES:IIII----IIII,CORNERS:IIII----,CENTERS:------"
     },
     {
       "name": "G3",
@@ -166,7 +166,7 @@
       "img": "cube/g-03.svg",
       "alt": "G3: 윗면에서 내려다본 마지막 층",
       "setup": "x2 y R U R' y' R2 u' R U' R' U R' u R2",
-      "mask": ""
+      "mask": "EDGES:IIII----IIII,CORNERS:IIII----,CENTERS:------"
     },
     {
       "name": "G4",
@@ -174,7 +174,7 @@
       "img": "cube/g-04.svg",
       "alt": "G4: 윗면에서 내려다본 마지막 층",
       "setup": "x2 y' R2 u' R U' R U R' u R2 y R U' R'",
-      "mask": ""
+      "mask": "EDGES:IIII----IIII,CORNERS:IIII----,CENTERS:------"
     }
   ]
 }

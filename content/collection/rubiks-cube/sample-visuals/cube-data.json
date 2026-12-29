@@ -92,7 +92,7 @@
       "img": "cube/pll-01.svg",
       "alt": "T perm: 윗면에서 내려다본 마지막 층",
       "setup": "x2 F R U' R' U R U R2 F' R U R U' R'",
-      "mask": ""
+      "mask": "EDGES:IIII----IIII,CORNERS:IIII----,CENTERS:------"
     },
     {
       "name": "Ua perm",
@@ -100,7 +100,7 @@
       "img": "cube/pll-02.svg",
       "alt": "Ua perm: 윗면에서 내려다본 마지막 층",
       "setup": "x2 R2 U R U R' U' R' U' R' U R'",
-      "mask": ""
+      "mask": "EDGES:IIII----IIII,CORNERS:IIII----,CENTERS:------"
     },
     {
       "name": "H perm",
@@ -108,7 +108,7 @@
       "img": "cube/pll-03.svg",
       "alt": "H perm: 윗면에서 내려다본 마지막 층",
       "setup": "x2 M2 U' M2 U2 M2 U' M2",
-      "mask": ""
+      "mask": "EDGES:IIII----IIII,CORNERS:IIII----,CENTERS:------"
     }
   ]
 }

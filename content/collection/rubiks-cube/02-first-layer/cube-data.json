@@ -6,7 +6,7 @@
       "img": "cube/cross-01.svg",
       "alt": "아래, 흰색이 바닥: 맞출 조각은 아래 앞(아랫쪽 흰색, 앞쪽 파랑)",
       "setup": "y2 F2",
-      "mask": ""
+      "mask": "EDGES:----IIIIIIII,CORNERS:IIIIIIII,CENTERS:------"
     },
     {
       "name": "가운데, 흰색이 오른쪽",
@@ -14,7 +14,7 @@
       "img": "cube/cross-02.svg",
       "alt": "가운데, 흰색이 오른쪽: 맞출 조각은 앞 오른쪽(오른쪽 흰색, 앞쪽 파랑)",
       "setup": "y2 F",
-      "mask": ""
+      "mask": "EDGES:----IIIIIIII,CORNERS:IIIIIIII,CENTERS:------"
     },
     {
       "name": "아래, 흰색이 앞",
@@ -22,7 +22,7 @@
       "img": "cube/cross-03.svg",
       "alt": "아래, 흰색이 앞: 맞출 조각은 아래 앞(앞쪽 흰색, 아랫쪽 파랑)",
       "setup": "y2 R F R' D'",
-      "mask": ""
+      "mask": "EDGES:----IIIIIIII,CORNERS:IIIIIIII,CENTERS:------"
     },
     {
       "name": "가운데, 흰색이 앞",
@@ -30,7 +30,7 @@
       "img": "cube/cross-04.svg",
       "alt": "가운데, 흰색이 앞: 맞출 조각은 앞 오른쪽(앞쪽 흰색, 오른쪽 파랑)",
       "setup": "y2 U' R' U",
-      "mask": ""
+      "mask": "EDGES:----IIIIIIII,CORNERS:IIIIIIII,CENTERS:------"
     }
   ],
   "corner": [
@@ -40,7 +40,7 @@
       "img": "cube/corner-01.svg",
       "alt": "흰색이 오른쪽 (1번): 맞출 조각은 아래 앞 오른쪽(오른쪽 흰색, 앞쪽 파랑, 아랫쪽 주황)",
       "setup": "y2 D' R' D R",
-      "mask": ""
+      "mask": "EDGES:----IIIIIIII,CORNERS:----IIII,CENTERS:------"
     },
     {
       "name": "흰색이 바닥 (3번)",
@@ -48,7 +48,7 @@
       "img": "cube/corner-02.svg",
       "alt": "흰색이 바닥 (3번): 맞출 조각은 아래 앞 오른쪽(아랫쪽 흰색, 오른쪽 파랑, 앞쪽 주황)",
       "setup": "y2 D' R' D R D' R' D R D' R' D R",
-      "mask": ""
+      "mask": "EDGES:----IIIIIIII,CORNERS:----IIII,CENTERS:------"
     },
     {
       "name": "흰색이 앞 (5번)",
@@ -56,7 +56,7 @@
       "img": "cube/corner-03.svg",
       "alt": "흰색이 앞 (5번): 맞출 조각은 아래 앞 오른쪽(앞쪽 흰색, 아랫쪽 파랑, 오른쪽 주황)",
       "setup": "y2 D' R' D R D' R' D R D' R' D R D' R' D R D' R' D R",
-      "mask": ""
+      "mask": "EDGES:----IIIIIIII,CORNERS:----IIII,CENTERS:------"
     }
   ]
 }

@@ -6,7 +6,7 @@
       "img": "cube/corner-01.svg",
       "alt": "코너 3개 돌리기: 윗면에서 내려다본 마지막 층",
       "setup": "x2 R2 B2 R F R' B2 R F' R",
-      "mask": ""
+      "mask": "EDGES:IIIIOOOOIIII,CORNERS:IIII----,CENTERS:------"
     }
   ],
   "edge": [
@@ -16,7 +16,7 @@
       "img": "cube/edge-01.svg",
       "alt": "에지 3개: 시계 방향: 윗면에서 내려다본 마지막 층",
       "setup": "x2 R U' R U R U R U' R' U' R2",
-      "mask": ""
+      "mask": "EDGES:IIII----IIII,CORNERS:IIII----,CENTERS:------"
     },
     {
       "name": "에지 3개: 반시계 방향",
@@ -24,7 +24,7 @@
       "img": "cube/edge-02.svg",
       "alt": "에지 3개: 반시계 방향: 윗면에서 내려다본 마지막 층",
       "setup": "x2 R2 U R U R' U' R' U' R' U R'",
-      "mask": ""
+      "mask": "EDGES:IIII----IIII,CORNERS:IIII----,CENTERS:------"
     }
   ]
 }
