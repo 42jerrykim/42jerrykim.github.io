@@ -32,5 +32,41 @@
       "setup": "x2 R U R' U'",
       "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:-----I"
     }
+  ],
+  "incorner": [
+    {
+      "name": "예 1 → 떨어진 페어(오른쪽으로)",
+      "alg": "R U' R'",
+      "img": "cube/incorner-01.svg",
+      "alt": "예 1 → 떨어진 페어(오른쪽으로): 모서리 조각은 아래 앞 오른쪽(앞쪽 흰색, 오른쪽 파랑, 아랫쪽 빨강), 에지 조각은 위 오른쪽(윗쪽 파랑, 오른쪽 빨강)",
+      "setup": "x2 R U R' U' R U R'",
+      "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:-----I"
+    },
+    {
+      "name": "예 2 → 나란한 페어(오른손)",
+      "alg": "R U R' U'",
+      "img": "cube/incorner-02.svg",
+      "alt": "예 2 → 나란한 페어(오른손): 모서리 조각은 아래 앞 오른쪽(오른쪽 흰색, 아랫쪽 파랑, 앞쪽 빨강), 에지 조각은 위 오른쪽(윗쪽 파랑, 오른쪽 빨강)",
+      "setup": "x2 R U' R' U R U' R'",
+      "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:-----I"
+    }
+  ],
+  "intop": [
+    {
+      "name": "예 3 → 떨어진 페어(오른쪽으로)",
+      "alg": "U2 R U R'",
+      "img": "cube/intop-01.svg",
+      "alt": "예 3 → 떨어진 페어(오른쪽으로): 모서리 조각은 위 앞 오른쪽(윗쪽 흰색, 오른쪽 파랑, 앞쪽 빨강), 에지 조각은 위 왼쪽(윗쪽 파랑, 왼쪽 빨강)",
+      "setup": "x2 R U R' U' R U' R' U2",
+      "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:-----I"
+    },
+    {
+      "name": "예 4 → 나란한 페어(오른손)",
+      "alg": "U' R U' R' U",
+      "img": "cube/intop-02.svg",
+      "alt": "예 4 → 나란한 페어(오른손): 모서리 조각은 위 앞 오른쪽(오른쪽 흰색, 앞쪽 파랑, 윗쪽 빨강), 에지 조각은 위 오른쪽(윗쪽 파랑, 오른쪽 빨강)",
+      "setup": "x2 R U' R' U' R U R' U",
+      "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:-----I"
+    }
   ]
 }
