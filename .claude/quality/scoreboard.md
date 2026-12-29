@@ -540,7 +540,7 @@
 | content/collection/Algorithm/2025/2025-02-08-BOJ-16978/index.md | 95.8 | 2026-12-26 | 1 | 통과 | 1.3 | 08e6065 | 없음(채점 후 지적된 노드 수 100억→200억, 제목 콜론 공백 2건 수정, 재채점 생략) |
 | content/collection/Algorithm/2025/2025-02-08-BOJ-18251/index.md | 93.9 | 2026-12-27 | 1 | 통과 | 1.3 | b0b059e | 없음(경미: L49 '내부 노드'를 '직사각형 안에 든 노드'로 교체, L211 '여유가 없으므로'를 '2초를 넘으므로'로 교체, 도입부에 난이도 언급 추가, lastmod 갱신(사람 승인 시), Recursion 태그 삭제) |
 | content/collection/Algorithm/2025/2025-02-10-BOJ-1126/index.md | 100 | 2026-12-28 | 2 | 통과 | 1.3 | 33a8635 | 없음 |
-| content/collection/Algorithm/2025/2025-02-10-BOJ-13361/index.md | - | - | 0 | 미채점 | - | - | - |
+| content/collection/Algorithm/2025/2025-02-10-BOJ-13361/index.md | 92.1 | 2026-12-30 | 2 | 통과 | 1.3 | 6222793 | 없음(경미: 항목2=85 오개념 교정 1개, 항목3=85 평가 기준 요약 문단·도입 난이도 없음, 항목7=85 lastmod 미갱신(자동 실행은 변경 금지)·제목 콜론 앞 공백) |
 | content/collection/Algorithm/2025/2025-02-10-BOJ-15504/index.md | - | - | 0 | 미채점 | - | - | - |
 | content/collection/Algorithm/2025/2025-02-10-BOJ-24505/index.md | - | - | 0 | 미채점 | - | - | - |
 | content/collection/Algorithm/2025/2025-08-08-BOJ-1150/index.md | - | - | 0 | 미채점 | - | - | - |
