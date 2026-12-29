@@ -1,6 +1,7 @@
 // 큐브 케이스 그림(SVG)과 cases.json 생성기.
 // 사용법: node scripts/cube/generate.mjs <페이지 번들 폴더>
 // 공식의 역순을 맞춰진 큐브에 적용해 케이스 상태를 만들고, 단계 조건에 맞는지 검사한 뒤 그린다.
+// 케이스에 solve(끝까지 맞추는 전체 순서)가 있으면 상태는 solve로 만들고, 그림 설명과 재생기는 alg만 보여 준다.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -267,6 +268,13 @@ function describe(stage, state) {
 // 재생기의 조각 번호는 흰색이 위인 기준이라, 화면의 윗층(노랑)은 재생기의 D층 조각이다.
 const F2L_MASK = 'EDGES:----IIII----,CORNERS:----IIII,CENTERS:-----I';
 
+// 노란 면을 맞추는 단계는 윗층의 노란 칸만 보인다(O는 윗면 색만 남긴다). 십자가 단계는 코너도 회색이다.
+const TOP_MASKS = {
+  oll: 'EDGES:IIIIOOOOIIII,CORNERS:IIIIOOOO,CENTERS:IIIII-',
+  'oll-edge': 'EDGES:IIIIOOOOIIII,CORNERS:IIIIIIII,CENTERS:IIIII-',
+};
+const MASKS = { f2l: F2L_MASK, second: F2L_MASK, ...TOP_MASKS };
+
 const AUF = ['', 'U', 'U2', "U'"];
 function signature(kindName, alg) {
   const forms = [];
@@ -312,7 +320,7 @@ for (const [name, set] of Object.entries(sets)) {
     // 케이스 표: 윗면 돌리기를 무시해도 서로 다른 케이스여야 한다(중복·오타 검출).
     const seen = new Map();
     for (const c of set.cases) {
-      const sig = signature(set.unique, c.alg);
+      const sig = signature(set.unique, c.solve || c.alg);
       if (seen.has(sig)) throw new Error(`같은 케이스: ${seen.get(sig)} / ${c.name}`);
       seen.set(sig, c.name);
     }
@@ -321,7 +329,8 @@ for (const [name, set] of Object.entries(sets)) {
     // move는 회전 기호 설명용: 케이스가 아니라 맞춘 큐브에 그대로 적용한다.
     const isMove = set.stage === 'move';
     const isLayer = Boolean(TARGET[set.stage]);
-    const oriented = isMove || isLayer ? null : orient('', c.alg);
+    const solve = c.solve || c.alg;
+    const oriented = isMove || isLayer ? null : orient('', solve);
     const state = isMove ? apply(solved(), c.alg) : isLayer ? firstLayerState(c.alg) : oriented.state;
     if (isLayer) verifyLayer(set.stage, state, c.alg);
     else if (!isMove) verify({ 'oll-edge': 'oll', 'pll-corner': 'pll' }[set.stage] || set.stage, state, c.alg);
@@ -330,7 +339,7 @@ for (const [name, set] of Object.entries(sets)) {
     // 재생기는 흰색이 위인 큐브에서 시작하므로 x2로 노랑 위·파랑 앞을 만든다.
     // 재생기는 [ ] { } 묶음과 대문자 회전을 읽지 못하므로 회전 기호만 남긴다.
     const clean = parse(c.alg).map((m) => m.face + (m.turns === 2 ? '2' : '') + (m.prime ? "'" : '')).join(' ');
-    return { name: c.name, alg: clean, img: file, alt: `${c.name}: ${describe(set.stage, state)}`, setup: isMove ? 'x2' : isLayer ? `y2 ${invert(c.alg)}` : ['x2', oriented.rot, invert(c.alg)].filter(Boolean).join(' '), mask: ['f2l', 'second'].includes(set.stage) ? F2L_MASK : '' };
+    return { name: c.name, alg: clean, img: file, alt: `${c.name}: ${describe(set.stage, state)}`, setup: isMove ? 'x2' : isLayer ? `y2 ${invert(c.alg)}` : ['x2', oriented.rot, invert(solve)].filter(Boolean).join(' '), mask: MASKS[set.stage] || '' };
   });
 }
 writeFileSync(join(outRoot, 'cube-data.json'), `${JSON.stringify(result, null, 2)}\n`);

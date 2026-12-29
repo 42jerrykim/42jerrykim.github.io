@@ -56,7 +56,7 @@
       "img": "cube/oll-edge-01.svg",
       "alt": "일자 모양: 윗면에서 내려다본 마지막 층",
       "setup": "x2 F U R U' R' F'",
-      "mask": ""
+      "mask": "EDGES:IIIIOOOOIIII,CORNERS:IIIIIIII,CENTERS:IIIII-"
     },
     {
       "name": "ㄱ자 모양",
@@ -64,7 +64,7 @@
       "img": "cube/oll-edge-02.svg",
       "alt": "ㄱ자 모양: 윗면에서 내려다본 마지막 층",
       "setup": "x2 f U R U' R' f'",
-      "mask": ""
+      "mask": "EDGES:IIIIOOOOIIII,CORNERS:IIIIIIII,CENTERS:IIIII-"
     }
   ],
   "oll-corner": [
@@ -74,7 +74,7 @@
       "img": "cube/oll-corner-01.svg",
       "alt": "Sune: 윗면에서 내려다본 마지막 층",
       "setup": "x2 R U2 R' U' R U' R'",
-      "mask": ""
+      "mask": "EDGES:IIIIOOOOIIII,CORNERS:IIIIOOOO,CENTERS:IIIII-"
     },
     {
       "name": "Anti-Sune",
@@ -82,7 +82,7 @@
       "img": "cube/oll-corner-02.svg",
       "alt": "Anti-Sune: 윗면에서 내려다본 마지막 층",
       "setup": "x2 R U R' U R U2 R'",
-      "mask": ""
+      "mask": "EDGES:IIIIOOOOIIII,CORNERS:IIIIOOOO,CENTERS:IIIII-"
     }
   ],
   "pll": [
