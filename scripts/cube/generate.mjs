@@ -137,7 +137,7 @@ function verify(stage, state, alg) {
 }
 
 function colorOf(stage, s) {
-  if (stage === 'f2l' || stage === 'second') return s.home[1] === 1 && stage === 'f2l' ? GREY : COLOR[s.face];
+  if (stage === 'f2l' || stage === 'second') return s.home[1] === 1 ? GREY : COLOR[s.face];
   if (stage === 'bcross') return isCenter(s) || (s.home[1] === -1 && kind(s.home) === 2) ? COLOR[s.face] : GREY;
   if (stage === 'pll-corner') return kind(s.home) === 2 && s.home[1] === 1 && s.face !== 'U' ? GREY : COLOR[s.face];
   if (stage === 'move') return COLOR[s.face];
@@ -330,7 +330,7 @@ for (const [name, set] of Object.entries(sets)) {
     // 재생기는 흰색이 위인 큐브에서 시작하므로 x2로 노랑 위·파랑 앞을 만든다.
     // 재생기는 [ ] { } 묶음과 대문자 회전을 읽지 못하므로 회전 기호만 남긴다.
     const clean = parse(c.alg).map((m) => m.face + (m.turns === 2 ? '2' : '') + (m.prime ? "'" : '')).join(' ');
-    return { name: c.name, alg: clean, img: file, alt: `${c.name}: ${describe(set.stage, state)}`, setup: isMove ? 'x2' : isLayer ? `y2 ${invert(c.alg)}` : ['x2', oriented.rot, invert(c.alg)].filter(Boolean).join(' '), mask: set.stage === 'f2l' ? F2L_MASK : '' };
+    return { name: c.name, alg: clean, img: file, alt: `${c.name}: ${describe(set.stage, state)}`, setup: isMove ? 'x2' : isLayer ? `y2 ${invert(c.alg)}` : ['x2', oriented.rot, invert(c.alg)].filter(Boolean).join(' '), mask: ['f2l', 'second'].includes(set.stage) ? F2L_MASK : '' };
   });
 }
 writeFileSync(join(outRoot, 'cube-data.json'), `${JSON.stringify(result, null, 2)}\n`);
