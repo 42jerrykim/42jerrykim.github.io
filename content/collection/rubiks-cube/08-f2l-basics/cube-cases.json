@@ -51,5 +51,37 @@
     "solve": "U' R U' R' U R U R'"
    }
   ]
+ },
+ "safe": {
+  "stage": "f2l",
+  "cases": [
+   {
+    "name": "오른쪽 면만 써서 넣기",
+    "alg": "U' R U2 R'"
+   }
+  ]
+ },
+ "whiteup": {
+  "stage": "f2l",
+  "cases": [
+   {
+    "name": "예 5 → 떨어진 페어(오른쪽으로)",
+    "alg": "R U2 R'",
+    "solve": "R U2 R' U R U' R'"
+   }
+  ]
+ },
+ "compare": {
+  "stage": "f2l",
+  "cases": [
+   {
+    "name": "직관: 꺼내고, 짝짓고, 넣기",
+    "alg": "R U2 R' F' U2 F U' R U R'"
+   },
+   {
+    "name": "공식: 같은 동작 반복",
+    "alg": "R U R' U' R U R' U' R U R'"
+   }
+  ]
  }
 }

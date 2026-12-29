@@ -68,5 +68,43 @@
       "setup": "x2 R U' R' U' R U R' U",
       "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:-----I"
     }
+  ],
+  "safe": [
+    {
+      "name": "오른쪽 면만 써서 넣기",
+      "alg": "U' R U2 R'",
+      "img": "cube/safe-01.svg",
+      "alt": "오른쪽 면만 써서 넣기: 모서리 조각은 위 뒤 오른쪽(오른쪽 흰색, 윗쪽 파랑, 뒤쪽 빨강), 에지 조각은 위 뒤(윗쪽 파랑, 뒤쪽 빨강)",
+      "setup": "x2 R U2 R' U",
+      "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:-----I"
+    }
+  ],
+  "whiteup": [
+    {
+      "name": "예 5 → 떨어진 페어(오른쪽으로)",
+      "alg": "R U2 R'",
+      "img": "cube/whiteup-01.svg",
+      "alt": "예 5 → 떨어진 페어(오른쪽으로): 모서리 조각은 위 앞 왼쪽(윗쪽 흰색, 앞쪽 파랑, 왼쪽 빨강), 에지 조각은 위 오른쪽(윗쪽 파랑, 오른쪽 빨강)",
+      "setup": "x2 R U R' U' R U2 R'",
+      "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:-----I"
+    }
+  ],
+  "compare": [
+    {
+      "name": "직관: 꺼내고, 짝짓고, 넣기",
+      "alg": "R U2 R' F' U2 F U' R U R'",
+      "img": "cube/compare-01.svg",
+      "alt": "직관: 꺼내고, 짝짓고, 넣기: 모서리 조각은 위 앞 오른쪽(윗쪽 흰색, 오른쪽 파랑, 앞쪽 빨강), 에지 조각은 앞 오른쪽(앞쪽 파랑, 오른쪽 빨강)",
+      "setup": "x2 R U' R' U F' U2 F R U2 R'",
+      "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:-----I"
+    },
+    {
+      "name": "공식: 같은 동작 반복",
+      "alg": "R U R' U' R U R' U' R U R'",
+      "img": "cube/compare-02.svg",
+      "alt": "공식: 같은 동작 반복: 모서리 조각은 위 앞 오른쪽(윗쪽 흰색, 오른쪽 파랑, 앞쪽 빨강), 에지 조각은 앞 오른쪽(앞쪽 파랑, 오른쪽 빨강)",
+      "setup": "x2 R U' R' U R U' R' U R U' R'",
+      "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:-----I"
+    }
   ]
 }
