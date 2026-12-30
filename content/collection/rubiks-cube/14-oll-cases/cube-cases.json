@@ -107,27 +107,27 @@
   "stage": "oll",
   "cases": [
    {
-    "name": "ㄱ자 1 1",
+    "name": "ㄱ자 1-1",
     "alg": "L F R' F R F2 L'"
    },
    {
-    "name": "ㄱ자 1 2",
+    "name": "ㄱ자 1-2",
     "alg": "F R' F' R U R U' R'"
    },
    {
-    "name": "ㄱ자 1 3",
+    "name": "ㄱ자 1-3",
     "alg": "R' U' R y' x' R U' R' F R U R'"
    },
    {
-    "name": "ㄱ자 1 4",
+    "name": "ㄱ자 1-4",
     "alg": "U' R U2' R' U' R U' R2 y' R' U' R U B"
    },
    {
-    "name": "ㄱ자 1 5",
+    "name": "ㄱ자 1-5",
     "alg": "F (R U R' U') (R U R' U') F'"
    },
    {
-    "name": "ㄱ자 1 6",
+    "name": "ㄱ자 1-6",
     "alg": "L F' L' F U2 L2 y' L F L' F"
    }
   ]
@@ -136,27 +136,27 @@
   "stage": "oll",
   "cases": [
    {
-    "name": "ㄱ자 2 1",
-    "alg": "U' R' U2 (R U R' U) R2\ny (R U R' U') F'"
+    "name": "ㄱ자 2-1",
+    "alg": "U' R' U2 (R U R' U) R2 y (R U R' U') F'"
    },
    {
-    "name": "ㄱ자 2 2",
+    "name": "ㄱ자 2-2",
     "alg": "r U2 R' U' R U' r'"
    },
    {
-    "name": "ㄱ자 2 3",
+    "name": "ㄱ자 2-3",
     "alg": "R' U2 l R U' R' U l' U2 R"
    },
    {
-    "name": "ㄱ자 2 4",
+    "name": "ㄱ자 2-4",
     "alg": "F' L' U' L U L' U' L U F"
    },
    {
-    "name": "ㄱ자 2 5",
+    "name": "ㄱ자 2-5",
     "alg": "R' F R' F' R2 U2 x' U' R U R'"
    },
    {
-    "name": "ㄱ자 2 6",
+    "name": "ㄱ자 2-6",
     "alg": "R' F R F' U2 R2 y R' F' R F'"
    }
   ]
@@ -165,19 +165,19 @@
   "stage": "oll",
   "cases": [
    {
-    "name": "ㄱ자 3 1",
+    "name": "ㄱ자 3-1",
     "alg": "R U R' y R' F R U' R' F' R"
    },
    {
-    "name": "ㄱ자 3 2",
+    "name": "ㄱ자 3-2",
     "alg": "L' B' L U' R' U R L' B L"
    },
    {
-    "name": "ㄱ자 3 3",
+    "name": "ㄱ자 3-3",
     "alg": "U2 r R2' U' R U' R' U2 R U' M"
    },
    {
-    "name": "ㄱ자 3 4",
+    "name": "ㄱ자 3-4",
     "alg": "x' U' R U' R2' F x (R U R' U') R B2"
    }
   ]
@@ -186,19 +186,19 @@
   "stage": "oll",
   "cases": [
    {
-    "name": "ㄱ자 4 1",
+    "name": "ㄱ자 4-1",
     "alg": "L U' y' R' U2' R' U R U' R U2 R d' L'"
    },
    {
-    "name": "ㄱ자 4 2",
+    "name": "ㄱ자 4-2",
     "alg": "U2 l' L2 U L' U L U2 L' U M"
    },
    {
-    "name": "ㄱ자 4 3",
+    "name": "ㄱ자 4-3",
     "alg": "R2' U R' B' R U' R2' U l U l'"
    },
    {
-    "name": "ㄱ자 4 4",
+    "name": "ㄱ자 4-4",
     "alg": "r' U2 (R U R' U) r"
    }
   ]

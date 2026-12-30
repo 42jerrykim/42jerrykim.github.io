@@ -19,5 +19,14 @@
     "alg": "F'"
    }
   ]
+ },
+ "example": {
+  "stage": "bcross-all",
+  "cases": [
+   {
+    "name": "흰 에지 네 개 넣기",
+    "alg": "F R' B2 L D"
+   }
+  ]
  }
 }

@@ -105,6 +105,14 @@
       "alt": "y: 맞춘 큐브에 이 회전을 적용한 모습",
       "setup": "x2",
       "mask": ""
+    },
+    {
+      "name": "z",
+      "alg": "z",
+      "img": "cube/other-06.svg",
+      "alt": "z: 맞춘 큐브에 이 회전을 적용한 모습",
+      "setup": "x2",
+      "mask": ""
     }
   ],
   "drill": [

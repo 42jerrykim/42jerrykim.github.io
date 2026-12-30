@@ -18,10 +18,10 @@
     },
     {
       "name": "점",
-      "alg": "F R U R' U' F' f R U R' U' f'",
+      "alg": "F R U R' U' F' U2 F U R U' R' F'",
       "img": "cube/cross-03.svg",
       "alt": "점: 윗면에서 내려다본 마지막 층",
-      "setup": "x2 f U R U' R' f' F U R U' R' F'",
+      "setup": "x2 F R U R' U' F' U2 F U R U' R' F'",
       "mask": "EDGES:IIIIOOOOIIII,CORNERS:IIIIIIII,CENTERS:IIIII-"
     }
   ],

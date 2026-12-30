@@ -192,26 +192,5 @@
     "alg": "(R U' R' d R' U' R) (U' R' U' R)"
    }
   ]
- },
- "left": {
-  "stage": "f2l",
-  "cases": [
-   {
-    "name": "왼쪽 1",
-    "alg": "L' U' L"
-   },
-   {
-    "name": "왼쪽 2",
-    "alg": "F U F'"
-   },
-   {
-    "name": "왼쪽 3",
-    "alg": "U F U' F'"
-   },
-   {
-    "name": "왼쪽 4",
-    "alg": "U' L' U L"
-   }
-  ]
  }
 }

@@ -58,6 +58,10 @@
    {
     "name": "y",
     "alg": "y"
+   },
+   {
+    "name": "z",
+    "alg": "z"
    }
   ]
  },
@@ -67,6 +71,26 @@
    {
     "name": "네 동작",
     "alg": "R U R' U'"
+   }
+  ]
+ },
+ "parts": {
+  "stage": "still",
+  "cases": [
+   {
+    "name": "센터",
+    "setup": "",
+    "show": "part-center"
+   },
+   {
+    "name": "에지",
+    "setup": "",
+    "show": "part-edge"
+   },
+   {
+    "name": "코너",
+    "setup": "",
+    "show": "part-corner"
    }
   ]
  }

@@ -2,6 +2,9 @@
 // 사용법: node scripts/cube/generate.mjs <페이지 번들 폴더>
 // 공식의 역순을 맞춰진 큐브에 적용해 케이스 상태를 만들고, 단계 조건에 맞는지 검사한 뒤 그린다.
 // 케이스에 solve(끝까지 맞추는 전체 순서)가 있으면 상태는 solve로 만들고, 그림 설명과 재생기는 alg만 보여 준다.
+// stage가 still인 묶음은 공식 없는 설명 그림이다. SVG만 만들고 cube-data.json에는 넣지 않으며, 본문에서 직접 넣는다.
+// stage가 walk인 묶음은 섞인 큐브를 이어서 푸는 예제다. 맞춘 큐브에 base와 start를 적용한 상태에서 카드의 alg를 차례로 실행한다.
+// after에 앞 묶음의 이름을 적으면 그 묶음이 끝난 상태에서 turn(큐브 전체 회전)을 한 뒤 이어 간다.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -126,6 +129,9 @@ function verify(stage, state, alg) {
     if (new Set(broken.map(slot)).size > 1 || broken.some((s) => s.home[0] === 0 || s.home[2] === 0)) fail('슬롯 하나 밖의 F2L이 깨짐');
   } else if (stage === 'second') {
     if (broken.some((s) => s.home[1] !== 0 || kind(s.home) !== 2) || new Set(broken.map(slot)).size !== 1) fail('목표 에지 밖의 조각이 깨짐');
+  } else if (stage === 'bcross-all') {
+    if (state.every(atHome)) fail('이미 맞춰진 상태');
+    return;
   } else if (stage === 'bcross') {
     const bottom = state.filter((s) => s.home[1] === -1 && kind(s.home) === 2 && !atHome(s));
     if (new Set(bottom.map((s) => s.home.join())).size !== 1) fail('크로스 에지 하나만 빠져 있어야 함');
@@ -137,9 +143,21 @@ function verify(stage, state, alg) {
   if (state.every(atHome)) fail('이미 맞춰진 상태');
 }
 
+// 설명 그림(still)에서 색을 보여 줄 조각. 나머지는 회색이다.
+const SHOW = {
+  all: () => true,
+  'part-center': (h) => kind(h) === 1,
+  'part-edge': (h) => kind(h) === 2,
+  'part-corner': (h) => kind(h) === 3,
+  'white-cross': (h) => kind(h) === 1 || (kind(h) === 2 && h[1] === -1),
+  'white-layer': (h) => kind(h) === 1 || h[1] === -1,
+  'two-layers': (h) => kind(h) === 1 || h[1] < 1,
+};
+
 function colorOf(stage, s) {
+  if (SHOW[stage]) return SHOW[stage](s.home) ? COLOR[s.face] : GREY;
   if (stage === 'f2l' || stage === 'second') return s.home[1] === 1 ? GREY : COLOR[s.face];
-  if (stage === 'bcross') return isCenter(s) || (s.home[1] === -1 && kind(s.home) === 2) ? COLOR[s.face] : GREY;
+  if (stage === 'bcross' || stage === 'bcross-all') return isCenter(s) || (s.home[1] === -1 && kind(s.home) === 2) ? COLOR[s.face] : GREY;
   if (stage === 'pll-corner') return kind(s.home) === 2 && s.home[1] === 1 && s.face !== 'U' ? GREY : COLOR[s.face];
   if (stage === 'move') return COLOR[s.face];
   if (TARGET[stage]) {
@@ -247,11 +265,10 @@ function arrows(state) {
 function describe(stage, state) {
   const where = (p) => [p[1] === 1 ? '위' : p[1] === -1 ? '아래' : '', p[2] === 1 ? '앞' : p[2] === -1 ? '뒤' : '', p[0] === 1 ? '오른쪽' : p[0] === -1 ? '왼쪽' : ''].filter(Boolean).join(' ');
   if (stage === 'move') return '맞춘 큐브에 이 회전을 적용한 모습';
-  if (stage === 'bcross') return '아래 십자가의 에지 하나가 빠진 상태';
-  if (stage === 'second') return '가운데 층 에지 하나를 넣기 전 상태';
-  if (stage !== 'f2l' && !TARGET[stage]) return '윗면에서 내려다본 마지막 층';
+  if (stage === 'bcross-all') return '흰 에지 네 개가 흩어진 상태';
+  if (!['f2l', 'second', 'bcross'].includes(stage) && !TARGET[stage]) return '윗면에서 내려다본 마지막 층';
   const faceName = (n) => Object.entries(NORMAL).find(([, v]) => same(v, n))[0];
-  const side = { U: '윗', D: '아랫', F: '앞', B: '뒤', R: '오른', L: '왼' };
+  const side = { U: '위', D: '아래', F: '앞', B: '뒤', R: '오른', L: '왼' };
   const piece = (home) => {
     const list = state.filter((s) => same(s.home, home));
     return `${where(list[0].p)}(${list.map((s) => `${side[faceName(s.n)]}쪽 ${KO[s.face]}`).join(', ')})`;
@@ -260,9 +277,10 @@ function describe(stage, state) {
     const { isTarget } = layerParts(stage);
     return `맞출 조각은 ${piece(state.find(isTarget).home)}`;
   }
+  if (stage !== 'f2l') return `넣을 에지는 ${piece(state.find((s) => kind(s.home) === 2 && s.home[1] === (stage === 'bcross' ? -1 : 0) && !atHome(s)).home)}`;
   const broken = state.find((s) => s.home[1] === 0 && kind(s.home) === 2 && !atHome(s)) || state.find((s) => s.home[1] === -1 && kind(s.home) === 3 && !atHome(s));
   const [x, , z] = broken ? broken.home : [1, 0, 1];
-  return `모서리 조각은 ${piece([x, -1, z])}, 에지 조각은 ${piece([x, 0, z])}`;
+  return `코너는 ${piece([x, -1, z])}, 에지는 ${piece([x, 0, z])}`;
 }
 
 // 3D 재생기의 회색 칸. 카드 그림과 같은 기준(colorOf)으로 조각마다 계산한다.
@@ -302,6 +320,46 @@ function playerMask(stage, state) {
   const orbits = Object.entries(ORBITS).map(([name, list]) => [name, list.map((key) => chars.get(pieceKey(key))).join('')]);
   if (orbits.every(([, c]) => /^-+$/.test(c))) return '';
   return orbits.map(([name, c]) => `${name}:${c}`).join(',');
+}
+
+// 예제 풀이(walk)의 단계가 끝났을 때 맞춰져 있어야 하는 조각. 센터의 위치를 기준으로 하므로 큐브를 돌려 잡아도 된다.
+const DONE = {
+  cross: (h) => kind(h) === 2 && h[1] === -1,
+  'first-layer': (h) => h[1] === -1,
+  'two-layers': (h) => h[1] < 1,
+  'yellow-cross': (h) => h[1] < 1,
+  'yellow-face': (h) => h[1] < 1,
+  corners: (h) => h[1] < 1 || kind(h) === 3,
+  solved: () => true,
+};
+
+function verifyWalk(state, check, placed, name) {
+  const goal = ROTATIONS.map((rot) => apply(solved(), rot)).find((g) => g.every((s, i) => !isCenter(s) || same(s.p, state[i].p)));
+  const fits = (test) => state.every((s, i) => !test(s.home) || (same(s.p, goal[i].p) && same(s.n, goal[i].n)));
+  const fail = (why) => { throw new Error(`[walk] ${name}: ${why}`); };
+  if (check && !DONE[check]) fail(`알 수 없는 check: ${check}`);
+  if (check && !fits(DONE[check])) fail(`${check} 상태가 아님`);
+  if (check === 'yellow-cross' || check === 'yellow-face') {
+    const up = state.every((s) => s.face !== 'U' || (check === 'yellow-cross' && kind(s.home) === 3) || s.n[1] === 1);
+    if (!up) fail('노란 칸이 위를 보지 않음');
+  }
+  for (const faces of placed) {
+    const home = [...faces].reduce((h, f) => h.map((v, i) => v + NORMAL[f][i]), [0, 0, 0]);
+    if (!fits((h) => same(h, home))) fail(`${faces} 조각이 제자리에 없음`);
+  }
+}
+
+function describeWalk(c, state) {
+  if (!c.place) return SHOW[c.show] ? '이 단계를 시작할 때의 큐브' : '윗면에서 내려다본 마지막 층';
+  const side = { U: '위', D: '아래', F: '앞', B: '뒤', R: '오른', L: '왼' };
+  const list = c.place.map((faces) => {
+    const home = [...faces].reduce((h, f) => h.map((v, i) => v + NORMAL[f][i]), [0, 0, 0]);
+    return [...faces].map((f) => {
+      const s = state.find((q) => q.face === f && same(q.home, home));
+      return `${side[Object.keys(NORMAL).find((k) => same(NORMAL[k], s.n))]}쪽 ${KO[f]}`;
+    }).join(', ');
+  });
+  return `맞출 조각은 ${list.map((v) => `(${v})`).join('와 ')}`;
 }
 
 const AUF = ['', 'U', 'U2', "U'"];
@@ -344,7 +402,33 @@ if (!outRoot) throw new Error('사용법: node scripts/cube/generate.mjs <페이
 const sets = JSON.parse(readFileSync(join(outRoot, 'cube-cases.json'), 'utf8'));
 mkdirSync(join(outRoot, 'cube'), { recursive: true });
 const result = {};
+const walks = {};
 for (const [name, set] of Object.entries(sets)) {
+  if (set.stage === 'still') {
+    set.cases.forEach((c, i) => {
+      if (!SHOW[c.show]) throw new Error(`알 수 없는 show: ${c.show}`);
+      writeFileSync(join(outRoot, `cube/${name}-${String(i + 1).padStart(2, '0')}.svg`), draw3d(c.show, apply(solved(), c.setup || '')));
+    });
+    continue;
+  }
+  if (set.stage === 'walk') {
+    const from = set.after ? walks[set.after] : { moves: [set.base, set.start].filter(Boolean).join(' '), placed: [] };
+    let moves = [from.moves, set.turn].filter(Boolean).join(' ');
+    const placed = [...from.placed];
+    result[name] = set.cases.map((c, i) => {
+      const state = apply(solved(), moves);
+      const file = `cube/${name}-${String(i + 1).padStart(2, '0')}.svg`;
+      const flat = !SHOW[c.show];
+      writeFileSync(join(outRoot, file), flat ? draw2d(c.show, state) : draw3d(c.show, state));
+      const setup = `x2 ${moves}`;
+      moves = `${moves} ${c.alg}`;
+      placed.push(...(c.finishes || c.place || []));
+      verifyWalk(apply(solved(), moves), c.check, placed, c.name);
+      return { name: c.name, alg: c.alg, img: file, alt: `${c.name}: ${describeWalk(c, state)}`, setup, mask: playerMask(c.show, state) };
+    });
+    walks[name] = { moves, placed };
+    continue;
+  }
   if (set.unique) {
     // 케이스 표: 윗면 돌리기를 무시해도 서로 다른 케이스여야 한다(중복·오타 검출).
     const seen = new Map();
@@ -360,15 +444,15 @@ for (const [name, set] of Object.entries(sets)) {
     const isLayer = Boolean(TARGET[set.stage]);
     const solve = c.solve || c.alg;
     const oriented = isMove || isLayer ? null : orient('', solve);
-    const state = isMove ? apply(solved(), c.alg) : isLayer ? firstLayerState(c.alg) : oriented.state;
-    if (isLayer) verifyLayer(set.stage, state, c.alg);
+    const state = isMove ? apply(solved(), c.alg) : isLayer ? firstLayerState(solve) : oriented.state;
+    if (isLayer) verifyLayer(set.stage, state, solve);
     else if (!isMove) verify({ 'oll-edge': 'oll', 'pll-corner': 'pll' }[set.stage] || set.stage, state, c.alg);
     const file = `cube/${name}-${String(i + 1).padStart(2, '0')}.svg`;
-    writeFileSync(join(outRoot, file), ['f2l', 'second', 'bcross'].includes(set.stage) || isMove || isLayer ? draw3d(set.stage, state) : draw2d(set.stage, state));
+    writeFileSync(join(outRoot, file), ['f2l', 'second', 'bcross', 'bcross-all'].includes(set.stage) || isMove || isLayer ? draw3d(set.stage, state) : draw2d(set.stage, state));
     // 재생기는 흰색이 위인 큐브에서 시작하므로 x2로 노랑 위·파랑 앞을 만든다.
     // 재생기는 [ ] { } 묶음과 대문자 회전을 읽지 못하므로 회전 기호만 남긴다.
     const clean = parse(c.alg).map((m) => m.face + (m.turns === 2 ? '2' : '') + (m.prime ? "'" : '')).join(' ');
-    return { name: c.name, alg: clean, img: file, alt: `${c.name}: ${describe(set.stage, state)}`, setup: isMove ? 'x2' : isLayer ? `y2 ${invert(c.alg)}` : ['x2', oriented.rot, invert(solve)].filter(Boolean).join(' '), mask: playerMask(set.stage, state) };
+    return { name: c.name, alg: clean, img: file, alt: `${c.name}: ${describe(set.stage, state)}`, setup: isMove ? 'x2' : isLayer ? `y2 ${invert(solve)}` : ['x2', oriented.rot, invert(solve)].filter(Boolean).join(' '), mask: playerMask(set.stage, state) };
   });
 }
 writeFileSync(join(outRoot, 'cube-data.json'), `${JSON.stringify(result, null, 2)}\n`);

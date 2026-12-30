@@ -20,18 +20,18 @@
   "edge": [
     {
       "name": "Ua",
-      "alg": "R2 U R U R' U' R' U' R' U R'",
+      "alg": "R U' R U R U R U' R' U' R2",
       "img": "cube/edge-01.svg",
       "alt": "Ua: 윗면에서 내려다본 마지막 층",
-      "setup": "x2 R U' R U R U R U' R' U' R2",
+      "setup": "x2 R2 U R U R' U' R' U' R' U R'",
       "mask": "EDGES:IIII----IIII,CORNERS:IIII----,CENTERS:------"
     },
     {
       "name": "Ub",
-      "alg": "R U' R U R U R U' R' U' R2",
+      "alg": "R2 U R U R' U' R' U' R' U R'",
       "img": "cube/edge-02.svg",
       "alt": "Ub: 윗면에서 내려다본 마지막 층",
-      "setup": "x2 R2 U R U R' U' R' U' R' U R'",
+      "setup": "x2 R U' R U R U R U' R' U' R2",
       "mask": "EDGES:IIII----IIII,CORNERS:IIII----,CENTERS:------"
     },
     {
