@@ -71,7 +71,7 @@
 | content/collection/cleanarchitecture/43-framework-is-detail-coupling-risk/index.md | 96.1 | 2026-07-19 | 2 | 통과 | 1.0 | 826f370 | 없음(경미: 일부 절 문단 비율 보강 여지) |
 | content/collection/cleanarchitecture/44-case-study-video-sales-system/index.md | 93.1 | 2026-07-19 | 3 | 통과 | 1.0 | a31410a | 없음(경미: 태그 1개 불일치, 문단 비율 보강 여지) |
 | content/collection/cleanarchitecture/45-missing-chapter-package-structure/index.md | 94.6 | 2026-07-19 | 2 | 통과 | 1.0 | 46af8cc | 없음(경미: L38 서술 완화 여지) |
-| content/collection/design-patterns/00-design-patterns-overview/index.md | 91 | 2026-07-19 | 4 | 통과 | 1.0 | 2bf589e | 없음 |
+| content/collection/design-patterns/00-design-patterns-overview/index.md | 92.9 | 2026-12-31 | 5 | 통과 | 1.3 | 9070755 | 없음(경미: L84 "가장 논쟁적인" 근거 없는 단정, 선택 가이드 Builder 트레이드오프 누락, 학습 목표 리드 문단·Phase 의존관계 중복 서술 여지) |
 | content/collection/design-patterns/01-design-patterns-philosophy-and-history/index.md | 93.1 | 2026-07-18 | 2 | 통과 | 1.0 | ed9695b | 없음(경미: 핵심메시지/결론 중복) |
 | content/collection/design-patterns/02-pattern-analysis-framework/index.md | 91.3 | 2026-07-19 | 4 | 통과 | 1.0 | 5f5ef4a | 없음 |
 | content/collection/design-patterns/03-oop-design-deep-understanding/index.md | 93.1 | 2026-07-18 | 2 | 통과 | 1.0 | 9db909a | 없음(경미: 핵심메시지/결론 중복) |
@@ -2054,3 +2054,4 @@
 | content/collection/OPIc/00-getting-started-opic-sentences/index.md | 100 | 2026-12-29 | 2 | 통과 | 1.3 | 9dd816d | 없음 |
 | content/collection/OPIc/01-self-introduction-and-movies/index.md | - | - | - | 미채점 | - | - | - |
 | content/post/2026/2026-12-29-static-git-dumb-http-clone-hosting/index.md | - | - | - | 미채점 | - | - | - |
+| content/post/2026/2026-12-30-dav1d-lock-free-scheduler-wakeup-policy/index.md | - | - | - | 미채점 | - | - | - |

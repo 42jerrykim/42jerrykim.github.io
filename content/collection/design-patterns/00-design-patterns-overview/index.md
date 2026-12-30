@@ -45,13 +45,9 @@ tags:
 - Guide(가이드)
 ---
 
-GoF 23개 패턴을 완전히 마스터하는 체계적인 학습 가이드입니다. 기초 철학부터 고급 응용까지 디자인 패턴의 모든 측면을 포괄하는 전문가 수준의 커리큘럼을 제공합니다.
+요구사항이 바뀔 때마다 `if` 분기가 늘어나고, 클래스 하나를 고치면 엉뚱한 곳의 테스트가 깨지는 경험은 대개 "무엇이 변하고 무엇이 변하지 않는가"를 코드 구조에 반영하지 못한 데서 온다. 디자인 패턴은 이런 반복되는 설계 문제와, 그 문제를 푼 객체 배치를 이름 붙여 정리한 어휘다. 패턴을 배우는 이유는 정답 코드를 외우기 위해서가 아니라, 변경이 어디에서 올지 예상하고 그 비용을 어느 클래스가 부담할지 근거를 가지고 결정하기 위해서다.
 
-## 프로젝트 개요
-
-이 프로젝트는 디자인 패턴에 대한 깊이 있는 이해를 통해 독자를 **교수님 수준**의 전문가로 성장시키기 위한 체계적인 블로그 시리즈입니다.
-
-총 **24편**의 글을 통해 **GoF 23개 패턴을 완전히 다루며**, 기초 철학부터 고급 응용까지 디자인 패턴의 모든 측면을 포괄합니다.
+이 시리즈는 총 24편으로 GoF 23개 패턴을 모두 다룬다. 패턴이 태어난 배경과 분석 방법에서 출발해 생성·구조·행동 패턴을 익히고, 함수형·동시성·DDD 맥락의 변형과 코드 리뷰까지 이어진다.
 
 ## 학습 목표
 
@@ -69,7 +65,7 @@ GoF 23개 패턴을 완전히 마스터하는 체계적인 학습 가이드입�
 패턴을 처음 접하는 학습자가 특히 자주 빠지는 오해 네 가지를 먼저 짚는다.
 
 - **"패턴을 안다 = 적용할 줄 안다"**: 패턴의 이름과 구조를 암기하는 것과, 실제 설계 문제 앞에서 어떤 패턴이 적절한지 판단하는 것은 서로 다른 역량이다. 이 시리즈가 이론 챕터와 별도로 실습 파일을 제공하는 이유가 여기에 있다.
-- **"패턴은 많이 쓸수록 좋은 설계다"**: GoF 저자들도 서문에서 패턴을 "신중하게 선택할 도구"로 규정했지 목표로 삼지 않았다. 불필요한 패턴 적용은 오버엔지니어링으로 이어지며, 이 문제는 22편(안티패턴과 리팩토링)에서 정면으로 다룬다.
+- **"패턴은 많이 쓸수록 좋은 설계다"**: GoF 저자들도 1장의 패턴 사용법 설명에서 패턴을 무분별하게 적용해서는 안 된다고 경고했다. 불필요한 패턴 적용은 오버엔지니어링으로 이어지며, 이 문제는 22편(안티패턴과 리팩토링)에서 정면으로 다룬다.
 - **"GoF 패턴은 모든 언어에 원문 그대로 적용된다"**: 원저의 예제는 C++·Smalltalk 기반이다. 일급 함수·클로저·덕 타이핑을 지원하는 언어에서는 Strategy·Command 같은 일부 패턴이 별도 클래스 계층 없이 함수로 대체되기도 한다. 이 언어별 차이는 18편(함수형 프로그래밍과 디자인 패턴)에서 다룬다.
 - **"안티패턴은 패턴의 반대말이다"**: 안티패턴은 애초에 나쁜 코드가 아니라, 처음엔 합리적 해법처럼 보였지만 반복 적용 시 문제를 일으키는 것으로 검증된 해법을 가리킨다. 정확한 정의는 22편에서 다시 다룬다.
 
@@ -131,9 +127,9 @@ GoF 23패턴을 모두 배운 뒤에야 의미가 있는 응용 주제들이다.
 
 ### Phase 간 의존관계
 
-여섯 개 Phase는 임의로 나눈 챕터 묶음이 아니라, 앞 Phase의 산출물이 다음 Phase의 전제 지식이 되는 단방향 의존 사슬이다. Phase 1(기초 토대)이 정의하는 분석 프레임워크와 OOP 원칙은 이후 모든 패턴 학습에서 반복 사용되는 공통 어휘이므로 가장 먼저 온다. Phase 2(생성 패턴)는 "객체를 어떻게 만들 것인가"를 다루는데, Phase 3(구조 패턴)이 다루는 "만들어진 객체를 어떻게 조합할 것인가"는 이미 생성된 객체의 존재를 전제하므로 Phase 2 없이는 성립하지 않는다. 같은 논리로 Phase 4(행동 패턴)는 조합된 구조 안에서 객체들이 어떻게 협력·통신하는지를 다루므로 Phase 3의 구조를 전제로 삼는다. Phase 5(고급 주제)와 Phase 6(실무 마스터)은 GoF 23패턴(Phase 2–4) 전체를 완주한 뒤에야 의미가 있는 응용·평가 단계다 — 패턴 조합이나 안티패턴 판단은 개별 패턴을 모르는 상태에서는 논할 대상 자체가 성립하지 않기 때문이다.
+여섯 개 Phase는 임의로 나눈 챕터 묶음이 아니라, 앞 Phase의 산출물이 다음 Phase의 전제 지식이 되는 단방향 의존 사슬이다. Phase 1(기초 토대)이 정의하는 분석 프레임워크와 OOP 원칙은 이후 모든 패턴 학습에서 반복 사용되는 공통 어휘이므로 가장 먼저 온다. Phase 2(생성 패턴)는 "객체를 어떻게 만들 것인가"를 다루는데, Phase 3(구조 패턴)이 다루는 "만들어진 객체를 어떻게 조합할 것인가"는 이미 생성된 객체의 존재를 전제하므로 Phase 2를 먼저 익히는 편이 이해하기 쉽다. 같은 논리로 Phase 4(행동 패턴)는 조합된 구조 안에서 객체들이 어떻게 협력·통신하는지를 다루므로 Phase 3의 구조를 전제로 삼는다. Phase 5(고급 주제)와 Phase 6(실무 마스터)은 GoF 23패턴(Phase 2–4) 전체를 완주한 뒤에야 의미가 있는 응용·평가 단계다 — 패턴 조합이나 안티패턴 판단은 개별 패턴을 모르는 상태에서는 논할 대상 자체가 성립하지 않기 때문이다.
 
-이 의존 관계를 건너뛰고 예컨대 Phase 4부터 시작하면, Observer·Strategy 같은 패턴의 구조는 이해하더라도 "왜 Decorator가 아니라 Strategy로 풀어야 하는가" 같은 Phase 3와의 경계 판단은 흔들린다. 아래 다이어그램은 이 선형 의존과, Phase 2–4 사이에 실제로 작동하는 인과 관계(점선)를 함께 보여준다.
+이 의존 관계를 건너뛰고 예컨대 Phase 4부터 시작하면, Observer·Strategy 같은 패턴의 구조는 이해하더라도 "왜 Decorator가 아니라 Strategy로 풀어야 하는가" 같은 Phase 3와의 경계 판단은 흔들린다. 아래 다이어그램은 이 선형 의존(실선)과, Phase 2에서 Phase 5까지 앞 단계의 결과가 다음 단계의 재료가 되는 이유(점선)를 함께 보여준다.
 
 ```mermaid
 flowchart LR
@@ -147,148 +143,21 @@ flowchart LR
     Phase4 -.->|"GoF 23패턴 완주 후 응용 확장"| Phase5
 ```
 
-## 각 글의 구성
-
-각 파일은 다음과 같은 구조로 구성되어 있습니다:
-
-- **글의 목표**: 해당 글에서 달성하고자 하는 학습 목표
-- **주요 다룰 내용**: 핵심 토픽과 세부 내용
-- **작성 가이드라인**: 톤앤매너, 구성 방식, 필수 포함 요소
-- **깊이 있는 분석 포인트**: 교수님 수준의 통찰을 위한 심화 분석
-- **실습 과제**: 실제 적용을 위한 실습 문제
-- **토론 주제**: 비판적 사고를 위한 질문들
-- **참고 자료**: 추가 학습을 위한 자료 목록
-
-## 기대 효과
-
-앞서 "학습 목표"가 검증 가능한 개별 역량을 나열했다면, 여기서는 그 역량들이 실무에서 어떤 형태로 드러나는지를 세 층위로 정리한다.
-
-### 사고의 변화
-
-Phase 1의 분석 프레임워크와 Phase 5의 패턴 조합·함수형 대안 학습을 거치면, 요구사항을 곧바로 코드로 옮기기 전에 "이 문제가 생성·구조·행동 중 어느 축에 속하는가"를 먼저 분류하는 습관이 생긴다. 이 습관은 특정 패턴 하나를 암기하는 것과 별개로, 처음 보는 문제에도 적용 가능한 일반화된 사고 절차라는 점에서 개별 패턴 지식보다 오래간다.
-
-- 문제를 패턴 관점에서 바라보는 시각
-- 설계 결정에 대한 깊은 이해와 판단력
-- 비판적이고 창조적인 설계 사고
-
-### 실무 역량
-
-Phase 2–4에서 익힌 개별 패턴 지식은 Phase 6(21–23편)에서 실제 코드 리뷰·리팩토링 절차로 전환된다. 패턴 이름을 아는 것과, 동료의 PR에서 "이 부분은 Strategy로 바꾸면 테스트가 쉬워진다"고 근거를 들어 제안하는 것은 서로 다른 역량이며, 후자가 이 시리즈가 목표로 하는 실무 역량이다.
-
-- 적절한 패턴 선택과 적용 능력
-- 레거시 코드 개선과 리팩토링 전략
-- 팀 협업과 코드 리뷰 역량
-
-### 고급 능력
-
-Phase 6의 마지막 편(24편)은 GoF 카탈로그에 없는 반복 문제를 스스로 패턴으로 명세화하는 역량을 다룬다. 이는 바로 앞 22편이 다루는 "기존 패턴을 식별하고 안티패턴을 걷어내는 능력"의 역방향 훈련에 해당하며, 패턴을 암기 대상이 아니라 사고 도구로 다루는 이 시리즈의 마지막 단계다.
-
-- 새로운 패턴 발견과 정의
-- 아키텍처 설계와 패턴 조합
-- 기술 리더십과 멘토링 능력
-
 ## 사용법
 
-이 시리즈는 처음부터 끝까지 순서대로 읽는 것을 기본으로 설계했지만, 이미 실무 경험이 있는 독자라면 아래 방식 중 자신의 상황에 맞는 진입점을 선택해도 무방하다.
-
-1. **순차적 학습**: 1편부터 24편까지 순서대로 학습
-2. **필요에 따른 선택적 학습**: 특정 패턴이나 주제만 선택하여 학습
-3. **참고 자료로 활용**: 실무에서 필요할 때 해당 패턴 글 참조
-4. **GoF 패턴 완주**: 1-16편을 통해 GoF 23개 패턴 완전 학습
-5. **실습 과제 수행**: 제공된 실습 파일을 통한 실무 역량 강화
+처음 패턴을 배우는 독자는 1편부터 순서대로 읽는 편이 좋다. 분석 프레임워크와 OOP 원칙을 건너뛰면 이후 챕터의 트레이드오프 설명이 근거 없는 주장처럼 읽히기 때문이다. 이미 클래스 설계에 익숙한 실무자는 1–3편을 훑은 뒤 당장 마주한 문제에 해당하는 패턴 편으로 바로 가도 되며, 아래 [패턴 선택 가이드](#패턴-선택-가이드)가 진입점을 고르는 데 도움이 된다. GoF 23개 패턴만 빠짐없이 정리하려면 1–16편이 범위이고, 17편 이후는 그 지식을 설계 판단에 적용하는 단계다.
 
 ## 실습 파일 제공
 
-앞서 "흔한 오해" 절에서 짚었듯 패턴을 안다는 것과 적용할 줄 안다는 것은 다른 역량이다. 그래서 15개 챕터(4–13편, 20–24편)는 이론 글과 별도로 실습 파일을 제공한다. 실습 파일은 이론 챕터가 설명한 구조를 그대로 재현하는 게 아니라, TODO로 비워진 핵심 로직을 직접 채워 넣도록 설계되어 있어 "구조를 안다"와 "구현할 수 있다" 사이의 간극을 드러낸다. 아래 목록은 생성·구조·행동·고급 주제·실무 마스터 5개 Phase 순서를 따른다.
+앞서 "흔한 오해"에서 짚었듯 패턴을 안다는 것과 적용할 줄 안다는 것은 다른 역량이다. 그래서 15개 챕터(4–13편, 20–24편)는 이론 글과 별도로 실습 글을 제공한다. 대부분은 핵심 로직을 TODO로 비워 두어 직접 채우게 하고, 브릿지·플라이웨이트(10편)와 옵저버(11편) 실습은 참조 구현을 읽은 뒤 스스로 다시 구현하는 방식이다. 이론을 읽은 직후에 풀어야 "구조를 안다"와 "구현할 수 있다" 사이의 간극이 드러난다.
 
-### 생성 패턴 실습
-- **[practice_04_factory_patterns.md](/post/design-patterns/factory-patterns-evolution-practice/)** - Factory 패턴군 실습
-  - Simple Factory, Factory Method, Abstract Factory 구현
-  - 결제 시스템과 게임 캐릭터 생성 시스템
-  - 현대적 Factory (어노테이션 기반, 함수형 스타일)
+생성 패턴 실습은 객체를 만드는 결정을 코드로 옮긴다. [팩토리 실습](/post/design-patterns/factory-patterns-evolution-practice/)에서는 결제 시스템과 게임 캐릭터 생성을, [싱글톤 실습](/post/design-patterns/singleton-controversial-pattern-practice/)에서는 구현 방식별 멀티스레드 안전성과 DI 대안을, [빌더·프로토타입 실습](/post/design-patterns/builder-prototype-deep-understanding-practice/)에서는 HTTP 클라이언트 빌더와 깊은 복사를 다룬다.
 
-- **[practice_05_singleton_pattern.md](/post/design-patterns/singleton-controversial-pattern-practice/)** - Singleton 패턴 실습
-  - 6가지 Singleton 구현 방식 비교
-  - 멀티스레드 환경 안전성 검증
-  - DI Container를 통한 현대적 대안
+구조 패턴 실습은 기존 코드를 조합하고 감싸는 문제다. [어댑터·파사드 실습](/post/design-patterns/adapter-facade-interface-philosophy-practice/)은 레거시 결제 연동과 이커머스 복잡성 숨기기, [데코레이터·컴포지트 실습](/post/design-patterns/decorator-composite-recursive-beauty-practice/)은 음료 주문과 파일 시스템 모델링, [프록시 실습](/post/design-patterns/proxy-pattern-multifaceted-practice/)은 지연 로딩·접근 제어·원격 호출·동적 프록시, [브릿지·플라이웨이트 실습](/post/design-patterns/bridge-flyweight-separation-efficiency-practice/)은 다중 플랫폼 구현 분리와 메모리 공유를 연습한다.
 
-- **[practice_06_builder_prototype.md](/post/design-patterns/builder-prototype-deep-understanding-practice/)** - Builder & Prototype 실습
-  - HTTP 클라이언트 Builder 구현
-  - 게임 캐릭터 깊은 복사 시스템
-  - 불변 객체와 Builder 조합
+행동 패턴 실습은 객체 사이의 통신과 책임을 다룬다. [옵저버 실습](/post/design-patterns/observer-event-driven-architecture-practice/)의 주식 시세·센서 알림에서는 구독 해지를 빠뜨렸을 때의 메모리 누수를, [전략·상태 실습](/post/design-patterns/strategy-state-algorithm-encapsulation-practice/)에서는 할인 정책과 자판기 상태 전이를, [커맨드·책임 연쇄 실습](/post/design-patterns/command-chain-responsibility-practice/)에서는 에디터의 Undo/Redo와 HTTP 미들웨어 체인을 구현한다.
 
-### 구조 패턴 실습
-- **[practice_07_adapter_facade.md](/post/design-patterns/adapter-facade-interface-philosophy-practice/)** - Adapter & Facade 실습
-  - 레거시 결제 시스템 통합 Adapter
-  - E-commerce 복잡성 숨기는 Facade
-  - 다양한 데이터 소스 통합
-
-- **[practice_08_decorator_composite.md](/post/design-patterns/decorator-composite-recursive-beauty-practice/)** - Decorator & Composite 실습
-  - 음료 주문 시스템 (Decorator)
-  - 파일 시스템 모델링 (Composite)
-  - GUI 컴포넌트 계층 구조
-
-- **[practice_09_proxy_pattern.md](/post/design-patterns/proxy-pattern-multifaceted-practice/)** - Proxy 패턴 실습
-  - 이미지 지연 로딩 (Virtual Proxy)
-  - 파일 접근 제어 (Protection Proxy)
-  - 원격 서비스 접근 (Remote Proxy)
-  - 동적 프록시와 AOP 구현
-
-- **[practice_10_bridge_flyweight.md](/post/design-patterns/bridge-flyweight-separation-efficiency-practice/)** - Bridge와 Flyweight 패턴 실습
-  - 다중 플랫폼 파일 시스템 구현 (Bridge)
-  - 메모리 효율적인 텍스트 렌더링 (Flyweight)
-  - 성능 비교 및 최적화 분석
-
-### 행동 패턴 실습
-- **[practice_11_observer_event_driven.md](/post/design-patterns/observer-event-driven-architecture-practice/)** - Observer 패턴 실습
-  - 주식 시세 모니터링 시스템
-  - 온도 센서 알림 시스템
-  - 메모리 누수 방지 및 성능 최적화
-
-- **[practice_12_strategy_state.md](/post/design-patterns/strategy-state-algorithm-encapsulation-practice/)** - Strategy & State 패턴 실습
-  - 할인 전략 시스템 (Strategy)
-  - 자판기 상태 관리 (State)
-  - 함수형 프로그래밍 스타일 Strategy
-
-- **[practice_13_command_chain.md](/post/design-patterns/command-chain-responsibility-practice/)** - Command & Chain of Responsibility 실습
-  - 텍스트 에디터 Undo/Redo 시스템
-  - 지원 요청 처리 체인
-  - HTTP 미들웨어 체인 구현
-
-### 고급 주제 실습
-- **[practice_20_ddd_design_patterns.md](/post/design-patterns/ddd-design-patterns-practice/)** - DDD와 디자인 패턴 실습
-  - 도서관 도메인 모델링
-  - Event Sourcing을 통한 주문 처리 시스템
-  - CQRS 패턴 구현
-
-### 실무 마스터 실습
-- **[practice_21_pattern_performance_optimization.md](/post/design-patterns/pattern-performance-optimization-practice/)** - 성능 최적화 실습
-  - JMH를 활용한 마이크로 벤치마크
-  - Object Pool과 Flyweight 메모리 최적화
-  - JIT 최적화와 패턴의 상관관계 분석
-
-- **[practice_22_antipatterns.md](/post/design-patterns/antipatterns-refactoring-practice/)** - 안티패턴 리팩토링 실습
-  - God Object 리팩토링 (단일 책임 원칙 적용)
-  - Command Pattern으로 Spaghetti Code 정리
-  - 안티패턴 자동 탐지기 구현
-
-- **[practice_23_code_review.md](/post/design-patterns/pattern-code-review-design-review-practice/)** - 패턴 기반 코드 리뷰 실습
-  - Observer 패턴 리뷰 체크리스트 작성
-  - Strategy 패턴 자동 검증 도구 구현
-  - 팀 리뷰 프로세스 개선 계획
-
-- **[practice_24_discovering_new_patterns.md](/post/design-patterns/discovering-defining-new-patterns-practice/)** - 새로운 패턴 발견 실습
-  - 분산 데이터 일관성 문제에서 패턴 발견
-  - 완전한 패턴 명세서 작성
-  - 패턴 효과성 검증 및 커뮤니티 피드백 수집
-
-### 실습 활용 가이드
-
-1. **이론 학습 후 실습**: 각 챕터를 학습한 후 해당 실습 과제 수행
-2. **단계별 구현**: TODO 주석을 따라 점진적으로 구현
-3. **성능 측정**: 제공된 벤치마크 코드로 패턴 효과 검증
-4. **코드 리뷰**: 완성된 코드를 동료와 함께 리뷰
-5. **실무 적용**: 실제 프로젝트에 학습한 패턴 적용
+고급·실무 실습은 패턴을 설계 판단에 적용한다. [DDD 실습](/post/design-patterns/ddd-design-patterns-practice/)은 도서관 도메인과 이벤트 소싱·CQRS, [성능 최적화 실습](/post/design-patterns/pattern-performance-optimization-practice/)은 JMH 벤치마크와 객체 풀, [안티패턴 리팩토링 실습](/post/design-patterns/antipatterns-refactoring-practice/)은 God Object 분해, [코드 리뷰 실습](/post/design-patterns/pattern-code-review-design-review-practice/)은 리뷰 체크리스트와 검증 도구, [패턴 발견 실습](/post/design-patterns/discovering-defining-new-patterns-practice/)은 분산 데이터 일관성 문제에서 패턴 명세서를 작성하는 과제다.
 
 ## GoF 23개 패턴 완전 커버리지
 
@@ -326,26 +195,14 @@ Phase 6의 마지막 편(24편)은 GoF 카탈로그에 없는 반복 문제를 �
 
 | 해결하려는 문제 | 추천 패턴 | 대안 패턴 | 트레이드오프 |
 |----------------|----------|----------|-------------|
-| 객체 생성 로직이 복잡함 | Factory Method | Abstract Factory, Builder | Factory Method는 새 제품군마다 서브클래스가 늘어나는 대신 OCP를 지킨다. Abstract Factory는 제품군 간 일관성을 얻지만 제품을 하나 추가할 때마다 모든 구체 팩토리를 수정해야 한다. |
+| 객체 생성 로직이 복잡함 | Factory Method | Abstract Factory, Builder | Factory Method는 새 제품마다 생성자 서브클래스가 늘어나는 대신 OCP를 지킨다. Abstract Factory는 제품군 간 일관성을 얻지만 제품을 하나 추가할 때마다 모든 구체 팩토리를 수정해야 한다. |
 | 전역적으로 하나의 인스턴스만 필요 | Singleton | 의존성 주입 컨테이너 | Singleton은 전역 접근의 편의성을 얻는 대신 테스트 시 목(mock) 교체가 어려워지고 숨은 의존성을 만든다. DI 컨테이너는 초기 설정 비용이 더 들지만 결합도를 낮추고 테스트 대체가 쉽다. |
-| 기존 클래스와 인터페이스가 맞지 않음 | Adapter | Facade, Proxy | Adapter는 기존 코드를 건드리지 않는 대신 어댑터 계층이 하나 더 늘어난다. Facade는 하위 시스템 전체를 단순화하지만 세부 기능 접근권을 일부 포기해야 한다. |
-| 객체에 기능을 동적으로 추가해야 함 | Decorator | Strategy, Proxy | Decorator는 런타임 조합의 유연성을 얻지만 데코레이터를 여러 겹 감쌀수록 호출 스택이 길어져 디버깅이 어려워진다. Strategy는 알고리즘 단위 교체에는 적합하나 책임을 겹겹이 쌓는 용도로는 부적합하다. |
+| 기존 클래스와 인터페이스가 맞지 않음 | Adapter | Facade, Proxy | Adapter는 기존 코드를 건드리지 않는 대신 어댑터 계층이 하나 더 늘어난다. Facade는 하위 시스템 전체를 단순화하지만 세부 기능 접근권을 일부 포기해야 한다. Proxy는 인터페이스를 바꾸지 않고 접근만 제어하므로 호환성 문제 자체는 풀지 못한다. |
+| 객체에 기능을 동적으로 추가해야 함 | Decorator | Strategy, Proxy | Decorator는 런타임 조합의 유연성을 얻지만 데코레이터를 여러 겹 감쌀수록 호출 스택이 길어져 디버깅이 어려워진다. Strategy는 알고리즘 단위 교체에는 적합하나 책임을 겹겹이 쌓는 용도로는 부적합하다. Proxy는 구조가 비슷하지만 목적이 접근 제어라 기능 조합에는 맞지 않는다. |
 | 상태에 따라 객체 행동이 바뀌어야 함 | State | Strategy | State는 상태 전이를 명시적 클래스로 표현해 가독성을 얻지만 상태 개수만큼 클래스가 늘어난다. Strategy는 전이 개념이 없어 구조는 가볍지만 상태 기계 자체를 표현하기엔 부적합하다. |
 | 알고리즘을 런타임에 교체해야 함 | Strategy | Template Method | Strategy는 런타임 교체 유연성을 얻는 대신 클라이언트가 어떤 전략을 주입할지 알아야 하는 책임이 생긴다. Template Method는 골격 재사용에는 유리하나 알고리즘이 상속 시점에 고정되어 런타임 교체가 불가능하다. |
 | 요청을 취소/재실행해야 함 | Command | Memento | Command는 Undo/Redo 이력 관리가 쉬워지는 대신 명령마다 실행·취소 로직을 각각 구현해야 한다. Memento는 상태 스냅샷 저장이 간단하지만 메모리 사용량이 저장 대상 상태 크기에 비례해 커진다. |
-| 복잡한 객체 구조를 순회해야 함 | Iterator | Visitor | Iterator는 순회 로직을 컬렉션에서 분리해 여러 순회 방식을 병행할 수 있지만 컬렉션 내부 구조 변경에 취약하다. Visitor는 순회 대상에 새 연산을 추가하긴 쉬우나 새 원소 타입을 추가할 때마다 모든 Visitor 구현체를 수정해야 한다. |
-| 객체 간 결합도를 낮추고 싶음 | Observer, Mediator | Event Bus | Observer는 1:N 통지에 적합하지만 통지 순서 보장이나 순환 참조 관리가 어려워질 수 있다. Mediator는 N:N 상호작용을 한 곳에서 통제하기 쉬운 대신, 중재자 자체가 비대해지면 God Object로 변질될 위험이 있다. |
+| 복잡한 객체 구조를 순회해야 함 | Iterator | Visitor | Iterator는 순회 로직을 컬렉션에서 분리해 여러 순회 방식을 병행할 수 있지만, 순회 중 컬렉션이 바뀌면 반복자가 무효화될 수 있다. Visitor는 순회 대상에 새 연산을 추가하긴 쉬우나 새 원소 타입을 추가할 때마다 모든 Visitor 구현체를 수정해야 한다. |
+| 객체 간 결합도를 낮추고 싶음 | Observer, Mediator | Event Bus | Observer는 1:N 통지에 적합하지만 통지 순서 보장이나 순환 참조 관리가 어려워질 수 있다. Mediator는 N:N 상호작용을 한 곳에서 통제하기 쉬운 대신, 중재자 자체가 비대해지면 God Object로 변질될 위험이 있다. Event Bus는 발행자와 구독자를 서로 모르게 만드는 대신 호출 흐름을 추적하기 어려워진다. |
 
-### 패턴 분류별 특성 비교
-
-| 분류 | 주요 초점 | 핵심 원칙 | 대표 패턴 |
-|------|----------|----------|----------|
-| 생성 패턴 | 객체 생성 방식 | 생성 로직의 캡슐화 | Factory Method, Builder |
-| 구조 패턴 | 클래스/객체 조합 | 인터페이스 단순화, 기능 확장 | Adapter, Decorator |
-| 행동 패턴 | 객체 간 책임 분배 | 느슨한 결합, 책임 분리 | Observer, Strategy |
-
----
-
-**"디자인 패턴을 아는 것과 디자인 패턴으로 사고하는 것은 다르다."**
-
-이 시리즈를 통해 진정한 패턴 마스터가 되어보세요!
+다음 단계로 [디자인 패턴의 철학과 역사](/post/design-patterns/design-patterns-philosophy-and-history/)부터 읽으면, 위 분류표의 패턴들이 어떤 문제의식에서 나왔는지부터 확인할 수 있다.
