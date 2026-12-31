@@ -876,7 +876,7 @@
 | content/collection/designpattern/mediator/index.md | - | - | 0 | 미채점 | - | - | - |
 | content/collection/designpattern/memento/index.md | - | - | 0 | 미채점 | - | - | - |
 | content/collection/designpattern/observer/index.md | - | - | 0 | 미채점 | - | - | - |
-| content/collection/designpattern/overview/index.md | 95.2 | 2026-07-27 | 3 | 통과 | 1.0 | c1fb2d1 | 없음(경미: 생성/행위 패턴 절 도입 문단 추가 여지, Abstraction 태그 본문 명시 약함) |
+| content/collection/designpattern/overview/index.md | 91.5 | 2027-01-01 | 4 | 통과 | 1.3 | 81a5491 | 없음(경미: 항목1 — 구조 패턴 절 "나머지 패턴은 호출을 위임" 서술이 Flyweight에 맞지 않음, Flyweight는 내재 상태 공유로 분리 서술 필요. 항목3 — 평가 기준 앞 요약 문단 없음. 항목4 — 결론 절이 앞 내용 재진술. 항목7 — Refactoring·Clean-Code·Software-Architecture 태그의 본문 근거 삭제됨, 태그 제거 필요. slug overview는 게시 URL이라 유지) |
 | content/collection/designpattern/prototype/index.md | - | - | 0 | 미채점 | - | - | - |
 | content/collection/designpattern/proxy/index.md | - | - | 0 | 미채점 | - | - | - |
 | content/collection/designpattern/singleton/index.md | - | - | 0 | 미채점 | - | - | - |
@@ -2055,3 +2055,4 @@
 | content/collection/OPIc/01-self-introduction-and-movies/index.md | - | - | - | 미채점 | - | - | - |
 | content/post/2026/2026-12-29-static-git-dumb-http-clone-hosting/index.md | - | - | - | 미채점 | - | - | - |
 | content/post/2026/2026-12-30-dav1d-lock-free-scheduler-wakeup-policy/index.md | - | - | - | 미채점 | - | - | - |
+| content/post/2026/2026-12-31-morris-worm-original-source-reinfection-myth/index.md | - | - | - | 미채점 | - | - | - |
