@@ -884,7 +884,7 @@
 | content/collection/designpattern/strategy/index.md | - | - | 0 | 미채점 | - | - | - |
 | content/collection/designpattern/templete_method/index.md | - | - | 0 | 미채점 | - | - | - |
 | content/collection/designpattern/vistor/index.md | - | - | 0 | 미채점 | - | - | - |
-| content/collection/llm-from-scratch/00-introduction/index.md | 100 | 2026-07-29 | 3 | 통과 | 1.0 | f82b2ba | 없음(1차 치명결함이었던 "13개 챕터 vs 실제 12개 챕터 표" 불일치를 12개로 정정, 2차 지적된 데이터 큐레이션·평가 방법론 범위 제외를 본문에 명시해 해소) |
+| content/collection/llm-from-scratch/00-introduction/index.md | 98.5 | 2027-01-02 | 4 | 통과 | 1.3 | ae2a403 | 없음(경미: 항목7=85 lastmod 미갱신 — 게시 승인 시 사람이 갱신. 채점 밖: 컬렉션 _index.md description의 "사전학습부터"·"실습 노트북 연계" 서술이 00장과 어긋남) |
 | content/collection/llm-from-scratch/01-ai-math-foundations/index.md | - | - | 0 | 미채점 | - | - | - |
 | content/collection/llm-from-scratch/02-neural-network-training/index.md | - | - | 0 | 미채점 | - | - | - |
 | content/collection/llm-from-scratch/03-rnn-to-transformer/index.md | - | - | 0 | 미채점 | - | - | - |
@@ -2056,3 +2056,4 @@
 | content/post/2026/2026-12-29-static-git-dumb-http-clone-hosting/index.md | - | - | - | 미채점 | - | - | - |
 | content/post/2026/2026-12-30-dav1d-lock-free-scheduler-wakeup-policy/index.md | - | - | - | 미채점 | - | - | - |
 | content/post/2026/2026-12-31-morris-worm-original-source-reinfection-myth/index.md | - | - | - | 미채점 | - | - | - |
+| content/post/2027/2027-01-01-public-domain-day-2027-us-korea-term-differences/index.md | - | - | - | 미채점 | - | - | - |
