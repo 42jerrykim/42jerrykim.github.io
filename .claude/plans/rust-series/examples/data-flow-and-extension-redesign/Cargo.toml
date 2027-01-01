@@ -1,0 +1,9 @@
+[package]
+name = "data-flow-and-extension-redesign"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "data-flow-and-extension-redesign"
+path = "redesign.rs"

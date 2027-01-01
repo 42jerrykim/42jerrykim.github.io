@@ -1,0 +1,7 @@
+sub 1000 2000 5 Hello
+sub 1500 2500 200 a long line that is longer than sixty four bytes so the copy stops at the text buffer size
+sub 2000 3000 20 Hi
+sub 3000 4000 2 OK
+sub 5000 4000 2 OK
+sub 6000 7000 2 OK
+sub 7000 8000 abc OK

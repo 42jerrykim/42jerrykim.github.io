@@ -1,0 +1,54 @@
+=== run 1 exit=0
+> set 50
+amp 50
+osd 50
+.
+> mute
+amp 0
+osd 50 muted
+.
+> unmute
+amp 50
+osd 50
+.
+> night on
+amp 50
+amp 30
+osd 30
+osd 30
+.
+> set 80
+amp 80
+amp 30
+osd 30
+osd 30
+.
+> set 20
+amp 20
+osd 20
+.
+> night off
+amp 20
+osd 20
+.
+> set 80
+amp 80
+osd 80
+.
+> set abc
+error bad-number
+.
+> set
+error bad-number
+.
+> set 150
+amp 150
+osd 150
+.
+> set -5
+amp -5
+osd -5
+.
+> status
+status -5 0 0 0
+.

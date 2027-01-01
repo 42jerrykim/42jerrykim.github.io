@@ -1,0 +1,13 @@
+set 50
+mute
+unmute
+night on
+set 80
+set 20
+night off
+set 80
+set abc
+set
+set 150
+set -5
+status

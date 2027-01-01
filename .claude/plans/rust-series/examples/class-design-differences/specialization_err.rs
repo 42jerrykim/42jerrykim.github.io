@@ -1,0 +1,2 @@
+#![feature(specialization)]
+fn main() {}

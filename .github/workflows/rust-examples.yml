@@ -1,0 +1,73 @@
+# Rust 시리즈 예제의 기본 CI(초안). 무거운 계층(커널·QEMU·JVM·GStreamer)은 별도 워크플로로 둔다.
+# 계획: .claude/plans/rust-series/ci-verification-plan.md "CI 운영 전략"
+name: rust-examples
+
+on:
+  pull_request:
+    paths:
+      - '.claude/plans/rust-series/examples/**'
+      - '.github/workflows/rust-examples.yml'
+  push:
+    branches: [main]
+    paths:
+      - '.claude/plans/rust-series/examples/**'
+      - '.github/workflows/rust-examples.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rust-examples-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rust:
+    name: fmt · clippy · test · 11·12편 차분 비교
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: .claude/plans/rust-series/examples
+    steps:
+      - uses: actions/checkout@v5
+      - name: 툴체인 설치(rust-toolchain.toml)
+        run: |
+          rustup toolchain install
+          rustc --version
+          g++ --version | head -1
+      - name: 서식
+        run: cargo fmt --all --check
+      - name: 린트
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: 단위 시험
+        run: cargo test --workspace
+      - name: 원본(C++)과 재설계(Rust) 차분 비교
+        shell: pwsh
+        run: ./compare.ps1
+      - name: C++/Rust 설계 차이 재현(컴파일 실패해야 하는 예제 확인)
+        shell: pwsh
+        run: ./class-design-differences/run.ps1
+
+  legacy-mediad:
+    name: legacy-mediad 원본 빌드 · 오라클
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: .claude/plans/rust-series/examples/legacy-mediad
+    steps:
+      - uses: actions/checkout@v5
+      - name: 빌드
+        run: sh build.sh build
+      - name: 골든 출력과 비교(오라클)
+        run: python3 tools/oracle.py build/legacy-mediad
+      - name: 클라이언트 라이브러리(C ABI) 연결 확인
+        run: ./build/client_demo
+      - name: 소켓 모드 연기 시험
+        run: python3 tools/socket_smoke.py build/legacy-mediad
+      - name: ASan·UBSan으로 같은 사례 실행
+        env:
+          # 채널 삭제 때 메모리를 반납하지 않는 것은 의도한 결함이라 누수 검사는 끈다.
+          ASAN_OPTIONS: detect_leaks=0
+        run: |
+          SANITIZE=1 sh build.sh build-san
+          python3 tools/oracle.py build-san/legacy-mediad
