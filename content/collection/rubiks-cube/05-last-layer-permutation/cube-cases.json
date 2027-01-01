@@ -1,0 +1,176 @@
+{
+ "corner": {
+  "stage": "pll-corner",
+  "cases": [
+   {
+    "name": "코너 3개 돌리기",
+    "alg": "R' F R' B2 R F' R' B2 R2"
+   }
+  ]
+ },
+ "edge": {
+  "stage": "pll",
+  "cases": [
+   {
+    "name": "앞 에지가 왼쪽으로 (시계 방향)",
+    "alg": "R2 U R U R' U' R' U' R' U R'"
+   },
+   {
+    "name": "앞 에지가 오른쪽으로 (반시계 방향)",
+    "alg": "R U' R U R U R U' R' U' R2"
+   }
+  ]
+ },
+ "scramble": {
+  "stage": "still",
+  "cases": [
+   {
+    "name": "섞은 상태",
+    "setup": "z2 F L' D F' L2 D F B R' U' B R",
+    "show": "all"
+   }
+  ]
+ },
+ "excross": {
+  "stage": "walk",
+  "base": "z2",
+  "start": "F L' D F' L2 D F B R' U' B R",
+  "cases": [
+   {
+    "name": "1. 흰색-파랑 에지",
+    "alg": "F'",
+    "show": "white-cross",
+    "place": [
+     "DF"
+    ]
+   },
+   {
+    "name": "2. 흰색-초록 에지",
+    "alg": "y2 F2",
+    "show": "white-cross",
+    "place": [
+     "DB"
+    ]
+   },
+   {
+    "name": "3. 흰색-빨강 에지 내리기",
+    "alg": "R' D' R",
+    "show": "white-cross",
+    "place": [
+     "DR"
+    ],
+    "finishes": []
+   },
+   {
+    "name": "4. 흰색-빨강 에지",
+    "alg": "y D D R F' R'",
+    "show": "white-cross",
+    "place": [
+     "DR"
+    ],
+    "check": "cross"
+   }
+  ]
+ },
+ "excorner": {
+  "stage": "walk",
+  "after": "excross",
+  "cases": [
+   {
+    "name": "5. 흰색-주황-초록 코너",
+    "alg": "y2 R' D' R D",
+    "show": "white-layer",
+    "place": [
+     "DLB"
+    ]
+   },
+   {
+    "name": "6. 흰색-파랑-빨강 코너",
+    "alg": "y2 R' D' R D",
+    "show": "white-layer",
+    "place": [
+     "DFR"
+    ]
+   },
+   {
+    "name": "7. 흰색-파랑-주황 코너",
+    "alg": "y R' D' R D",
+    "show": "white-layer",
+    "place": [
+     "DFL"
+    ]
+   },
+   {
+    "name": "8. 흰색-초록-빨강 코너",
+    "alg": "y2 R' D' R D R' D' R D R' D' R D",
+    "show": "white-layer",
+    "place": [
+     "DBR"
+    ],
+    "check": "first-layer"
+   }
+  ]
+ },
+ "exsecond": {
+  "stage": "walk",
+  "after": "excorner",
+  "turn": "z2",
+  "cases": [
+   {
+    "name": "9. 빨강-파랑 에지",
+    "alg": "y' U' L' U L U F U' F'",
+    "show": "two-layers",
+    "place": [
+     "FR"
+    ]
+   },
+   {
+    "name": "10. 초록-빨강 에지",
+    "alg": "U2 y U' L' U L U F U' F'",
+    "show": "two-layers",
+    "place": [
+     "BR"
+    ]
+   },
+   {
+    "name": "11. 주황-초록 에지",
+    "alg": "U2 U R U' R' U' F' U F",
+    "show": "two-layers",
+    "place": [
+     "BL"
+    ],
+    "check": "two-layers"
+   }
+  ]
+ },
+ "exlast": {
+  "stage": "walk",
+  "after": "exsecond",
+  "cases": [
+   {
+    "name": "12. 노란 십자가",
+    "alg": "F U R U' R' F'",
+    "show": "oll-edge",
+    "check": "yellow-cross"
+   },
+   {
+    "name": "13. 노란 면",
+    "alg": "R U R' U R U2 R'",
+    "show": "oll",
+    "check": "yellow-face"
+   },
+   {
+    "name": "14. 코너 자리",
+    "alg": "y' R' F R' B2 R F' R' B2 R2",
+    "show": "all-flat",
+    "check": "corners"
+   },
+   {
+    "name": "15. 에지 자리",
+    "alg": "y R2 U R U R' U' R' U' R' U R'",
+    "show": "all-flat",
+    "check": "solved"
+   }
+  ]
+ }
+}

@@ -1,0 +1,90 @@
+{
+  "cross": [
+    {
+      "name": "일자",
+      "alg": "F R U R' U' F'",
+      "img": "cube/cross-01.svg",
+      "alt": "일자: 윗면에서 내려다본 마지막 층",
+      "setup": "x2 F U R U' R' F'",
+      "mask": "EDGES:IIIIOOOOIIII,CORNERS:IIIIIIII,CENTERS:IIIII-"
+    },
+    {
+      "name": "ㄱ자",
+      "alg": "F U R U' R' F'",
+      "img": "cube/cross-02.svg",
+      "alt": "ㄱ자: 윗면에서 내려다본 마지막 층",
+      "setup": "x2 F R U R' U' F'",
+      "mask": "EDGES:IIIIOOOOIIII,CORNERS:IIIIIIII,CENTERS:IIIII-"
+    },
+    {
+      "name": "점",
+      "alg": "F R U R' U' F' U2 F U R U' R' F'",
+      "img": "cube/cross-03.svg",
+      "alt": "점: 윗면에서 내려다본 마지막 층",
+      "setup": "x2 F R U R' U' F' U2 F U R U' R' F'",
+      "mask": "EDGES:IIIIOOOOIIII,CORNERS:IIIIIIII,CENTERS:IIIII-"
+    }
+  ],
+  "once": [
+    {
+      "name": "① 노란 코너 1개: 물고기 → 완성",
+      "alg": "R U R' U R U2 R'",
+      "img": "cube/once-01.svg",
+      "alt": "① 노란 코너 1개: 물고기 → 완성: 윗면에서 내려다본 마지막 층",
+      "setup": "x2 R U2 R' U' R U' R'",
+      "mask": "EDGES:IIIIOOOOIIII,CORNERS:IIIIOOOO,CENTERS:IIIII-"
+    }
+  ],
+  "twice": [
+    {
+      "name": "② 노란 코너 1개: 반대 물고기 → ①",
+      "alg": "R U R' U R U2 R'",
+      "img": "cube/twice-01.svg",
+      "alt": "② 노란 코너 1개: 반대 물고기 → ①: 윗면에서 내려다본 마지막 층",
+      "setup": "x2 R U2 R' U' R U' R' U2 R U2 R' U' R U' R'",
+      "mask": "EDGES:IIIIOOOOIIII,CORNERS:IIIIOOOO,CENTERS:IIIII-"
+    },
+    {
+      "name": "③ 노란 코너 0개: 양옆에 두 칸씩 → ①",
+      "alg": "R U R' U R U2 R'",
+      "img": "cube/twice-02.svg",
+      "alt": "③ 노란 코너 0개: 양옆에 두 칸씩 → ①: 윗면에서 내려다본 마지막 층",
+      "setup": "x2 R U2 R' U' R U' R' R U2 R' U' R U' R'",
+      "mask": "EDGES:IIIIOOOOIIII,CORNERS:IIIIOOOO,CENTERS:IIIII-"
+    },
+    {
+      "name": "④ 노란 코너 0개: 왼쪽에만 두 칸 → ①",
+      "alg": "R U R' U R U2 R'",
+      "img": "cube/twice-03.svg",
+      "alt": "④ 노란 코너 0개: 왼쪽에만 두 칸 → ①: 윗면에서 내려다본 마지막 층",
+      "setup": "x2 R U2 R' U' R U' R' U R U2 R' U' R U' R'",
+      "mask": "EDGES:IIIIOOOOIIII,CORNERS:IIIIOOOO,CENTERS:IIIII-"
+    }
+  ],
+  "thrice": [
+    {
+      "name": "⑤ 노란 코너 2개: 대각선 → ②",
+      "alg": "R U R' U R U2 R'",
+      "img": "cube/thrice-01.svg",
+      "alt": "⑤ 노란 코너 2개: 대각선 → ②: 윗면에서 내려다본 마지막 층",
+      "setup": "x2 R U2 R' U' R U' R' U2 R U2 R' U' R U' R' R U2 R' U' R U' R'",
+      "mask": "EDGES:IIIIOOOOIIII,CORNERS:IIIIOOOO,CENTERS:IIIII-"
+    },
+    {
+      "name": "⑥ 노란 코너 2개: 앞에 노랑 두 칸 → ②",
+      "alg": "R U R' U R U2 R'",
+      "img": "cube/thrice-02.svg",
+      "alt": "⑥ 노란 코너 2개: 앞에 노랑 두 칸 → ②: 윗면에서 내려다본 마지막 층",
+      "setup": "x2 R U2 R' U' R U' R' U2 R U2 R' U' R U' R' U R U2 R' U' R U' R'",
+      "mask": "EDGES:IIIIOOOOIIII,CORNERS:IIIIOOOO,CENTERS:IIIII-"
+    },
+    {
+      "name": "⑦ 노란 코너 2개: 앞뒤에 노랑 한 칸씩 → ②",
+      "alg": "R U R' U R U2 R'",
+      "img": "cube/thrice-03.svg",
+      "alt": "⑦ 노란 코너 2개: 앞뒤에 노랑 한 칸씩 → ②: 윗면에서 내려다본 마지막 층",
+      "setup": "x2 R U2 R' U' R U' R' U2 R U2 R' U' R U' R' U' R U2 R' U' R U' R'",
+      "mask": "EDGES:IIIIOOOOIIII,CORNERS:IIIIOOOO,CENTERS:IIIII-"
+    }
+  ]
+}

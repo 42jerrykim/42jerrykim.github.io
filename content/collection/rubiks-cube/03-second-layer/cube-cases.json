@@ -1,0 +1,40 @@
+{
+ "right": {
+  "stage": "second",
+  "cases": [
+   {
+    "name": "오른쪽으로 넣기",
+    "alg": "U R U' R' U' F' U F"
+   }
+  ]
+ },
+ "left": {
+  "stage": "second",
+  "cases": [
+   {
+    "name": "왼쪽으로 넣기",
+    "alg": "U' L' U L U F U' F'"
+   }
+  ]
+ },
+ "stuck": {
+  "stage": "second",
+  "cases": [
+   {
+    "name": "뒤집힌 에지 → 위층으로 빼기",
+    "alg": "U R U' R' U' F' U F",
+    "solve": "U R U' R' U' F' U F U' R U' R' U' F' U F"
+   }
+  ]
+ },
+ "result": {
+  "stage": "still",
+  "cases": [
+   {
+    "name": "두 층 완성",
+    "setup": "",
+    "show": "two-layers"
+   }
+  ]
+ }
+}

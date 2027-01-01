@@ -1,0 +1,53 @@
+{
+ "edge": {
+  "stage": "oll-edge",
+  "cases": [
+   {
+    "name": "일자",
+    "alg": "F R U R' U' F'"
+   },
+   {
+    "name": "ㄱ자",
+    "alg": "F U R U' R' F'"
+   },
+   {
+    "name": "점",
+    "alg": "F R U R' U' F' f R U R' U' f'"
+   }
+  ]
+ },
+ "corner": {
+  "stage": "oll",
+  "unique": "oll",
+  "cases": [
+   {
+    "name": "Sune",
+    "alg": "R U R' U R U2 R'"
+   },
+   {
+    "name": "Antisune",
+    "alg": "R U2 R' U' R U' R'"
+   },
+   {
+    "name": "H",
+    "alg": "R U R' U R U' R' U R U2 R'"
+   },
+   {
+    "name": "Pi",
+    "alg": "R U2 R2 U' R2 U' R2 U2 R"
+   },
+   {
+    "name": "Headlights",
+    "alg": "R2 D R' U2 R D' R' U2 R'"
+   },
+   {
+    "name": "T",
+    "alg": "r U R' U' r' F R F'"
+   },
+   {
+    "name": "Bowtie",
+    "alg": "F' r U R' U' r' F R"
+   }
+  ]
+ }
+}

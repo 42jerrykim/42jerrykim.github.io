@@ -1,0 +1,97 @@
+{
+ "face": {
+  "stage": "move",
+  "cases": [
+   {
+    "name": "R",
+    "alg": "R"
+   },
+   {
+    "name": "R'",
+    "alg": "R'"
+   },
+   {
+    "name": "U",
+    "alg": "U"
+   },
+   {
+    "name": "U'",
+    "alg": "U'"
+   },
+   {
+    "name": "F",
+    "alg": "F"
+   },
+   {
+    "name": "L",
+    "alg": "L"
+   },
+   {
+    "name": "D",
+    "alg": "D"
+   },
+   {
+    "name": "B",
+    "alg": "B"
+   }
+  ]
+ },
+ "other": {
+  "stage": "move",
+  "cases": [
+   {
+    "name": "R2",
+    "alg": "R2"
+   },
+   {
+    "name": "r",
+    "alg": "r"
+   },
+   {
+    "name": "M",
+    "alg": "M"
+   },
+   {
+    "name": "x",
+    "alg": "x"
+   },
+   {
+    "name": "y",
+    "alg": "y"
+   },
+   {
+    "name": "z",
+    "alg": "z"
+   }
+  ]
+ },
+ "drill": {
+  "stage": "move",
+  "cases": [
+   {
+    "name": "네 동작",
+    "alg": "R U R' U'"
+   }
+  ]
+ },
+ "parts": {
+  "stage": "still",
+  "cases": [
+   {
+    "name": "센터",
+    "setup": "",
+    "show": "part-center"
+   },
+   {
+    "name": "에지",
+    "setup": "",
+    "show": "part-edge"
+   },
+   {
+    "name": "코너",
+    "setup": "",
+    "show": "part-corner"
+   }
+  ]
+ }
+}

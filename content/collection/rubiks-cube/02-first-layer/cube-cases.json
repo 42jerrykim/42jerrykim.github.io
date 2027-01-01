@@ -1,0 +1,94 @@
+{
+ "result": {
+  "stage": "still",
+  "cases": [
+   {
+    "name": "맞는 십자가",
+    "setup": "z2",
+    "show": "white-cross"
+   },
+   {
+    "name": "옆 색이 틀린 십자가",
+    "setup": "z2 R U R' F' R U R' U' R' F R2 U' R'",
+    "show": "white-cross"
+   },
+   {
+    "name": "완성한 첫 번째 층",
+    "setup": "z2",
+    "show": "white-layer"
+   }
+  ]
+ },
+ "bottom": {
+  "stage": "cross",
+  "cases": [
+   {
+    "name": "흰색이 바닥",
+    "alg": "F2"
+   },
+   {
+    "name": "흰색이 앞",
+    "alg": "D R F' R'"
+   }
+  ]
+ },
+ "down": {
+  "stage": "cross",
+  "cases": [
+   {
+    "name": "가운데 층 → 아래로 내리기",
+    "alg": "R' D' R",
+    "solve": "R' D' R D R F' R'"
+   },
+   {
+    "name": "위층 → 아래로 내리기",
+    "alg": "F2",
+    "solve": "F2 D R F' R'"
+   }
+  ]
+ },
+ "short": {
+  "stage": "cross",
+  "cases": [
+   {
+    "name": "앞 오른쪽, 흰색이 오른쪽",
+    "alg": "F'"
+   },
+   {
+    "name": "앞 왼쪽, 흰색이 왼쪽",
+    "alg": "F"
+   },
+   {
+    "name": "앞 오른쪽, 흰색이 앞",
+    "alg": "U' R U"
+   }
+  ]
+ },
+ "corner": {
+  "stage": "corner",
+  "cases": [
+   {
+    "name": "흰색이 오른쪽 (1번)",
+    "alg": "R' D' R D"
+   },
+   {
+    "name": "흰색이 바닥 (3번)",
+    "alg": "R' D' R D R' D' R D R' D' R D"
+   },
+   {
+    "name": "흰색이 앞 (5번)",
+    "alg": "R' D' R D R' D' R D R' D' R D R' D' R D R' D' R D"
+   }
+  ]
+ },
+ "cornerout": {
+  "stage": "corner",
+  "cases": [
+   {
+    "name": "위층에서 비틀린 코너 → 아래로 빼기",
+    "alg": "R' D' R D",
+    "solve": "R' D' R D R' D' R D"
+   }
+  ]
+ }
+}

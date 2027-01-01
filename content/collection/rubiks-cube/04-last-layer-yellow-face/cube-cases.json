@@ -1,0 +1,72 @@
+{
+ "cross": {
+  "stage": "oll-edge",
+  "cases": [
+   {
+    "name": "일자",
+    "alg": "F R U R' U' F'"
+   },
+   {
+    "name": "ㄱ자",
+    "alg": "F U R U' R' F'"
+   },
+   {
+    "name": "점",
+    "alg": "F R U R' U' F' U2 F U R U' R' F'"
+   }
+  ]
+ },
+ "once": {
+  "stage": "oll",
+  "unique": "oll",
+  "cases": [
+   {
+    "name": "① 노란 코너 1개: 물고기 → 완성",
+    "alg": "R U R' U R U2 R'",
+    "solve": "R U R' U R U2 R'"
+   }
+  ]
+ },
+ "twice": {
+  "stage": "oll",
+  "unique": "oll",
+  "cases": [
+   {
+    "name": "② 노란 코너 1개: 반대 물고기 → ①",
+    "alg": "R U R' U R U2 R'",
+    "solve": "R U R' U R U2 R' U2 R U R' U R U2 R'"
+   },
+   {
+    "name": "③ 노란 코너 0개: 양옆에 두 칸씩 → ①",
+    "alg": "R U R' U R U2 R'",
+    "solve": "R U R' U R U2 R' R U R' U R U2 R'"
+   },
+   {
+    "name": "④ 노란 코너 0개: 왼쪽에만 두 칸 → ①",
+    "alg": "R U R' U R U2 R'",
+    "solve": "R U R' U R U2 R' U' R U R' U R U2 R'"
+   }
+  ]
+ },
+ "thrice": {
+  "stage": "oll",
+  "unique": "oll",
+  "cases": [
+   {
+    "name": "⑤ 노란 코너 2개: 대각선 → ②",
+    "alg": "R U R' U R U2 R'",
+    "solve": "R U R' U R U2 R' R U R' U R U2 R' U2 R U R' U R U2 R'"
+   },
+   {
+    "name": "⑥ 노란 코너 2개: 앞에 노랑 두 칸 → ②",
+    "alg": "R U R' U R U2 R'",
+    "solve": "R U R' U R U2 R' U' R U R' U R U2 R' U2 R U R' U R U2 R'"
+   },
+   {
+    "name": "⑦ 노란 코너 2개: 앞뒤에 노랑 한 칸씩 → ②",
+    "alg": "R U R' U R U2 R'",
+    "solve": "R U R' U R U2 R' U R U R' U R U2 R' U2 R U R' U R U2 R'"
+   }
+  ]
+ }
+}

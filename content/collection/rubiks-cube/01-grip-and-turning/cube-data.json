@@ -1,0 +1,90 @@
+{
+  "trigger": [
+    {
+      "name": "묶음 1",
+      "alg": "R U R' U'",
+      "img": "cube/trigger-01.svg",
+      "alt": "묶음 1: 맞춘 큐브에 이 회전을 적용한 모습",
+      "setup": "x2",
+      "mask": ""
+    },
+    {
+      "name": "묶음 2",
+      "alg": "R' F R F'",
+      "img": "cube/trigger-02.svg",
+      "alt": "묶음 2: 맞춘 큐브에 이 회전을 적용한 모습",
+      "setup": "x2",
+      "mask": ""
+    }
+  ],
+  "r": [
+    {
+      "name": "R",
+      "alg": "R",
+      "img": "cube/r-01.svg",
+      "alt": "R: 맞춘 큐브에 이 회전을 적용한 모습",
+      "setup": "x2",
+      "mask": ""
+    },
+    {
+      "name": "R'",
+      "alg": "R'",
+      "img": "cube/r-02.svg",
+      "alt": "R': 맞춘 큐브에 이 회전을 적용한 모습",
+      "setup": "x2",
+      "mask": ""
+    }
+  ],
+  "u": [
+    {
+      "name": "U",
+      "alg": "U",
+      "img": "cube/u-01.svg",
+      "alt": "U: 맞춘 큐브에 이 회전을 적용한 모습",
+      "setup": "x2",
+      "mask": ""
+    },
+    {
+      "name": "U'",
+      "alg": "U'",
+      "img": "cube/u-02.svg",
+      "alt": "U': 맞춘 큐브에 이 회전을 적용한 모습",
+      "setup": "x2",
+      "mask": ""
+    }
+  ],
+  "df": [
+    {
+      "name": "F",
+      "alg": "F",
+      "img": "cube/df-01.svg",
+      "alt": "F: 맞춘 큐브에 이 회전을 적용한 모습",
+      "setup": "x2",
+      "mask": ""
+    },
+    {
+      "name": "F'",
+      "alg": "F'",
+      "img": "cube/df-02.svg",
+      "alt": "F': 맞춘 큐브에 이 회전을 적용한 모습",
+      "setup": "x2",
+      "mask": ""
+    },
+    {
+      "name": "D",
+      "alg": "D",
+      "img": "cube/df-03.svg",
+      "alt": "D: 맞춘 큐브에 이 회전을 적용한 모습",
+      "setup": "x2",
+      "mask": ""
+    },
+    {
+      "name": "D'",
+      "alg": "D'",
+      "img": "cube/df-04.svg",
+      "alt": "D': 맞춘 큐브에 이 회전을 적용한 모습",
+      "setup": "x2",
+      "mask": ""
+    }
+  ]
+}

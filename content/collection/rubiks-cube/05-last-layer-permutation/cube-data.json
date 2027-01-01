@@ -1,0 +1,158 @@
+{
+  "corner": [
+    {
+      "name": "코너 3개 돌리기",
+      "alg": "R' F R' B2 R F' R' B2 R2",
+      "img": "cube/corner-01.svg",
+      "alt": "코너 3개 돌리기: 윗면에서 내려다본 마지막 층",
+      "setup": "x2 R2 B2 R F R' B2 R F' R",
+      "mask": "EDGES:IIIIOOOOIIII,CORNERS:IIII----,CENTERS:------"
+    }
+  ],
+  "edge": [
+    {
+      "name": "앞 에지가 왼쪽으로 (시계 방향)",
+      "alg": "R2 U R U R' U' R' U' R' U R'",
+      "img": "cube/edge-01.svg",
+      "alt": "앞 에지가 왼쪽으로 (시계 방향): 윗면에서 내려다본 마지막 층",
+      "setup": "x2 R U' R U R U R U' R' U' R2",
+      "mask": "EDGES:IIII----IIII,CORNERS:IIII----,CENTERS:------"
+    },
+    {
+      "name": "앞 에지가 오른쪽으로 (반시계 방향)",
+      "alg": "R U' R U R U R U' R' U' R2",
+      "img": "cube/edge-02.svg",
+      "alt": "앞 에지가 오른쪽으로 (반시계 방향): 윗면에서 내려다본 마지막 층",
+      "setup": "x2 R2 U R U R' U' R' U' R' U R'",
+      "mask": "EDGES:IIII----IIII,CORNERS:IIII----,CENTERS:------"
+    }
+  ],
+  "excross": [
+    {
+      "name": "1. 흰색-파랑 에지",
+      "alg": "F'",
+      "img": "cube/excross-01.svg",
+      "alt": "1. 흰색-파랑 에지: 맞출 조각은 (오른쪽 흰색, 앞쪽 파랑)",
+      "setup": "x2 z2 F L' D F' L2 D F B R' U' B R",
+      "mask": "EDGES:----IIIIIIII,CORNERS:IIIIIIII,CENTERS:------"
+    },
+    {
+      "name": "2. 흰색-초록 에지",
+      "alg": "y2 F2",
+      "img": "cube/excross-02.svg",
+      "alt": "2. 흰색-초록 에지: 맞출 조각은 (아래쪽 흰색, 뒤쪽 초록)",
+      "setup": "x2 z2 F L' D F' L2 D F B R' U' B R F'",
+      "mask": "EDGES:----IIIIIIII,CORNERS:IIIIIIII,CENTERS:------"
+    },
+    {
+      "name": "3. 흰색-빨강 에지 내리기",
+      "alg": "R' D' R",
+      "img": "cube/excross-03.svg",
+      "alt": "3. 흰색-빨강 에지 내리기: 맞출 조각은 (오른쪽 흰색, 앞쪽 빨강)",
+      "setup": "x2 z2 F L' D F' L2 D F B R' U' B R F' y2 F2",
+      "mask": "EDGES:----IIIIIIII,CORNERS:IIIIIIII,CENTERS:------"
+    },
+    {
+      "name": "4. 흰색-빨강 에지",
+      "alg": "y D D R F' R'",
+      "img": "cube/excross-04.svg",
+      "alt": "4. 흰색-빨강 에지: 맞출 조각은 (앞쪽 흰색, 아래쪽 빨강)",
+      "setup": "x2 z2 F L' D F' L2 D F B R' U' B R F' y2 F2 R' D' R",
+      "mask": "EDGES:----IIIIIIII,CORNERS:IIIIIIII,CENTERS:------"
+    }
+  ],
+  "excorner": [
+    {
+      "name": "5. 흰색-주황-초록 코너",
+      "alg": "y2 R' D' R D",
+      "img": "cube/excorner-01.svg",
+      "alt": "5. 흰색-주황-초록 코너: 맞출 조각은 (왼쪽 흰색, 뒤쪽 주황, 아래쪽 초록)",
+      "setup": "x2 z2 F L' D F' L2 D F B R' U' B R F' y2 F2 R' D' R y D D R F' R'",
+      "mask": "EDGES:----IIIIIIII,CORNERS:----IIII,CENTERS:------"
+    },
+    {
+      "name": "6. 흰색-파랑-빨강 코너",
+      "alg": "y2 R' D' R D",
+      "img": "cube/excorner-02.svg",
+      "alt": "6. 흰색-파랑-빨강 코너: 맞출 조각은 (왼쪽 흰색, 아래쪽 파랑, 뒤쪽 빨강)",
+      "setup": "x2 z2 F L' D F' L2 D F B R' U' B R F' y2 F2 R' D' R y D D R F' R' y2 R' D' R D",
+      "mask": "EDGES:----IIIIIIII,CORNERS:----IIII,CENTERS:------"
+    },
+    {
+      "name": "7. 흰색-파랑-주황 코너",
+      "alg": "y R' D' R D",
+      "img": "cube/excorner-03.svg",
+      "alt": "7. 흰색-파랑-주황 코너: 맞출 조각은 (뒤쪽 흰색, 오른쪽 파랑, 아래쪽 주황)",
+      "setup": "x2 z2 F L' D F' L2 D F B R' U' B R F' y2 F2 R' D' R y D D R F' R' y2 R' D' R D y2 R' D' R D",
+      "mask": "EDGES:----IIIIIIII,CORNERS:----IIII,CENTERS:------"
+    },
+    {
+      "name": "8. 흰색-초록-빨강 코너",
+      "alg": "y2 R' D' R D R' D' R D R' D' R D",
+      "img": "cube/excorner-04.svg",
+      "alt": "8. 흰색-초록-빨강 코너: 맞출 조각은 (아래쪽 흰색, 왼쪽 초록, 뒤쪽 빨강)",
+      "setup": "x2 z2 F L' D F' L2 D F B R' U' B R F' y2 F2 R' D' R y D D R F' R' y2 R' D' R D y2 R' D' R D y R' D' R D",
+      "mask": "EDGES:----IIIIIIII,CORNERS:----IIII,CENTERS:------"
+    }
+  ],
+  "exsecond": [
+    {
+      "name": "9. 빨강-파랑 에지",
+      "alg": "y' U' L' U L U F U' F'",
+      "img": "cube/exsecond-01.svg",
+      "alt": "9. 빨강-파랑 에지: 맞출 조각은 (위쪽 파랑, 왼쪽 빨강)",
+      "setup": "x2 z2 F L' D F' L2 D F B R' U' B R F' y2 F2 R' D' R y D D R F' R' y2 R' D' R D y2 R' D' R D y R' D' R D y2 R' D' R D R' D' R D R' D' R D z2",
+      "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:------"
+    },
+    {
+      "name": "10. 초록-빨강 에지",
+      "alg": "U2 y U' L' U L U F U' F'",
+      "img": "cube/exsecond-02.svg",
+      "alt": "10. 초록-빨강 에지: 맞출 조각은 (왼쪽 초록, 위쪽 빨강)",
+      "setup": "x2 z2 F L' D F' L2 D F B R' U' B R F' y2 F2 R' D' R y D D R F' R' y2 R' D' R D y2 R' D' R D y R' D' R D y2 R' D' R D R' D' R D R' D' R D z2 y' U' L' U L U F U' F'",
+      "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:------"
+    },
+    {
+      "name": "11. 주황-초록 에지",
+      "alg": "U2 U R U' R' U' F' U F",
+      "img": "cube/exsecond-03.svg",
+      "alt": "11. 주황-초록 에지: 맞출 조각은 (뒤쪽 초록, 위쪽 주황)",
+      "setup": "x2 z2 F L' D F' L2 D F B R' U' B R F' y2 F2 R' D' R y D D R F' R' y2 R' D' R D y2 R' D' R D y R' D' R D y2 R' D' R D R' D' R D R' D' R D z2 y' U' L' U L U F U' F' U2 y U' L' U L U F U' F'",
+      "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:------"
+    }
+  ],
+  "exlast": [
+    {
+      "name": "12. 노란 십자가",
+      "alg": "F U R U' R' F'",
+      "img": "cube/exlast-01.svg",
+      "alt": "12. 노란 십자가: 윗면에서 내려다본 마지막 층",
+      "setup": "x2 z2 F L' D F' L2 D F B R' U' B R F' y2 F2 R' D' R y D D R F' R' y2 R' D' R D y2 R' D' R D y R' D' R D y2 R' D' R D R' D' R D R' D' R D z2 y' U' L' U L U F U' F' U2 y U' L' U L U F U' F' U2 U R U' R' U' F' U F",
+      "mask": "EDGES:IIIIOOOOIIII,CORNERS:IIIIIIII,CENTERS:IIIII-"
+    },
+    {
+      "name": "13. 노란 면",
+      "alg": "R U R' U R U2 R'",
+      "img": "cube/exlast-02.svg",
+      "alt": "13. 노란 면: 윗면에서 내려다본 마지막 층",
+      "setup": "x2 z2 F L' D F' L2 D F B R' U' B R F' y2 F2 R' D' R y D D R F' R' y2 R' D' R D y2 R' D' R D y R' D' R D y2 R' D' R D R' D' R D R' D' R D z2 y' U' L' U L U F U' F' U2 y U' L' U L U F U' F' U2 U R U' R' U' F' U F F U R U' R' F'",
+      "mask": "EDGES:IIIIOOOOIIII,CORNERS:IIIIOOOO,CENTERS:IIIII-"
+    },
+    {
+      "name": "14. 코너 자리",
+      "alg": "y' R' F R' B2 R F' R' B2 R2",
+      "img": "cube/exlast-03.svg",
+      "alt": "14. 코너 자리: 윗면에서 내려다본 마지막 층",
+      "setup": "x2 z2 F L' D F' L2 D F B R' U' B R F' y2 F2 R' D' R y D D R F' R' y2 R' D' R D y2 R' D' R D y R' D' R D y2 R' D' R D R' D' R D R' D' R D z2 y' U' L' U L U F U' F' U2 y U' L' U L U F U' F' U2 U R U' R' U' F' U F F U R U' R' F' R U R' U R U2 R'",
+      "mask": ""
+    },
+    {
+      "name": "15. 에지 자리",
+      "alg": "y R2 U R U R' U' R' U' R' U R'",
+      "img": "cube/exlast-04.svg",
+      "alt": "15. 에지 자리: 윗면에서 내려다본 마지막 층",
+      "setup": "x2 z2 F L' D F' L2 D F B R' U' B R F' y2 F2 R' D' R y D D R F' R' y2 R' D' R D y2 R' D' R D y R' D' R D y2 R' D' R D R' D' R D R' D' R D z2 y' U' L' U L U F U' F' U2 y U' L' U L U F U' F' U2 U R U' R' U' F' U F F U R U' R' F' R U R' U R U2 R' y' R' F R' B2 R F' R' B2 R2",
+      "mask": ""
+    }
+  ]
+}

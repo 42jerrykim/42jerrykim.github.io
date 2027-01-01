@@ -1,0 +1,100 @@
+{
+  "bottom": [
+    {
+      "name": "흰색이 바닥",
+      "alg": "F2",
+      "img": "cube/bottom-01.svg",
+      "alt": "흰색이 바닥: 맞출 조각은 아래 앞(아래쪽 흰색, 앞쪽 파랑)",
+      "setup": "y2 F2",
+      "mask": "EDGES:----IIIIIIII,CORNERS:IIIIIIII,CENTERS:------"
+    },
+    {
+      "name": "흰색이 앞",
+      "alg": "D R F' R'",
+      "img": "cube/bottom-02.svg",
+      "alt": "흰색이 앞: 맞출 조각은 아래 앞(앞쪽 흰색, 아래쪽 파랑)",
+      "setup": "y2 R F R' D'",
+      "mask": "EDGES:----IIIIIIII,CORNERS:IIIIIIII,CENTERS:------"
+    }
+  ],
+  "down": [
+    {
+      "name": "가운데 층 → 아래로 내리기",
+      "alg": "R' D' R",
+      "img": "cube/down-01.svg",
+      "alt": "가운데 층 → 아래로 내리기: 맞출 조각은 앞 오른쪽(오른쪽 흰색, 앞쪽 파랑)",
+      "setup": "y2 R F R' D' R' D R",
+      "mask": "EDGES:----IIIIIIII,CORNERS:IIIIIIII,CENTERS:------"
+    },
+    {
+      "name": "위층 → 아래로 내리기",
+      "alg": "F2",
+      "img": "cube/down-02.svg",
+      "alt": "위층 → 아래로 내리기: 맞출 조각은 위 앞(앞쪽 흰색, 위쪽 파랑)",
+      "setup": "y2 R F R' D' F2",
+      "mask": "EDGES:----IIIIIIII,CORNERS:IIIIIIII,CENTERS:------"
+    }
+  ],
+  "short": [
+    {
+      "name": "앞 오른쪽, 흰색이 오른쪽",
+      "alg": "F'",
+      "img": "cube/short-01.svg",
+      "alt": "앞 오른쪽, 흰색이 오른쪽: 맞출 조각은 앞 오른쪽(오른쪽 흰색, 앞쪽 파랑)",
+      "setup": "y2 F",
+      "mask": "EDGES:----IIIIIIII,CORNERS:IIIIIIII,CENTERS:------"
+    },
+    {
+      "name": "앞 왼쪽, 흰색이 왼쪽",
+      "alg": "F",
+      "img": "cube/short-02.svg",
+      "alt": "앞 왼쪽, 흰색이 왼쪽: 맞출 조각은 앞 왼쪽(왼쪽 흰색, 앞쪽 파랑)",
+      "setup": "y2 F'",
+      "mask": "EDGES:----IIIIIIII,CORNERS:IIIIIIII,CENTERS:------"
+    },
+    {
+      "name": "앞 오른쪽, 흰색이 앞",
+      "alg": "U' R U",
+      "img": "cube/short-03.svg",
+      "alt": "앞 오른쪽, 흰색이 앞: 맞출 조각은 앞 오른쪽(앞쪽 흰색, 오른쪽 파랑)",
+      "setup": "y2 U' R' U",
+      "mask": "EDGES:----IIIIIIII,CORNERS:IIIIIIII,CENTERS:------"
+    }
+  ],
+  "corner": [
+    {
+      "name": "흰색이 오른쪽 (1번)",
+      "alg": "R' D' R D",
+      "img": "cube/corner-01.svg",
+      "alt": "흰색이 오른쪽 (1번): 맞출 조각은 아래 앞 오른쪽(오른쪽 흰색, 앞쪽 파랑, 아래쪽 주황)",
+      "setup": "y2 D' R' D R",
+      "mask": "EDGES:----IIIIIIII,CORNERS:----IIII,CENTERS:------"
+    },
+    {
+      "name": "흰색이 바닥 (3번)",
+      "alg": "R' D' R D R' D' R D R' D' R D",
+      "img": "cube/corner-02.svg",
+      "alt": "흰색이 바닥 (3번): 맞출 조각은 아래 앞 오른쪽(아래쪽 흰색, 오른쪽 파랑, 앞쪽 주황)",
+      "setup": "y2 D' R' D R D' R' D R D' R' D R",
+      "mask": "EDGES:----IIIIIIII,CORNERS:----IIII,CENTERS:------"
+    },
+    {
+      "name": "흰색이 앞 (5번)",
+      "alg": "R' D' R D R' D' R D R' D' R D R' D' R D R' D' R D",
+      "img": "cube/corner-03.svg",
+      "alt": "흰색이 앞 (5번): 맞출 조각은 아래 앞 오른쪽(앞쪽 흰색, 아래쪽 파랑, 오른쪽 주황)",
+      "setup": "y2 D' R' D R D' R' D R D' R' D R D' R' D R D' R' D R",
+      "mask": "EDGES:----IIIIIIII,CORNERS:----IIII,CENTERS:------"
+    }
+  ],
+  "cornerout": [
+    {
+      "name": "위층에서 비틀린 코너 → 아래로 빼기",
+      "alg": "R' D' R D",
+      "img": "cube/cornerout-01.svg",
+      "alt": "위층에서 비틀린 코너 → 아래로 빼기: 맞출 조각은 위 앞 오른쪽(오른쪽 흰색, 위쪽 파랑, 앞쪽 주황)",
+      "setup": "y2 D' R' D R D' R' D R",
+      "mask": "EDGES:----IIIIIIII,CORNERS:----IIII,CENTERS:------"
+    }
+  ]
+}

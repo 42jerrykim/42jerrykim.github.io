@@ -1,0 +1,196 @@
+{
+ "easy": {
+  "stage": "f2l",
+  "cases": [
+   {
+    "name": "F2L 1",
+    "alg": "R U R'"
+   },
+   {
+    "name": "F2L 2",
+    "alg": "F' U' F"
+   },
+   {
+    "name": "F2L 3",
+    "alg": "U' F' U F"
+   },
+   {
+    "name": "F2L 4",
+    "alg": "U R U' R'"
+   }
+  ]
+ },
+ "bottom": {
+  "stage": "f2l",
+  "cases": [
+   {
+    "name": "F2L 5",
+    "alg": "(U R U' R') (U' F' U F)"
+   },
+   {
+    "name": "F2L 6",
+    "alg": "(U' F' U F) (U R U' R')"
+   },
+   {
+    "name": "F2L 7",
+    "alg": "(F' U F) (U' F' U F)"
+   },
+   {
+    "name": "F2L 8",
+    "alg": "(R U R') (U' R U R')"
+   },
+   {
+    "name": "F2L 9",
+    "alg": "(R U' R') (U R U' R')"
+   },
+   {
+    "name": "F2L 10",
+    "alg": "(F' U' F) (U F' U' F)"
+   }
+  ]
+ },
+ "middle": {
+  "stage": "f2l",
+  "cases": [
+   {
+    "name": "F2L 11",
+    "alg": "(R U R' U') (R U R' U') (R U R')"
+   },
+   {
+    "name": "F2L 12",
+    "alg": "(R U' R') (d R' U R)"
+   },
+   {
+    "name": "F2L 13",
+    "alg": "(U F' U F) (U F' U2 F)"
+   },
+   {
+    "name": "F2L 14",
+    "alg": "(U F' U' F) (d' F U F')"
+   },
+   {
+    "name": "F2L 15",
+    "alg": "(U' R U' R') (U' R U2 R')"
+   },
+   {
+    "name": "F2L 16",
+    "alg": "(U' R U R') (d R' U' R)"
+   }
+  ]
+ },
+ "side": {
+  "stage": "f2l",
+  "cases": [
+   {
+    "name": "F2L 17",
+    "alg": "(R U' R' U) (d R' U' R)"
+   },
+   {
+    "name": "F2L 18",
+    "alg": "(F' U F U') (d' F U F')"
+   },
+   {
+    "name": "F2L 19",
+    "alg": "(U F' U2 F) (U F' U2 F)"
+   },
+   {
+    "name": "F2L 20",
+    "alg": "(U' R U2 R') (U' R U2 R')"
+   },
+   {
+    "name": "F2L 21",
+    "alg": "(U F' U' F) (U F' U2 F)"
+   },
+   {
+    "name": "F2L 22",
+    "alg": "(U' R U R') (U' R U2 R')"
+   },
+   {
+    "name": "F2L 23",
+    "alg": "(U' R U' R' U) (R U R')"
+   },
+   {
+    "name": "F2L 24",
+    "alg": "(U F' U F U') (F' U' F)"
+   },
+   {
+    "name": "F2L 25",
+    "alg": "(U' R U R' U) (R U R')"
+   },
+   {
+    "name": "F2L 26",
+    "alg": "(U F' U' F U') (F' U' F)"
+   },
+   {
+    "name": "F2L 27",
+    "alg": "(U F' U2 F U') (R U R')"
+   },
+   {
+    "name": "F2L 28",
+    "alg": "(U' R U2 R' U) (F' U' F)"
+   }
+  ]
+ },
+ "up": {
+  "stage": "f2l",
+  "cases": [
+   {
+    "name": "F2L 29",
+    "alg": "(R U R' U') U' (R U R' U') (R U R')"
+   },
+   {
+    "name": "F2L 30",
+    "alg": "y' (R' U' R U) U (R' U' R U) (R' U' R)"
+   },
+   {
+    "name": "F2L 31",
+    "alg": "(U2 R U R') (U R U' R')"
+   },
+   {
+    "name": "F2L 32",
+    "alg": "(U2 F' U' F) (U' F' U F)"
+   },
+   {
+    "name": "F2L 33",
+    "alg": "(U R U2 R') (U R U' R')"
+   },
+   {
+    "name": "F2L 34",
+    "alg": "(U' F' U2 F) (U' F' U F)"
+   },
+   {
+    "name": "F2L 35",
+    "alg": "(R U2 R') (U' R U R')"
+   },
+   {
+    "name": "F2L 36",
+    "alg": "(F' U2 F) (U F' U' F)"
+   }
+  ]
+ },
+ "stuck": {
+  "stage": "f2l",
+  "cases": [
+   {
+    "name": "F2L 37",
+    "alg": "(R U' R' d R' U2 R) (U R' U2 R)"
+   },
+   {
+    "name": "F2L 38",
+    "alg": "(R U' R' U R U2 R') (U R U' R')"
+   },
+   {
+    "name": "F2L 39",
+    "alg": "(R U' R' U' R U R') (U' R U2 R')"
+   },
+   {
+    "name": "F2L 40",
+    "alg": "(R U R' U' R U' R') (U d R' U' R)"
+   },
+   {
+    "name": "F2L 41",
+    "alg": "(R U' R' d R' U' R) (U' R' U' R)"
+   }
+  ]
+ }
+}

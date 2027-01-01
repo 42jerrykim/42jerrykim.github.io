@@ -1,0 +1,108 @@
+{
+ "basic": {
+  "stage": "f2l",
+  "cases": [
+   {
+    "name": "① 떨어진 짝, 오른쪽 면으로",
+    "alg": "R U R'"
+   },
+   {
+    "name": "② 떨어진 짝, 앞면으로",
+    "alg": "F' U' F"
+   },
+   {
+    "name": "③ 붙은 짝, 앞면으로",
+    "alg": "U' F' U F"
+   },
+   {
+    "name": "④ 붙은 짝, 오른쪽 면으로",
+    "alg": "U R U' R'"
+   }
+  ]
+ },
+ "incorner": {
+  "stage": "f2l",
+  "unique": "f2l",
+  "cases": [
+   {
+    "name": "예 1 → ④ 붙은 짝",
+    "alg": "R U' R'",
+    "solve": "R U' R' U R U' R'"
+   },
+   {
+    "name": "예 2 → ① 떨어진 짝",
+    "alg": "R U R' U'",
+    "solve": "R U R' U' R U R'"
+   }
+  ]
+ },
+ "intop": {
+  "stage": "f2l",
+  "unique": "f2l",
+  "cases": [
+   {
+    "name": "예 3 → ④ 붙은 짝",
+    "alg": "U2 R U R'",
+    "solve": "U2 R U R' U R U' R'"
+   },
+   {
+    "name": "예 4 → ① 떨어진 짝",
+    "alg": "U' R U' R' U",
+    "solve": "U' R U' R' U R U R'"
+   }
+  ]
+ },
+ "safe": {
+  "stage": "f2l",
+  "cases": [
+   {
+    "name": "오른쪽 면만 써서 넣기",
+    "alg": "U' R U2 R'"
+   }
+  ]
+ },
+ "whiteup": {
+  "stage": "f2l",
+  "cases": [
+   {
+    "name": "예 5 → ④ 붙은 짝",
+    "alg": "R U2 R'",
+    "solve": "R U2 R' U R U' R'"
+   }
+  ]
+ },
+ "compare": {
+  "stage": "f2l",
+  "cases": [
+   {
+    "name": "직관: 꺼내고, 짝짓고, 넣기",
+    "alg": "R U2 R' F' U2 F U' R U R'"
+   },
+   {
+    "name": "공식: 같은 동작 반복",
+    "alg": "R U R' U' R U R' U' R U R'"
+   }
+  ]
+ },
+ "left": {
+  "stage": "f2l",
+  "cases": [
+   {
+    "name": "왼쪽 ① 떨어진 짝, 왼쪽 면으로",
+    "alg": "L' U' L"
+   },
+   {
+    "name": "왼쪽 ② 떨어진 짝, 앞면으로",
+    "alg": "F U F'"
+   },
+   {
+    "name": "왼쪽 ③ 붙은 짝, 앞면으로",
+    "alg": "U F U' F'"
+   },
+   {
+    "name": "왼쪽 ④ 붙은 짝, 왼쪽 면으로",
+    "alg": "U' L' U L"
+   }
+  ]
+ }
+}

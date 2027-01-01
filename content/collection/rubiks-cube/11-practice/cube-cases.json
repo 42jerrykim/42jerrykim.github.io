@@ -1,0 +1,102 @@
+{
+ "scramble": {
+  "stage": "still",
+  "cases": [
+   {
+    "name": "섞은 상태(흰색이 위)",
+    "setup": "z2 F L' D F' L2 D F B R' U' B R",
+    "show": "all"
+   },
+   {
+    "name": "뒤집은 상태(노랑이 위)",
+    "setup": "z2 F L' D F' L2 D F B R' U' B R z2",
+    "show": "all"
+   }
+  ]
+ },
+ "excross": {
+  "stage": "walk",
+  "base": "z2",
+  "start": "F L' D F' L2 D F B R' U' B R z2",
+  "cases": [
+   {
+    "name": "1. 크로스",
+    "alg": "D B D' F' B",
+    "show": "white-cross",
+    "check": "cross"
+   }
+  ]
+ },
+ "exf2l": {
+  "stage": "walk",
+  "after": "excross",
+  "cases": [
+   {
+    "name": "2. 주황-초록 짝",
+    "alg": "y' U' L' U L",
+    "show": "two-layers",
+    "place": [
+     "DLB",
+     "BL"
+    ]
+   },
+   {
+    "name": "3. 파랑-주황 짝",
+    "alg": "U' F' U' F",
+    "show": "two-layers",
+    "place": [
+     "DFL",
+     "FL"
+    ]
+   },
+   {
+    "name": "4. 초록-빨강 짝",
+    "alg": "y2 U R U R'",
+    "show": "two-layers",
+    "place": [
+     "DBR",
+     "BR"
+    ]
+   },
+   {
+    "name": "5. 빨강-파랑 짝",
+    "alg": "y' U2 R U R' U R U' R'",
+    "show": "two-layers",
+    "place": [
+     "DFR",
+     "FR"
+    ],
+    "check": "two-layers"
+   }
+  ]
+ },
+ "exlast": {
+  "stage": "walk",
+  "after": "exf2l",
+  "cases": [
+   {
+    "name": "6. OLL 에지: 일자",
+    "alg": "F R U R' U' F'",
+    "show": "oll-edge",
+    "check": "yellow-cross"
+   },
+   {
+    "name": "7. OLL 코너: Headlights",
+    "alg": "U2 R2 D R' U2 R D' R' U2 R'",
+    "show": "oll",
+    "check": "yellow-face"
+   },
+   {
+    "name": "8. PLL 코너: T",
+    "alg": "R U R' U' R' F R2 U' R' U' R U R' F'",
+    "show": "all-flat"
+   },
+   {
+    "name": "9. PLL 에지: Ua",
+    "alg": "U R U' R U R U R U' R' U' R2 U'",
+    "show": "all-flat",
+    "check": "solved"
+   }
+  ]
+ }
+}

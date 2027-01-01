@@ -1,0 +1,80 @@
+{
+  "excross": [
+    {
+      "name": "1. 크로스",
+      "alg": "D B D' F' B",
+      "img": "cube/excross-01.svg",
+      "alt": "1. 크로스: 이 단계를 시작할 때의 큐브",
+      "setup": "x2 z2 F L' D F' L2 D F B R' U' B R z2",
+      "mask": "EDGES:----IIIIIIII,CORNERS:IIIIIIII,CENTERS:------"
+    }
+  ],
+  "exf2l": [
+    {
+      "name": "2. 주황-초록 짝",
+      "alg": "y' U' L' U L",
+      "img": "cube/exf2l-01.svg",
+      "alt": "2. 주황-초록 짝: 맞출 조각은 (왼쪽 흰색, 위쪽 주황, 뒤쪽 초록)와 (뒤쪽 초록, 위쪽 주황)",
+      "setup": "x2 z2 F L' D F' L2 D F B R' U' B R z2 D B D' F' B",
+      "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:------"
+    },
+    {
+      "name": "3. 파랑-주황 짝",
+      "alg": "U' F' U' F",
+      "img": "cube/exf2l-02.svg",
+      "alt": "3. 파랑-주황 짝: 맞출 조각은 (왼쪽 흰색, 앞쪽 파랑, 위쪽 주황)와 (위쪽 파랑, 뒤쪽 주황)",
+      "setup": "x2 z2 F L' D F' L2 D F B R' U' B R z2 D B D' F' B y' U' L' U L",
+      "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:------"
+    },
+    {
+      "name": "4. 초록-빨강 짝",
+      "alg": "y2 U R U R'",
+      "img": "cube/exf2l-03.svg",
+      "alt": "4. 초록-빨강 짝: 맞출 조각은 (앞쪽 흰색, 위쪽 초록, 왼쪽 빨강)와 (오른쪽 초록, 위쪽 빨강)",
+      "setup": "x2 z2 F L' D F' L2 D F B R' U' B R z2 D B D' F' B y' U' L' U L U' F' U' F",
+      "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:------"
+    },
+    {
+      "name": "5. 빨강-파랑 짝",
+      "alg": "y' U2 R U R' U R U' R'",
+      "img": "cube/exf2l-04.svg",
+      "alt": "5. 빨강-파랑 짝: 맞출 조각은 (위쪽 흰색, 앞쪽 파랑, 왼쪽 빨강)와 (위쪽 파랑, 뒤쪽 빨강)",
+      "setup": "x2 z2 F L' D F' L2 D F B R' U' B R z2 D B D' F' B y' U' L' U L U' F' U' F y2 U R U R'",
+      "mask": "EDGES:----IIII----,CORNERS:----IIII,CENTERS:------"
+    }
+  ],
+  "exlast": [
+    {
+      "name": "6. OLL 에지: 일자",
+      "alg": "F R U R' U' F'",
+      "img": "cube/exlast-01.svg",
+      "alt": "6. OLL 에지: 일자: 윗면에서 내려다본 마지막 층",
+      "setup": "x2 z2 F L' D F' L2 D F B R' U' B R z2 D B D' F' B y' U' L' U L U' F' U' F y2 U R U R' y' U2 R U R' U R U' R'",
+      "mask": "EDGES:IIIIOOOOIIII,CORNERS:IIIIIIII,CENTERS:IIIII-"
+    },
+    {
+      "name": "7. OLL 코너: Headlights",
+      "alg": "U2 R2 D R' U2 R D' R' U2 R'",
+      "img": "cube/exlast-02.svg",
+      "alt": "7. OLL 코너: Headlights: 윗면에서 내려다본 마지막 층",
+      "setup": "x2 z2 F L' D F' L2 D F B R' U' B R z2 D B D' F' B y' U' L' U L U' F' U' F y2 U R U R' y' U2 R U R' U R U' R' F R U R' U' F'",
+      "mask": "EDGES:IIIIOOOOIIII,CORNERS:IIIIOOOO,CENTERS:IIIII-"
+    },
+    {
+      "name": "8. PLL 코너: T",
+      "alg": "R U R' U' R' F R2 U' R' U' R U R' F'",
+      "img": "cube/exlast-03.svg",
+      "alt": "8. PLL 코너: T: 윗면에서 내려다본 마지막 층",
+      "setup": "x2 z2 F L' D F' L2 D F B R' U' B R z2 D B D' F' B y' U' L' U L U' F' U' F y2 U R U R' y' U2 R U R' U R U' R' F R U R' U' F' U2 R2 D R' U2 R D' R' U2 R'",
+      "mask": ""
+    },
+    {
+      "name": "9. PLL 에지: Ua",
+      "alg": "U R U' R U R U R U' R' U' R2 U'",
+      "img": "cube/exlast-04.svg",
+      "alt": "9. PLL 에지: Ua: 윗면에서 내려다본 마지막 층",
+      "setup": "x2 z2 F L' D F' L2 D F B R' U' B R z2 D B D' F' B y' U' L' U L U' F' U' F y2 U R U R' y' U2 R U R' U R U' R' F R U R' U' F' U2 R2 D R' U2 R D' R' U2 R' R U R' U' R' F R2 U' R' U' R U R' F'",
+      "mask": ""
+    }
+  ]
+}

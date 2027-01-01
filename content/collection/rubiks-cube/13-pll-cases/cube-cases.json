@@ -1,0 +1,111 @@
+{
+ "corner": {
+  "stage": "pll",
+  "cases": [
+   {
+    "name": "Aa",
+    "alg": "x [(R' U R') D2] [(R U' R') D2] R2"
+   },
+   {
+    "name": "Ab",
+    "alg": "x' [(R U' R) D2] [(R' U R) D2] R2"
+   },
+   {
+    "name": "E",
+    "alg": "X' (R U' R') D (R U R') u2 (R' U R) D (R' U' R)"
+   }
+  ]
+ },
+ "edge": {
+  "stage": "pll",
+  "cases": [
+   {
+    "name": "Ua",
+    "alg": "[R U'] [R U] [R U] [R U'] R' U' R2"
+   },
+   {
+    "name": "Ub",
+    "alg": "R2 U [R U R' U'] (R' U') (R' U R')"
+   },
+   {
+    "name": "H",
+    "alg": "M2 U M2 U2 M2 U M2"
+   },
+   {
+    "name": "Z",
+    "alg": "M2 U M2 U M' U2 M2 U2 M' U2"
+   }
+  ]
+ },
+ "adj": {
+  "stage": "pll",
+  "cases": [
+   {
+    "name": "T",
+    "alg": "[R U R' U'] [R' F] [R2 U' R'] U' [R U R' F']"
+   },
+   {
+    "name": "Ja",
+    "alg": "[R' U L'] [U2 R U' R' U2] [R L U']"
+   },
+   {
+    "name": "Jb",
+    "alg": "[R U R' F'] {[R U R' U'] [R' F] [R2 U' R'] U'}"
+   },
+   {
+    "name": "F",
+    "alg": "[R' U2 R' d'] [R' F'] [R2 U' R' U] [R' F R U' F]"
+   },
+   {
+    "name": "Ra",
+    "alg": "[L U2' L' U2'] [L F'] [L' U' L U] [L F] L2' U"
+   },
+   {
+    "name": "Rb",
+    "alg": "[R' U2 R U2] [R' F] [R U R' U'] [R' F'] R2 U'"
+   }
+  ]
+ },
+ "diag": {
+  "stage": "pll",
+  "cases": [
+   {
+    "name": "V",
+    "alg": "[R' U R' d'] [R' F'] [R2 U' R' U] [R' F R F]"
+   },
+   {
+    "name": "Y",
+    "alg": "F R U' R' U' [R U R' F'] {[R U R' U'] [R' F R F']}"
+   },
+   {
+    "name": "Na",
+    "alg": "{(L U' R) U2 (L' U R')} {(L U' R) U2 (L' U R')} U"
+   },
+   {
+    "name": "Nb",
+    "alg": "{(R' U L') U2 (R U' L)} {(R' U L') U2 (R U' L)} U'"
+   }
+  ]
+ },
+ "g": {
+  "stage": "pll",
+  "cases": [
+   {
+    "name": "Ga",
+    "alg": "R2 u R' U R' U' R u' R2 [y' R' U R]"
+   },
+   {
+    "name": "Gb",
+    "alg": "[R' U' R] y R2 u R' U R U' R u' R2"
+   },
+   {
+    "name": "Gc",
+    "alg": "R2 u' R U' R U R' u R2 [y R U' R']"
+   },
+   {
+    "name": "Gd",
+    "alg": "[R U R'] y' R2 u' R U' R' U R' u R2"
+   }
+  ]
+ }
+}

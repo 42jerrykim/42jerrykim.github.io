@@ -1,0 +1,86 @@
+{
+  "edge": [
+    {
+      "name": "일자",
+      "alg": "F R U R' U' F'",
+      "img": "cube/edge-01.svg",
+      "alt": "일자: 윗면에서 내려다본 마지막 층",
+      "setup": "x2 F U R U' R' F'",
+      "mask": "EDGES:IIIIOOOOIIII,CORNERS:IIIIIIII,CENTERS:IIIII-"
+    },
+    {
+      "name": "ㄱ자",
+      "alg": "F U R U' R' F'",
+      "img": "cube/edge-02.svg",
+      "alt": "ㄱ자: 윗면에서 내려다본 마지막 층",
+      "setup": "x2 F R U R' U' F'",
+      "mask": "EDGES:IIIIOOOOIIII,CORNERS:IIIIIIII,CENTERS:IIIII-"
+    },
+    {
+      "name": "점",
+      "alg": "F R U R' U' F' f R U R' U' f'",
+      "img": "cube/edge-03.svg",
+      "alt": "점: 윗면에서 내려다본 마지막 층",
+      "setup": "x2 f U R U' R' f' F U R U' R' F'",
+      "mask": "EDGES:IIIIOOOOIIII,CORNERS:IIIIIIII,CENTERS:IIIII-"
+    }
+  ],
+  "corner": [
+    {
+      "name": "Sune",
+      "alg": "R U R' U R U2 R'",
+      "img": "cube/corner-01.svg",
+      "alt": "Sune: 윗면에서 내려다본 마지막 층",
+      "setup": "x2 R U2 R' U' R U' R'",
+      "mask": "EDGES:IIIIOOOOIIII,CORNERS:IIIIOOOO,CENTERS:IIIII-"
+    },
+    {
+      "name": "Antisune",
+      "alg": "R U2 R' U' R U' R'",
+      "img": "cube/corner-02.svg",
+      "alt": "Antisune: 윗면에서 내려다본 마지막 층",
+      "setup": "x2 R U R' U R U2 R'",
+      "mask": "EDGES:IIIIOOOOIIII,CORNERS:IIIIOOOO,CENTERS:IIIII-"
+    },
+    {
+      "name": "H",
+      "alg": "R U R' U R U' R' U R U2 R'",
+      "img": "cube/corner-03.svg",
+      "alt": "H: 윗면에서 내려다본 마지막 층",
+      "setup": "x2 R U2 R' U' R U R' U' R U' R'",
+      "mask": "EDGES:IIIIOOOOIIII,CORNERS:IIIIOOOO,CENTERS:IIIII-"
+    },
+    {
+      "name": "Pi",
+      "alg": "R U2 R2 U' R2 U' R2 U2 R",
+      "img": "cube/corner-04.svg",
+      "alt": "Pi: 윗면에서 내려다본 마지막 층",
+      "setup": "x2 R' U2 R2 U R2 U R2 U2 R'",
+      "mask": "EDGES:IIIIOOOOIIII,CORNERS:IIIIOOOO,CENTERS:IIIII-"
+    },
+    {
+      "name": "Headlights",
+      "alg": "R2 D R' U2 R D' R' U2 R'",
+      "img": "cube/corner-05.svg",
+      "alt": "Headlights: 윗면에서 내려다본 마지막 층",
+      "setup": "x2 R U2 R D R' U2 R D' R2",
+      "mask": "EDGES:IIIIOOOOIIII,CORNERS:IIIIOOOO,CENTERS:IIIII-"
+    },
+    {
+      "name": "T",
+      "alg": "r U R' U' r' F R F'",
+      "img": "cube/corner-06.svg",
+      "alt": "T: 윗면에서 내려다본 마지막 층",
+      "setup": "x2 F R' F' r U R U' r'",
+      "mask": "EDGES:IIIIOOOOIIII,CORNERS:IIIIOOOO,CENTERS:IIIII-"
+    },
+    {
+      "name": "Bowtie",
+      "alg": "F' r U R' U' r' F R",
+      "img": "cube/corner-07.svg",
+      "alt": "Bowtie: 윗면에서 내려다본 마지막 층",
+      "setup": "x2 R' F' r U R U' r' F",
+      "mask": "EDGES:IIIIOOOOIIII,CORNERS:IIIIOOOO,CENTERS:IIIII-"
+    }
+  ]
+}
